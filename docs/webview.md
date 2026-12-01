@@ -41,6 +41,7 @@ records why the web engine comes from a firmware library loaded at runtime. Both
   | `uc_webview_set_magnification()`, `uc_webview_get_magnification()` | 0.6.0 | no pinch zoom |
   | `uc_webview_request_reply()`, `uc_webview_request_auth()` | 0.7.0 | no dialogs and logins of the page |
   | `uc_webview_set_origin_headers()`, `uc_webview_set_user_agent()`, `uc_webview_global_set_cookies()`, `uc_webview_global_allow_certificate()`, `uc_webview_global_set_tls_errors_policy()`, `uc_webview_global_set_color_scheme()`, `uc_webview_global_clear_data()` | 0.8.0 | the site settings of web view entities, each function on its own: what is missing is ignored, the load logs it once by name (see "Web view entity") |
+  | `uc_webview_library_version()` | 0.11.0 | the log line "Web view available" names no library version |
 
 - The item creates its view with `uc_webview_new_sized(..., sizeof(uc_webview_callbacks), ...)` when the library has
   it, else with `uc_webview_new()`; both read the nine callbacks of API version 1. The two callbacks library 0.6.0
