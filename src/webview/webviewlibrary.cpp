@@ -76,6 +76,7 @@ UC_WEBVIEW_CHECK_SIGNATURE(global_allow_certificate, uc_webview_global_allow_cer
 UC_WEBVIEW_CHECK_SIGNATURE(global_set_tls_errors_policy, uc_webview_global_set_tls_errors_policy);
 UC_WEBVIEW_CHECK_SIGNATURE(global_set_color_scheme, uc_webview_global_set_color_scheme);
 UC_WEBVIEW_CHECK_SIGNATURE(global_clear_data, uc_webview_global_clear_data);
+UC_WEBVIEW_CHECK_SIGNATURE(library_version, uc_webview_library_version);
 
 #undef UC_WEBVIEW_CHECK_SIGNATURE
 
@@ -162,7 +163,13 @@ bool WebViewLibrary::isAvailable() {
         m_probed = true;
         m_available = load();
         if (m_available) {
-            qCInfo(lcWebView()) << "Web view available: libucwebview API" << UC_WEBVIEW_API_VERSION;
+            // the version string only for the log: what the library can do follows from the API version and the
+            // functions it has
+            const char* version = m_functions.library_version ? m_functions.library_version() : nullptr;
+            qCInfo(lcWebView()).noquote()
+                << "Web view available: libucwebview"
+                << (version ? QString::fromUtf8(version) : QStringLiteral("(no version, older than 0.11.0)")) << "API"
+                << UC_WEBVIEW_API_VERSION;
         } else {
             qCInfo(lcWebView()) << "Web view unavailable:" << m_reason;
         }
@@ -335,6 +342,9 @@ bool WebViewLibrary::resolveAll(QString *missing) {
         reinterpret_cast<decltype(m_functions.set_device_state)>(m_library.resolve("uc_webview_set_device_state"));
     m_functions.device_event =
         reinterpret_cast<decltype(m_functions.device_event)>(m_library.resolve("uc_webview_device_event"));
+    // library 0.11.0: its version, logged once by isAvailable()
+    m_functions.library_version =
+        reinterpret_cast<decltype(m_functions.library_version)>(m_library.resolve("uc_webview_library_version"));
     return ok;
 }
 
