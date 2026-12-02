@@ -1,0 +1,289 @@
+<!doctype html>
+<!--
+  casa for remote-ui — three screens, drawn the way docs/design-system/mockups does it.
+
+  Panels are 480 x 800, the Remote 3's own LCD, rather than the 850 of the existing mockups: casa
+  is being drawn for the device in the hand, and a screen that fills 850 loses its last row there.
+
+  What this keeps from the design system, because it is about being readable and not about taste:
+  the type roles and sizes, nothing below 22 px, the two selection styles, opacity reserved for
+  disabled and dim, and the secondary/primary contrast targets.
+
+  What it changes, because it IS the taste:
+    - the material. A surface is translucent white over the page's background photograph instead of
+      a solid #1E1E1E on black. This is casa's glass, and the Remote already has the two halves of
+      it: per-page background images and a user-set scrim.
+    - the corner. 22 px instead of 8, which is most of why casa reads as soft.
+    - state as colour. A lit light is yellow, a playing speaker green, a closed shade blue, a
+      running thermostat orange — carried on the card's edge and its icon, not written in words.
+    - the home screen is ROOMS, not entities. "4 of 5 on" is the thing you want from the doorway,
+      and it is the one thing the stock UI cannot say, because it has no idea what a room is.
+
+  Fonts: Poppins, as the design system requires. Loaded from Google here so the screenshot is
+  honest; the repo's own mockups rely on a locally installed copy.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>casa for remote-ui — home, room, light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* kept from the design system */
+    --bg: #000000;
+    --textPrimary: #D0D0D0;
+    --textSecondary: #A0A0A0;
+    --divider: #3A3A3A;
+    /* casa's material: glass over the page photograph, not a solid card on black */
+    --surface: rgba(255, 255, 255, 0.10);
+    --surfaceEdge: rgba(255, 255, 255, 0.14);
+    --selectionFill: rgba(255, 255, 255, 0.24);
+    --scrim: 0.55;
+    --radius: 22px;
+    /* state, straight out of casa-v3-style.js */
+    --lit: #F8DE6F;
+    --playing: #62D621;
+    --shade: #8EC5FF;
+    --heat: #FB6E1D;
+    --cool: #5AC8FA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; font-family: Poppins, 'Segoe UI', Helvetica, Arial, sans-serif;
+         display: flex; gap: 22px; padding: 22px; align-items: flex-start; }
+  .wrap { display: flex; flex-direction: column; gap: 8px; }
+  .cap { width: 480px; font-size: 13px; color: #9A9A9A; }
+  .cap b { color: #D0D0D0; font-weight: 500; }
+
+  /* The panel. The photograph is a stand-in for casa's own dusk wallpaper. */
+  .panel { width: 480px; height: 800px; position: relative; overflow: hidden; background: var(--bg);
+           color: var(--textPrimary); display: flex; flex-direction: column; }
+  .photo { position: absolute; inset: 0;
+           background:
+             radial-gradient(120% 70% at 18% 8%, #3d4a63 0%, transparent 58%),
+             radial-gradient(90% 55% at 88% 12%, #5a4258 0%, transparent 62%),
+             linear-gradient(180deg, #243047 0%, #1a2133 42%, #0d1016 100%); }
+  .photo::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,var(--scrim)); }
+  .layer { position: relative; display: flex; flex-direction: column; height: 100%; }
+
+  .status { height: 40px; flex: none; display: flex; align-items: center; padding: 0 10px;
+            justify-content: space-between; }
+  .clock { font-size: 24px; letter-spacing: .1em; }
+  .stat-r { display: flex; align-items: center; gap: 8px; }
+  .batt { width: 16px; height: 30px; border-radius: 4px; background: var(--textPrimary); opacity: .3; }
+  .avatar { width: 32px; height: 32px; border-radius: 16px; background: var(--textPrimary); opacity: .8;
+            display: flex; align-items: center; justify-content: center; font-size: 18px; color: #000;
+            font-weight: 500; }
+
+  /* The hero. The page title keeps the design system's 60/300 display role; casa hangs the
+     house's state under it, which is the line you read from across the room. */
+  .hero { height: 200px; flex: none; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 6px; }
+  .hero h1 { margin: 0; font-size: 60px; font-weight: 300; line-height: 1; }
+  .hero .sub { font-size: 26px; color: var(--textSecondary); font-weight: 400; }
+  .hero .sub b { color: var(--textPrimary); font-weight: 500; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow: hidden; padding-bottom: 8px; }
+  .kick { font-size: 22px; letter-spacing: .09em; text-transform: uppercase; color: var(--textSecondary);
+          margin: 2px 10px -2px; font-weight: 500; }
+
+  .tile { height: 112px; margin: 0 8px; flex: none; border-radius: var(--radius); background: var(--surface);
+          box-shadow: 0 0 0 1px var(--surfaceEdge) inset; display: flex; align-items: center;
+          padding: 0 14px; gap: 10px; position: relative; overflow: hidden; }
+  .tile.sel { background: var(--selectionFill); box-shadow: none; }
+  .well { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .well svg { width: 46px; height: 46px; display: block; }
+  .txt { flex: 1; min-width: 0; }
+  .name { font-size: 30px; font-weight: 400; line-height: 1.2; white-space: nowrap; overflow: hidden;
+          text-overflow: ellipsis; }
+  .sub { font-size: 24px; color: var(--textSecondary); line-height: 1.2; }
+  .val { font-size: 34px; font-weight: 500; flex: none; padding-left: 8px; }
+  .chev { width: 34px; flex: none; opacity: .55; }
+
+  /* State. The edge and the icon carry it; the fill stays glass so the photograph still reads. */
+  .tile.on-lit   { box-shadow: 0 0 0 2px rgba(248,222,111,.42) inset; }
+  .tile.on-lit .well svg   { stroke: var(--lit); }
+  .tile.on-play  { box-shadow: 0 0 0 2px rgba(98,214,33,.40) inset; }
+  .tile.on-play .well svg  { stroke: var(--playing); }
+  .tile.on-shade { box-shadow: 0 0 0 2px rgba(142,197,255,.38) inset; }
+  .tile.on-shade .well svg { stroke: var(--shade); }
+  .tile.on-heat  { box-shadow: 0 0 0 2px rgba(251,110,29,.46) inset; }
+  .tile.on-heat .well svg  { stroke: var(--heat); }
+
+  /* A light's level, drawn as a fill across its own tile — casa's one partial fill. */
+  .fill { position: absolute; inset: 0 auto 0 0; background: rgba(248,222,111,.17); pointer-events: none; }
+
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 8px; }
+  .scene { height: 84px; border-radius: var(--radius); background: var(--surface);
+           box-shadow: 0 0 0 1px var(--surfaceEdge) inset; display: flex; align-items: center;
+           gap: 10px; padding: 0 14px; font-size: 26px; font-weight: 500; }
+  .scene svg { width: 32px; height: 32px; flex: none; }
+  .scene.sel { background: var(--selectionFill); box-shadow: none; }
+
+  /* The light detail: UC's own TouchSliderBrightness, wearing casa's colour. */
+  .detail { flex: 1; display: flex; flex-direction: column; padding: 0 16px 16px; gap: 14px; }
+  .dtitle { font-size: 44px; font-weight: 300; line-height: 1.1; }
+  .dsub { font-size: 24px; color: var(--textSecondary); margin-top: -8px; }
+  .slider { flex: 1; border-radius: 30px; background: var(--surface);
+            box-shadow: 0 0 0 1px var(--surfaceEdge) inset; position: relative; overflow: hidden; }
+  .slider .sfill { position: absolute; inset: auto 0 0 0; height: 62%;
+                   background: linear-gradient(180deg, rgba(248,222,111,.92), rgba(248,222,111,.72)); }
+  .slider .pct { position: absolute; left: 0; right: 0; bottom: 62%; margin-bottom: 18px; text-align: center;
+                 font-size: 56px; font-weight: 300; color: var(--textPrimary); }
+  .slider .grip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(62% - 5px);
+                  width: 86px; height: 5px; border-radius: 3px; background: #595959; }
+  .row2 { display: flex; gap: 10px; }
+  .pill { flex: 1; height: 96px; border-radius: var(--radius); background: var(--surface);
+          box-shadow: 0 0 0 1px var(--surfaceEdge) inset; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; gap: 2px; }
+  .pill .pv { font-size: 30px; font-weight: 500; }
+  .pill .pl { font-size: 22px; color: var(--textSecondary); }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────────── 1. the house ───────────────────────────── -->
+<div class="wrap">
+  <div class="cap"><b>Home — the house</b> · d-pad on Living Room · 480 × 800</div>
+  <div class="panel">
+    <div class="photo"></div>
+    <div class="layer">
+      <div class="status">
+        <div class="clock">21:04</div>
+        <div class="stat-r"><div class="batt"></div><div class="avatar">R</div></div>
+      </div>
+
+      <div class="hero">
+        <h1>Casa</h1>
+        <div class="sub"><b>8</b> lights on · 6°</div>
+      </div>
+
+      <div class="list">
+        <div class="kick">Scenes</div>
+        <div class="scenes">
+          <div class="scene"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Night</div>
+          <div class="scene"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 3v3M4.5 8 6 9.5M19.5 8 18 9.5"/></svg>Morning</div>
+          <div class="scene"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Brighten</div>
+          <div class="scene"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v6H3zM6 17v2M18 17v2"/></svg>Sofa</div>
+        </div>
+
+        <div class="kick">Rooms</div>
+
+        <div class="tile sel">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v6H3zM6 17v2M18 17v2"/></svg></div>
+          <div class="txt"><div class="name">Living Room</div><div class="sub">4 of 5 on · 18.8°</div></div>
+          <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="tile">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6.5v1M9 13.5v2"/></svg></div>
+          <div class="txt"><div class="name">Kitchen</div><div class="sub">2 of 4 on</div></div>
+          <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="tile">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 13V8M21 13V8M7 11V8h10v3"/></svg></div>
+          <div class="txt"><div class="name">Bedroom</div><div class="sub">1 of 2 on · 16.3°</div></div>
+          <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="tile on-play">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div>
+          <div class="txt"><div class="name">Speakers</div><div class="sub">Capital Letters · Hailee Steinfeld</div></div>
+          <div class="val">30%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 2. a room ───────────────────────────── -->
+<div class="wrap">
+  <div class="cap"><b>A room</b> · the things in it, state carried as colour · 480 × 800</div>
+  <div class="panel">
+    <div class="photo"></div>
+    <div class="layer">
+      <div class="status">
+        <div class="clock">21:04</div>
+        <div class="stat-r"><div class="batt"></div><div class="avatar">R</div></div>
+      </div>
+
+      <div class="hero" style="height: 150px;">
+        <h1>Living Room</h1>
+        <div class="sub"><b>4</b> of 5 lights on</div>
+      </div>
+
+      <div class="list">
+        <div class="tile on-lit sel">
+          <div class="fill" style="width: 35%"></div>
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11z"/></svg></div>
+          <div class="txt"><div class="name">Front</div><div class="sub">On</div></div>
+          <div class="val">35%</div>
+        </div>
+
+        <div class="tile on-lit">
+          <div class="fill" style="width: 75%"></div>
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11z"/></svg></div>
+          <div class="txt"><div class="name">Back</div><div class="sub">On</div></div>
+          <div class="val">75%</div>
+        </div>
+
+        <div class="tile" style="opacity:.55">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11z"/></svg></div>
+          <div class="txt"><div class="name">Spotlight</div><div class="sub">Unavailable</div></div>
+        </div>
+
+        <div class="tile on-heat">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 13V5a2 2 0 0 0-4 0v8a4 4 0 1 0 4 0z"/></svg></div>
+          <div class="txt"><div class="name">Thermostat</div><div class="sub">18.8° now · heating</div></div>
+          <div class="val">18.5°</div>
+        </div>
+
+        <div class="tile on-play">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div>
+          <div class="txt"><div class="name">Speakers</div><div class="sub">Capital Letters</div></div>
+          <div class="val">30%</div>
+        </div>
+
+        <div class="tile on-shade">
+          <div class="well"><svg viewBox="0 0 24 24" fill="none" stroke="#D0D0D0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M5 4v9h14V4M12 13v5M9.5 18h5"/></svg></div>
+          <div class="txt"><div class="name">Shade</div><div class="sub">Closed</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────── 3. a light ───────────────────────────── -->
+<div class="wrap">
+  <div class="cap"><b>A light</b> · UC's own touch slider, wearing casa's colour · 480 × 800</div>
+  <div class="panel">
+    <div class="photo"></div>
+    <div class="layer">
+      <div class="status">
+        <div class="clock">21:04</div>
+        <div class="stat-r"><div class="batt"></div><div class="avatar">R</div></div>
+      </div>
+
+      <div class="detail">
+        <div>
+          <div class="dtitle">Front</div>
+          <div class="dsub">Living Room</div>
+        </div>
+        <div class="slider">
+          <div class="sfill"></div>
+          <div class="pct">62%</div>
+          <div class="grip"></div>
+        </div>
+        <div class="row2">
+          <div class="pill"><div class="pv">2700 K</div><div class="pl">Warm</div></div>
+          <div class="pill"><div class="pv">On</div><div class="pl">Power</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
