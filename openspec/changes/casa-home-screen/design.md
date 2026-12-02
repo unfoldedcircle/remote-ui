@@ -147,6 +147,7 @@ square #595959 of the drawings.
 | F7 | The kept open modes grow without bound | Groups are deleted over the life of the remote | The mode is discarded with the group; the store is keyed by group id and pruned when groups load |
 | F8 | The selection is invisible on a room row | At fill strength level 0 no fill is drawn (ADR 0021) | Not this change's to fix: the room rows are the group rows, so they are exactly as visible as they are inside an open group today |
 | F9 | The clock is drawn in reorder mode and is dragged | Reorder mode moves tiles under the header | The clock is hidden for the length of reorder mode, as the activity bar already is |
+| F10 | The clock changes by an hour a second after start-up | `onClockTimerTimeOut` converts into the timezone the CORE sends, and the core's localization config arrives after the UI has drawn (ADR 0015). Until it does, the time is the machine's own zone; after it, the core's. Measured on the simulator: `cfgTz=''` gave 14:17 local, and 30 s later `cfgTz='UTC'` gave 13:18 | Accepted, not fixed. The core owns the timezone (ADR 0005) and the UI must follow it, so the jump is the UI becoming correct rather than becoming wrong. It is recorded because the status bar's 22 px clock made it invisible and a 150 px clock makes it the first thing on the screen. If it ever needs to go, the fix is to draw no clock until the core's localization config has arrived - the same rule as "No time yet", with a different trigger - and not to second-guess the core's zone |
 
 ## Resource Impact
 
