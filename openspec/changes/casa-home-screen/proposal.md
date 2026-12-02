@@ -34,6 +34,11 @@ header already draws.
   the UI on the remote and not by the core: `inline` is today's behaviour, `page` opens a room page.
   The room page is a title bar with the group's name and the group's entity rows full width, which is
   the open group tile with the page it was never given.
+- **A scene behind the home page.** Two pictures of one frame - the photograph and its foreground cut
+  out - with the clock standing between them, so the skyline overlaps the digits. One scene per wake.
+  The clock is always light, with a dark halo where the scene's measured sky brightness says the
+  picture is too pale to carry it, and the scene fades to black before the page's content begins.
+- **The clock rolls.** Only the characters that changed move when the minute turns.
 - **No new page kind, no new entity kind, no new Core-API message.** The home screen is a main page
   whose tiles are entities and groups; the room page is a screen over it, like an entity screen.
 
@@ -46,10 +51,11 @@ header already draws.
 - Weather, forecast or any datum the core does not already serve as an entity. The temperature beside
   the battery in the designs is a sensor entity's tile, not a new source.
 - Changing what a group is. A group stays a named, ordered list of entities of one profile.
-- A landscape that changes by itself, and casa's depth clock, where the skyline overlaps the digits.
-  The header draws the page's background image and which image that is stays the user's choice. Both
-  were spiked and both work; what they cost, and why a rotation is the wrong shape for a screen that
-  is awake for seconds at a time, is design.md Q-2.
+- A rotation. The remote is awake for seconds at a time and its own standby screen is already a
+  clock, so a timer would only ever show one scene per pickup: a scene is chosen per wake instead
+  (design.md Q-2).
+- Deciding where a scene set lives. The spike reads them from a directory given to it, and whether
+  roughly 3 MB of scenes belongs in a static binary is Q-2's open tier-two question.
 
 ## Impact
 

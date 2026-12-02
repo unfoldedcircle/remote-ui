@@ -134,6 +134,37 @@ The clock's size is an open question for the design system (Q-1), not a number c
 rows use the shipped `Selectable` fill at the user's strength and `ui.cornerRadiusSmall`, not the
 square #595959 of the drawings.
 
+### D9 - The fade is drawn after the cut-out, not on the photograph
+The scene's fade to black is the last thing the header draws.
+
+*Why it has to be.* The cut-out is painted over the whole picture; anything put on the photograph is
+painted over and never seen. Six attempts went onto the photograph - inside the Image and outside it,
+as a `LinearGradient` and as a `Rectangle`, once forced solid black end to end - and not one of them
+changed a pixel. On a cityscape the cut-out IS most of the picture, which is exactly why it looked
+like nothing was fading. The forced-black test is the one that settles it in a single build, and it
+is the test to run first on anything that will not draw.
+
+### D10 - The digits are filled with a gradient, never with the picture
+*Alternative.* casa fills them from a frosted copy of the photograph, a third file per scene. At
+480 px no part of the photograph is identifiable inside a digit, so the frosting is not what it
+appears to be for - and filling them from the picture ITSELF makes them match their background and
+vanish. What the fill has to do is differ from the picture behind it, which a gradient does for no
+file at all.
+
+### D11 - The clock is never dark; a pale sky gets a halo
+*Alternative.* Switch the digits to dark over a bright sky, which is what casa's skyLum threshold
+does for its chrome. Rejected on sight: a black clock on a photograph reads as a mistake. casa does
+not do it either - its style sheet asks for "a soft dark halo, in place of the outline the digits
+used to carry" - so the digits stay light and the contrast comes from behind them.
+
+### D12 - Scene brightness is measured here, not copied from casa
+`make-scenes.py` measures each cropped band and writes the numbers beside the pictures.
+
+*Why not copy.* casa's skyLum is measured on the full 1920 x 1080 photograph; the crop changes the
+picture. Measuring what is actually drawn costs nothing and reproduces casa's own published numbers
+to a thousandth where they should agree (amsterdam 0.793 against 0.792, bluehour 0.201 against
+0.200), which is also a check that the crop is doing what it claims.
+
 ## Failure Mode Analysis
 
 | # | What goes wrong | Why it can | What the design does |

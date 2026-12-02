@@ -1,0 +1,98 @@
+{
+  "alpine": {
+    "low": 0.278,
+    "sky": 0.324
+  },
+  "amsterdam": {
+    "low": 0.185,
+    "sky": 0.793
+  },
+  "bluehour": {
+    "low": 0.304,
+    "sky": 0.201
+  },
+  "canalmarket": {
+    "low": 0.243,
+    "sky": 0.384
+  },
+  "city": {
+    "low": 0.542,
+    "sky": 0.62
+  },
+  "cliffs": {
+    "low": 0.479,
+    "sky": 0.795
+  },
+  "dawn": {
+    "low": 0.13,
+    "sky": 0.837
+  },
+  "dolomites": {
+    "low": 0.097,
+    "sky": 0.213
+  },
+  "fjord": {
+    "low": 0.275,
+    "sky": 0.802
+  },
+  "fog": {
+    "low": 0.213,
+    "sky": 0.931
+  },
+  "golden": {
+    "low": 0.125,
+    "sky": 0.563
+  },
+  "manhattan": {
+    "low": 0.264,
+    "sky": 0.419
+  },
+  "market": {
+    "low": 0.277,
+    "sky": 0.351
+  },
+  "night": {
+    "low": 0.319,
+    "sky": 0.437
+  },
+  "oldtown": {
+    "low": 0.153,
+    "sky": 0.15
+  },
+  "patagonia": {
+    "low": 0.182,
+    "sky": 0.638
+  },
+  "pineridge": {
+    "low": 0.311,
+    "sky": 0.308
+  },
+  "rocks": {
+    "low": 0.394,
+    "sky": 0.511
+  },
+  "skitown": {
+    "low": 0.519,
+    "sky": 0.805
+  },
+  "tuscany": {
+    "low": 0.137,
+    "sky": 0.818
+  },
+  "village": {
+    "low": 0.269,
+    "sky": 0.092
+  },
+  "westertoren": {
+    "low": 0.331,
+    "sky": 0.325
+  },
+  "winternight": {
+    "low": 0.254,
+    "sky": 0.099
+  },
+  "wreaths": {
+    "low": 0.279,
+    "sky": 0.423
+  }
+}
