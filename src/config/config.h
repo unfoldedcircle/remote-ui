@@ -13,6 +13,7 @@
 #include <QTimeZone>
 
 #include "../core/core.h"
+#include "../ui/groupOpenMode.h"
 #include "../translation/translation.h"
 #include "../ui/colors.h"
 #include "../ui/entity/voiceAssistant.h"
@@ -109,6 +110,8 @@ class Config : public QObject {
         int selectionFillLevel READ getSelectionFillLevel WRITE setSelectionFillLevel NOTIFY selectionFillLevelChanged)
     // stored by the UI only: the large clock in the header of the profile's first page
     Q_PROPERTY(bool homeClock READ getHomeClock WRITE setHomeClock NOTIFY homeClockChanged)
+    // stored by the UI only: the ids of the groups that open as a page of their own
+    Q_PROPERTY(QStringList groupsOpeningAsPage READ getGroupsOpeningAsPage NOTIFY groupsOpeningAsPageChanged)
 
     Q_PROPERTY(int resumeTimeoutWindowSec READ getResumeTimeoutWindowSec WRITE setResumeTimeoutWindowSec NOTIFY
                    resumeTimeoutWindowSecChanged)
@@ -207,6 +210,13 @@ class Config : public QObject {
     void setSelectionFillLevel(int value);
     bool getHomeClock();
     void setHomeClock(bool value);
+
+    QStringList getGroupsOpeningAsPage();
+    /// Whether this group opens as a page of its own rather than in the list.
+    Q_INVOKABLE bool groupOpensAsPage(const QString& groupId);
+    Q_INVOKABLE void setGroupOpensAsPage(const QString& groupId, bool opensAsPage);
+    /// Drops the preferences of groups the core no longer has; called when the groups are loaded.
+    void pruneGroupOpenModes(const QStringList& knownGroupIds);
 
     int  getResumeTimeoutWindowSec();
     void setResumeTimeoutWindowSec(int value);
@@ -381,6 +391,7 @@ class Config : public QObject {
     void mediaCoverflowDefaultChanged();
     void selectionFillLevelChanged(int value);
     void homeClockChanged(bool value);
+    void groupsOpeningAsPageChanged();
     void resumeTimeoutWindowSecChanged(int value);
     void touchSliderEnabledChanged();
     void touchSliderGainVolumeChanged();

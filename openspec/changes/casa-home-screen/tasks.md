@@ -72,9 +72,15 @@ Phase 0 is a decision, not code, and blocks phase 1's layout.
 
 ## 2. The room page (`feat/casa-room-page`)
 
-- [ ] 2.1 Add the open mode store: `inline` / `page` per group id, default `inline`, kept on the
+- [x] 2.1 Add the open mode store: `inline` / `page` per group id, default `inline`, kept on the
       remote, pruned when groups load so a deleted group's mode goes with it (D2, F7). C++, with a
       unit test for default, set, kept and pruned.
+      Done: `src/ui/groupOpenMode.h` holds the rules as free functions over a QStringList of the ids
+      that open as a page, so the default stores nothing and the rules test without a QSettings;
+      `Config` wraps them at `ui/groupsOpeningAsPage` beside the other UI-only settings. Pruning is
+      driven by a new `GroupController::groupsLoaded` signal, emitted after a load and after a
+      deletion, which the UI controller connects to `Config::pruneGroupOpenModes` - the group
+      controller has no Config and did not acquire one. 8 unit tests, all green.
 - [ ] 2.2 Add "Open as a page" / "Open in the list" to the group edit menu
       (`src/qml/components/group/*`), with the restricted-profile behaviour unchanged. Strings
       through `qsTr`.

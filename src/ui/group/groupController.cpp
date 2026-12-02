@@ -126,6 +126,8 @@ void GroupController::setProfileId(const QString &profileId) {
                     onGroupAdded(profileId, *i);
                 }
             }
+
+            emit groupsLoaded(m_groups.keys());
         },
         [=](int code, QString message) {
             // fail
@@ -194,6 +196,8 @@ void GroupController::onGroupDeleted(QString profileId, QString groupId) {
     if (auto groupObj = m_groups.take(groupId)) {
         groupObj->deleteLater();
     }
+
+    emit groupsLoaded(m_groups.keys());
 }
 
 void GroupController::onEntityDeleted(QString entityId) {

@@ -45,6 +45,9 @@ class GroupController : public QObject {
 
     // a group was loaded or added, or the entities of a group changed
     void groupItemsChanged();
+    /// The groups the core has, after a load or a deletion. The UI prunes its own per-group
+    /// preferences from this, so a deleted group leaves nothing behind (casa-home-screen, D2).
+    void groupsLoaded(QStringList groupIds);
 
  public slots:
     void onEntityDeleted(QString entityId);

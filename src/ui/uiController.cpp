@@ -185,6 +185,9 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
     QObject::connect(m_entityController, &EntityController::activityAdded, this, &Controller::onActivityAdded);
     QObject::connect(m_entityController, &EntityController::activityRemoved, this, &Controller::onActivityRemoved);
     QObject::connect(m_groupController, &GroupController::groupItemsChanged, this, &Controller::updatePageActivities);
+    // the UI's own per-group preferences follow the core's groups: one that is gone leaves nothing
+    QObject::connect(m_groupController, &GroupController::groupsLoaded, this,
+                     [this](QStringList groupIds) { m_config->pruneGroupOpenModes(groupIds); });
 }
 
 Controller::~Controller() {}

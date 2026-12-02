@@ -150,6 +150,21 @@ target_link_libraries(testRemoteEntity
     Qt5::Test
     )
 
+# Header only: the group open-mode rules are free functions over a QStringList.
+add_executable (testGroupOpenMode
+    "test_group_open_mode.cpp"
+    "../../src/ui/groupOpenMode.h"
+    )
+
+add_test(NAME testGroupOpenMode
+         COMMAND testGroupOpenMode)
+
+target_link_libraries(testGroupOpenMode
+    PUBLIC
+    Qt5::Core
+    Qt5::Test
+    )
+
 # Header only: the two numbers of the home screen are free functions, so the test needs no QQmlEngine.
 add_executable (testHomeScreen
     "test_home_screen.cpp"

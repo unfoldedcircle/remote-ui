@@ -497,6 +497,38 @@ void Config::setHomeClock(bool value) {
     emit homeClockChanged(value);
 }
 
+QStringList Config::getGroupsOpeningAsPage() {
+    return m_settings->value("ui/groupsOpeningAsPage", QStringList()).toStringList();
+}
+
+bool Config::groupOpensAsPage(const QString& groupId) {
+    return ui::groupOpenMode::opensAsPage(getGroupsOpeningAsPage(), groupId);
+}
+
+void Config::setGroupOpensAsPage(const QString& groupId, bool opensAsPage) {
+    const QStringList current = getGroupsOpeningAsPage();
+    const QStringList next = ui::groupOpenMode::withMode(current, groupId, opensAsPage);
+
+    if (next == current) {
+        return;
+    }
+
+    m_settings->setValue("ui/groupsOpeningAsPage", next);
+    emit groupsOpeningAsPageChanged();
+}
+
+void Config::pruneGroupOpenModes(const QStringList& knownGroupIds) {
+    const QStringList current = getGroupsOpeningAsPage();
+    const QStringList next = ui::groupOpenMode::pruned(current, knownGroupIds);
+
+    if (next == current) {
+        return;
+    }
+
+    m_settings->setValue("ui/groupsOpeningAsPage", next);
+    emit groupsOpeningAsPageChanged();
+}
+
 int Config::getResumeTimeoutWindowSec() {
     return m_settings->value("ui/resumeTimeoutWindow", 2).toInt();
 }
