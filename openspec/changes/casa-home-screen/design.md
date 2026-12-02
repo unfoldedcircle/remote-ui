@@ -1,0 +1,190 @@
+## Context
+
+The proposal says why. This change is written before the work: nothing of it is implemented. The
+screens it describes were designed first, on a canvas traced from the shipped app, and this design
+records what the code already provides, what has to be built, and what is still undecided.
+
+The guiding constraint is ADR 0005: the UI talks to remote-core over the Core-API WebSocket and holds
+no business logic. A "room" therefore cannot be a new idea of the UI's. It is a group — the core's own
+named, ordered list of entities — shown differently. Every decision below is checked against that.
+
+### Current State Analysis (`main` at `68477a4`)
+
+- **A page is a `ListView` with a header.** `src/qml/components/Page.qml:23` is the page; `:33`
+  gives it `header: header`, and the header (`:168`) is an `Item` of 260 px that holds the page's
+  background image and, under it, the activity bar.
+- **The header already has three heights.** `reCalculateHeaderHeight()` (Page.qml:189-211) sets
+  `680 - (hasMediaComponent ? 0 : 240)` when `activityList.count > 0 && Config.enableActivityBar`,
+  and 260 otherwise: 260, 440, 680. The height animates over 500 ms (`Behavior on height`,
+  OutExpo), and while the page sits at its top and no finger is down, `pinToTop` keeps
+  `page.contentY = page.originY` every frame so the tiles follow the header instead of sliding
+  under it (`:213-230`). This is the mechanism the now-playing card needs, already written and
+  already tested.
+- **The background image is already a landscape.** `headerImage` (Page.qml:237-256) is
+  `resource.getBackgroundImage(pageImage)`, clipped to the top 480 x 275 of a taller image and
+  decoded at the header's scale, with a dimming gradient over its lower 40 % (`:258-270`). The
+  change `ui-page-background` extends the accepted sizes to 480 x 800 and 480 x 854. So the picture
+  the clock stands in front of exists, is the user's choice, and costs this change nothing.
+- **The activity bar is already a swipeable carousel with dots.** `activityList` (Page.qml:323-342)
+  is a horizontal `ListView` with `SnapOneItem` and `StrictlyEnforceRange` over the
+  `pageActivities` model; the `PageIndicator` under it (`:705-728`) draws 10 x 10 dots of radius 5
+  in `colors.offwhite` at opacity 0.6 for the ones not current, and is visible when
+  `activityList.count > 1`. The designs drew 12 px dots; the shipped size is 10.
+- **The compact now-playing card already exists.** `MediaComponent.qml:52` is
+  `property bool isComponentHorizontal: mediaComponent.height < 260`, and in that mode the artwork
+  takes `parent.width / 3` anchored left (`:105-110`) with the title and artist beside it
+  (`:207-212`). The page header passes `isComponentHorizontal: false` and
+  `mediaImage.shrinkHeight = true` (Page.qml:689-700) and gives it
+  `mediaComponentHeight: hasMediaComponent ? 420 : 180` (`:368`). The card the designs show is this
+  component at 180 px, which is what it draws by itself when nobody overrides the property.
+- **The entity icon without artwork is 180 x 180.** `entityIcon` (Page.qml:670-688) is a
+  `colors.dark` rectangle of radius 8 with a 90 px icon, shown when `hasMediaComponent` is false.
+- **The model is computed in C++.** `PageItemList* pageActivities()` (`src/ui/page/page.h:92`),
+  filled and emptied by `page.cpp:242-250`, exposed as the role `pageActivities`
+  (`src/ui/page/pages.cpp:105`). The UI asks the core for nothing extra to know what is playing.
+- **A clock exists, 22 px, in the corner.** `StatusBar.qml` is 40 px high; `timeText` (`:120-131`)
+  is `Config.clock24h ? Qt.formatTime(ui.time,"hh:mm") : Qt.formatTime(ui.time,"hh:mm a")` in
+  `fonts.statusbarClock`, 10 px from the left. The status bar already swaps it for the page name on
+  scroll: at `contentY > -200` with a downward difference it sets `bg.opacity = 1`,
+  `timeText.opacity = 0` and `pageNameOffset = 0`, and reverses that past -200 (`:36-70`). The
+  opacity animates over 300 ms. So "one clock at a time" is a condition added to a swap that is
+  written, not a new behaviour.
+- **A group tile opens in place.** `openspec/specs/groups/spec.md`: a closed tile is 130 px with a
+  chevron, the name, "<n> entities" and a switch; opening lists the entities as 140 px rows 10 px
+  apart, animating over 300 ms. There is no room page and no way for a group to open anything.
+  `src/qml/components/group/Base.qml` is the tile.
+- **Selection is a component, and its colour is the user's.** `Selectable.qml` draws style `fill`
+  as `colors.selectionFill` with `radius: ui.cornerRadiusSmall`, only while
+  `ui.keyNavigationActive || shownAfterTouch`. ADR 0021 gives the user a five-step fill strength —
+  no fill, #161616, #2D2D2D, #434343, #595959 — defaulting to #434343. The designs drew #595959
+  square; the shipped fill is rounded and is the user's level, not ours.
+- **The type scale has no clock size.** `docs/design-system.md:95` gives Display as
+  Poppins 56 / 90 / 180 Light, and `:103-104` allow Light only at 56 and above and nothing below
+  22. The designs drew the clock at 146 with -6 letter-spacing, which is not a step of the scale.
+
+The short version: of the six pieces the home screen needs — the landscape, the growing header, the
+carousel, the dots, the compact card, the entity rows — five are in the tree. What this change adds
+is a clock, a room page, and the decision of which header height the home page may use.
+
+## Decisions
+
+### D1 — A room is a group, not a new concept
+The room page shows a group. The UI fetches groups with `get_groups` as it does today, and sends
+nothing new.
+
+*Alternatives.* A new Core-API object for a room: a core change, a firmware dependency, and a second
+idea that means what a group already means. A UI-local list of rooms: business logic in the UI,
+against ADR 0005, and invisible to the web configurator, so the user would curate rooms twice.
+
+### D2 — The open mode is a UI preference stored on the remote, keyed by group id
+`inline` (today) or `page`, default `inline`, set in the group's edit menu, kept where the UI keeps
+the fill strength.
+
+*Alternatives.* A field on the group in the core: the right long-term home, but it needs a Core-API
+change and a core release, and it is a display preference, which ADR 0021 has precedent for keeping
+on the remote. A page-wide setting ("groups on this page open as pages"): fewer knobs, but a house
+has a room group and an "all lights" group on the same page and they want opposite behaviour. See
+Q-3 for what happens if the core later gains the field.
+
+### D3 — The room page is the open group tile, promoted
+The same 140 px entity rows, the same quick actions, the same long press to the entity screen, on a
+screen over the main screen with a title bar. It is loaded the way an entity screen is loaded, so
+BACK already works and the main page keeps its scroll position.
+
+*Alternatives.* A new page in the page list per room: the user then swipes through rooms whether or
+not they want to, the page selector fills with rooms, and every room needs creating twice. A
+full-screen overlay with its own layout: a second way to draw an entity row, which drifts from the
+first one.
+
+### D4 — The clock goes in the page header, over the image, on the first page only
+Drawn above the dimming gradient, centred in the header's upper part. "First page" means the
+position, not the page: moving another page to the front moves the clock.
+
+*Alternatives.* The clock in the status bar, enlarged: the status bar is 40 px and sits over every
+screen, including activity and remote pages, where a 146 px clock has no room. A clock on every main
+page: four pages of the same number, and the picture of each page then fights it.
+
+### D5 — The home page never uses the 680 px header
+With the clock on, the header is 260 or 440, and the card keeps `MediaComponent`'s own 180 px
+horizontal form. The 420 px hero and the 680 px header stay for every other page.
+
+*Alternatives.* Let the home page grow to 680: the clock is then off the screen whenever music plays,
+which is exactly when the user is not looking at the clock — but also when they pick the remote up,
+and the screen would change shape under their thumb. Shrink the clock when the card appears: two
+clock sizes, and a 500 ms animation of a type size.
+
+### D6 — The status bar's clock hides while the large one is visible
+Not by a new rule but by the condition `large clock visible` added to the existing swap, so there is
+one piece of code deciding which clock is shown.
+
+*Alternatives.* Leave both: the same number twice, 20 px apart in the same colour. Remove the status
+bar clock on the home page outright: it is then missing when the page is scrolled, which is when it
+is the only clock there is.
+
+### D7 — Left and right keep their meaning
+The header's card takes left and right while it has the input, as the activity bar does today; the
+list takes them for the page swipe. Rooms are rows, reached by up and down.
+
+The first design put rooms on a horizontal rail and had left and right walk them. That was rejected
+in review — rooms became rows and the room view became a page — and the rail would have been a third
+meaning for left and right on one screen, against ADR 0007's one input idiom per screen.
+
+### D8 — No new design tokens are invented here
+The clock's size is an open question for the design system (Q-1), not a number chosen in QML. The
+rows use the shipped `Selectable` fill at the user's strength and `ui.cornerRadiusSmall`, not the
+square #595959 of the drawings.
+
+## Failure Mode Analysis
+
+| # | What goes wrong | Why it can | What the design does |
+| - | --------------- | ---------- | -------------------- |
+| F1 | A 146 px clock over a bright part of the image is unreadable | The image is the user's, the dimming gradient covers only the lower 40 % of the header | The clock is drawn above the dimming, and Q-1 settles whether it needs its own scrim; the device check is on a bright image, not a dark one |
+| F2 | The clock shows nothing at start-up | ADR 0015 draws the UI before it connects, and `ui.time` has no value until the system clock is read | No placeholder and no zeroes: the header is the image alone until the time arrives (`casa-home`, "No time yet") |
+| F3 | The header animates between 260 and 440 repeatedly | A player that flickers between playing and paused rewrites `pageActivities` | Unchanged from today: the same 500 ms `Behavior` and the same model; this change adds no new trigger, and a flickering player already does this on every page |
+| F4 | The card's player vanishes while it has the input | The core removes it from the activity bar when it stops | The carousel already re-snaps to a neighbour; the explicit scenario is in `casa-home` so the behaviour is pinned rather than inherited by accident |
+| F5 | The room page outlives its group | The core deletes or empties the group while the page is open | The page closes and returns to the main page with the tile selected; no error (the groups spec already shows no error for a failed group load) |
+| F6 | The room page is opened for an empty group | A group can have no entities | Tapping does not open, in either mode, and the chevron is dimmed — the existing empty-group rule, restated for the new mode |
+| F7 | The kept open modes grow without bound | Groups are deleted over the life of the remote | The mode is discarded with the group; the store is keyed by group id and pruned when groups load |
+| F8 | The selection is invisible on a room row | At fill strength level 0 no fill is drawn (ADR 0021) | Not this change's to fix: the room rows are the group rows, so they are exactly as visible as they are inside an open group today |
+| F9 | The clock is drawn in reorder mode and is dragged | Reorder mode moves tiles under the header | The clock is hidden for the length of reorder mode, as the activity bar already is |
+
+## Resource Impact
+
+- **No new library, no new linked dependency.** The clock is a `Text`, the room page a QML file in
+  the existing qrc. ADR 0003's static binary is unaffected.
+- **No new image.** The landscape is the page's background image, already decoded at the header's
+  scale and already clipped to its top 480 x 275.
+- **Memory.** One `Text` per page header, created once; one screen component loaded on demand and
+  freed on BACK, as every entity screen is. The kept open modes are one small string per group.
+- **The core.** No new message, no new subscription, no extra traffic. `get_groups` is sent when the
+  profile loads, as today.
+- **Start-up.** Nothing added before the first frame: the clock appears when the time does.
+
+## Verification Target
+
+1. **Unit tests** (ADR 0009) for the new logic: the header height chosen for the home page with and
+   without a media image, the open mode store (default, set, kept, pruned with the group), and the
+   "first page by position" rule when pages are reordered.
+2. **Desktop simulator** against `uc-core-simulator` with two groups configured, one in each open
+   mode, and two media players: the header at 260 and 440, the carousel and its dots with two
+   players, the room page opened, walked, left with BACK, and emptied by the core while open.
+3. **Device**, Remote 3 and Remote Two (ADR 0008): the clock over a bright and a dark background
+   image, the 500 ms header animation with a finger on the panel, the room page's rows at both panel
+   heights, and the keypad path through all of it with `ui.keyNavigationActive`.
+
+## Open Questions
+
+- **Q-1 — The clock's type.** `docs/design-system.md:95` gives Display as 56 / 90 / 180 Light. 90 is
+  too small to read from a sofa; 180 Light digits make "21:04" wider than the 480 px panel. The
+  drawings used 146 with -6 letter-spacing, which is not a step of the scale. Does the design system
+  gain a clock role, or does the clock take `display(180)` with negative tracking? ADR 0019 and 0021
+  put this with the design system, not with this change.
+- **Q-2 — One landscape or many.** The drawings show an evening sky, and the obvious wish is a sky
+  that follows the hour. Twenty-four scenes at three assets each will not fit a static binary
+  (ADR 0003), and the page background is the user's own image anyway. Options: leave it to the user
+  (what this change specifies), ship a handful of scenes as resources, or generate the gradient in
+  QML from the hour and draw no image at all. Not decided; nothing in the spec depends on it.
+- **Q-3 — Where the open mode lives if the core learns about it.** If remote-core later gives a group
+  a display field, the remote's kept modes become a migration. Decide then whether the core's value
+  wins, whether the remote's is uploaded once, or whether the two coexist; this change deliberately
+  does not reserve a name in the Core-API for it.
