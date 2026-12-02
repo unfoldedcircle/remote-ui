@@ -199,8 +199,9 @@ square #595959 of the drawings.
   comes to 135 KB in the band (18 + 12 + 106), so the whole set is about 3.2 MB.
 
   *The effect needs nothing new.* `Page.qml` already uses `OpacityMask` for the header's rounded
-  corners, and the same effect fills the digits from the frosted copy. The spike draws all three
-  layers and the skyline overlaps the time, as it does on the wall.
+  corners, and the same effect fills the digits from the frosted copy. The skyline does overlap the
+  time, as it does on the wall. Read the next paragraph before trusting anything else about the
+  spike's first frames: for all of them the photo layer was not drawing at all.
 
   *A rotation is the wrong shape.* The remote's screen is off almost always and its own standby
   screen is already a clock; awake for seconds at a time, a 60 s rotation shows one scene per pickup.
@@ -212,7 +213,23 @@ square #595959 of the drawings.
   a wall panel has one viewport. Stretched to fill the header, the ridge lands clear below the digits
   at 440 px and buries more than half of them at 260 px; both were measured on the spike. The fix is
   to pin the scene to the 275 px band it was composed for and let the header grow underneath it,
-  rather than scaling the picture with the header.
+  rather than scaling the picture with the header. **Verified**: measured per row by luminance at both
+  header heights, the digits occupy the same device rows (102-166 and 104-162, the difference being
+  glyph content) and the ridge meets them at the same rows (~156 and ~146). A composed scene survives
+  the header changing height.
+
+  *Two bugs in the spike, and what they cost.* The header image carries `visible: pageImage != ""`, so
+  the photo layer draws only when the page has a background image from the core - and the simulator's
+  page has none. Every early frame therefore showed the foreground cut-out alone, with the rows above
+  the ridge measuring 0.1 of 255: not a dark sky, nothing at all. The scene's own sky IS darkish
+  (`skyLum` 0.212), which is what made the bug easy to explain away, and it was explained away before
+  it was measured. Separately, with no clip rect the source is decoded at the header's size and
+  cropped to fill it, so a 480 x 275 picture in a 440 px header was scaled up 1.6x and lost its sides.
+  The measurements above survive both, because the cut-out carries the ridge and the cut-out was the
+  layer that drew; what does not survive is any judgement about how the thing looks, which was formed
+  on a render with no sky in it. The lesson for the rest of this change: a header that draws no
+  background image on a page that has none is correct stock behaviour, so a scene is not a background
+  image with extra files - it needs its own reason to draw.
 
   *Two tiers, and only the first is cheap.*
   - **A photo behind the clock** works today with no new code and nothing in the binary: it is the
