@@ -21,14 +21,6 @@ class Pages : public QAbstractListModel {
     Q_OBJECT
 
     Q_PROPERTY(int count READ count WRITE setCount NOTIFY countChanged)
-    /**
-     * @brief The id of the page that is first in the list, empty while there is no page.
-     *
-     * The home page is a position, not a page: moving another page to the front moves the home page
-     * with it (casa-home-screen, D4). One property with one signal rather than a per-row role, so a
-     * reorder cannot leave the page that lost the position behind.
-     */
-    Q_PROPERTY(QString firstPageId READ firstPageId NOTIFY firstPageIdChanged)
 
  public:
     enum SearchRoles { KeyRole = Qt::UserRole + 1, TitleRole, ImageRole, DataRole, ActivitiesRole };
@@ -38,8 +30,7 @@ class Pages : public QAbstractListModel {
 
  public:
     // Q_PROPERTY methods
-    int     count() const;
-    QString firstPageId() const { return m_firstPageId; }
+    int count() const;
 
  public slots:
     // Q_PROPERTY methods
@@ -76,19 +67,14 @@ class Pages : public QAbstractListModel {
 
  signals:
     void countChanged(int count);
-    void firstPageIdChanged();
 
  public slots:
     void onEntityDeleted(QString entityId);
     void onGroupDeleted(QString groupId);
 
  private:
-    /// Recomputes firstPageId after every change of the list and emits only when it really changed.
-    void updateFirstPageId();
-
  private:
     int          m_count;
-    QString      m_firstPageId;
     QList<Page*> m_data;
 };
 

@@ -18,17 +18,6 @@ int Pages::count() const {
     return m_data.size();
 }
 
-void Pages::updateFirstPageId() {
-    const QString id = m_data.isEmpty() ? QString() : m_data.first()->pageId();
-
-    if (m_firstPageId == id) {
-        return;
-    }
-
-    m_firstPageId = id;
-    emit firstPageIdChanged();
-}
-
 void Pages::setCount(int count) {
     if (m_count == count) {
         return;
@@ -57,7 +46,6 @@ bool Pages::removeRows(int row, int count, const QModelIndex &parent) {
         m_data.removeAt(i);
     }
     endRemoveRows();
-    updateFirstPageId();
     return true;
 }
 
@@ -127,7 +115,6 @@ void Pages::append(Page *o) {
 
     emit countChanged(count());
     endInsertRows();
-    updateFirstPageId();
 }
 
 void Pages::clear() {
@@ -139,7 +126,6 @@ void Pages::clear() {
     m_data.clear();
     endResetModel();
     emit countChanged(count());
-    updateFirstPageId();
 }
 
 QModelIndex Pages::getModelIndexByKey(const QString &key) {
@@ -217,8 +203,7 @@ void Pages::swapData(int from, int to) {
         beginMoveRows(QModelIndex(), from, from, QModelIndex(), destinationRow);
         m_data.move(from, to);
         endMoveRows();
-        updateFirstPageId();
-
+    
         emit dataChanged(fromIdx, toIdx);
     }
 }

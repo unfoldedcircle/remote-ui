@@ -165,6 +165,30 @@ picture. Measuring what is actually drawn costs nothing and reproduces casa's ow
 to a thousandth where they should agree (amsterdam 0.793 against 0.792, bluehour 0.201 against
 0.200), which is also a check that the crop is doing what it claims.
 
+### D13 - A room is a page, and every page is a room (supersedes D1, D3 and D4)
+The scene, the clock and the now-playing block belong to any page, not to the profile's first one.
+
+*What changed.* D1 answered "what is a room" with "a group", because a group is the core's own named,
+ordered list of entities and inventing a second idea would have put business logic in the UI
+(ADR 0005). That reasoning was sound and the answer was still wrong, because the core already has
+the thing being described and it is not a group: a PAGE is named, belongs to a profile, holds
+entities and groups, carries its own background image (the `ui-page-background` change), and is
+already what the user swipes between. "A room the user can treat almost like the home screen" is a
+page with the home treatment on it.
+
+*What it costs.* Nothing in the UI's head, and nothing in the Core-API: a room is configured where a
+page is configured, in the web configurator, for free. It also deletes work - `Pages::firstPageId`
+existed only to answer "is this the first page", and went with the decision, along with its tests.
+
+*What it leaves.* The group-opens-as-a-page work of phase 2 is not wasted but it is no longer what
+"room" means: it is a group detail screen, which is a smaller and still useful thing. D2's open mode
+stands on its own.
+
+*Alternatives.* A room as a group with its own scene and settings: the UI would hold per-group
+display state the core knows nothing about, and none of it would show in the web configurator. A
+room as a new Core-API object: the cleanest on paper, but it needs a remote-core change and a
+firmware release, so no fork can build it alone.
+
 ## Failure Mode Analysis
 
 | # | What goes wrong | Why it can | What the design does |

@@ -43,10 +43,6 @@ class testUiModels : public QObject {
     void groupItems_removeUnknownKeyKeepsModel();
 
     void pages_swapData_viewAndDataAgree();
-    void pages_firstPageId_isEmptyWithoutAPage();
-    void pages_firstPageId_followsThePosition();
-    void pages_firstPageId_survivesAMoveThatLeavesItAlone();
-    void pages_firstPageId_emptiesWhenTheLastPageGoes();
     void pageItems_swapData_viewAndDataAgree();
     void groupItems_swapData_viewAndDataAgree();
 
@@ -317,64 +313,6 @@ void testUiModels::pages_swapData_viewAndDataAgree() {
             QCOMPARE(viewOrder, expected);
         }
     }
-}
-
-/**
- * The home page is a position, not a page (casa-home-screen, D4): whatever page is first in the list has the clock,
- * and moving another page to the front moves it. One property with one signal, so a reorder cannot leave the page
- * that lost the position behind.
- */
-void testUiModels::pages_firstPageId_isEmptyWithoutAPage() {
-    uc::ui::Pages pages;
-
-    QCOMPARE(pages.firstPageId(), QString());
-}
-
-void testUiModels::pages_firstPageId_followsThePosition() {
-    uc::ui::Pages pages;
-    pages.append(new uc::ui::Page("page-1", "Page 1", QString(), &pages));
-    QCOMPARE(pages.firstPageId(), QStringLiteral("page-1"));
-
-    // a page added behind the first one does not take the position
-    pages.append(new uc::ui::Page("page-2", "Page 2", QString(), &pages));
-    QCOMPARE(pages.firstPageId(), QStringLiteral("page-1"));
-
-    QSignalSpy changed(&pages, &uc::ui::Pages::firstPageIdChanged);
-
-    // reordered to the front, it does
-    pages.swapData(1, 0);
-
-    QCOMPARE(pages.firstPageId(), QStringLiteral("page-2"));
-    QCOMPARE(changed.count(), 1);
-
-    // and removing it hands the position back
-    pages.removeItem(QStringLiteral("page-2"));
-
-    QCOMPARE(pages.firstPageId(), QStringLiteral("page-1"));
-    QCOMPARE(changed.count(), 2);
-}
-
-void testUiModels::pages_firstPageId_survivesAMoveThatLeavesItAlone() {
-    uc::ui::Pages pages;
-    for (const QString& id : {QStringLiteral("page-1"), QStringLiteral("page-2"), QStringLiteral("page-3")}) {
-        pages.append(new uc::ui::Page(id, id, QString(), &pages));
-    }
-    QSignalSpy changed(&pages, &uc::ui::Pages::firstPageIdChanged);
-
-    // the two pages behind the first one swap: the first page is untouched, so the clock must not flicker
-    pages.swapData(2, 1);
-
-    QCOMPARE(pages.firstPageId(), QStringLiteral("page-1"));
-    QCOMPARE(changed.count(), 0);
-}
-
-void testUiModels::pages_firstPageId_emptiesWhenTheLastPageGoes() {
-    uc::ui::Pages pages;
-    pages.append(new uc::ui::Page("page-1", "Page 1", QString(), &pages));
-
-    pages.clear();
-
-    QCOMPARE(pages.firstPageId(), QString());
 }
 
 void testUiModels::pageItems_swapData_viewAndDataAgree() {

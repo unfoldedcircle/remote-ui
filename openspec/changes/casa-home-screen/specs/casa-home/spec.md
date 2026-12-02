@@ -1,22 +1,23 @@
 ## ADDED Requirements
 
-### Requirement: The home page
-The first page of a profile MAY be the home page: a main page whose header draws the time large over
-the page's background image. The setting "Home clock" in Display & Brightness SHALL turn it on, off by
-default. The home page is an ordinary main page in every other way: its tiles are the page's items,
-its menu is the page menu, and it is reordered, renamed and swiped like any other page.
+### Requirement: A room page
+A main page MAY be a room: a page whose header draws the time large over the page's own background
+image. The setting in Display & Brightness SHALL turn this on for every page, off by default. A room
+is an ordinary main page in every other way: its tiles are the page's items, its menu is the page
+menu, and it is reordered, renamed and swiped like any other page.
 
 #### Scenario: Home clock off
 - **WHEN** "Home clock" is off
 - **THEN** every page, the first one included, looks exactly as it does before this change
 
-#### Scenario: Home clock on, not the first page
-- **WHEN** "Home clock" is on and the current page is not the profile's first page
-- **THEN** that page's header draws no large clock and the status bar's clock is shown
+#### Scenario: Every page is a room
+- **WHEN** the setting is on
+- **THEN** every main page draws the clock over its own background image, so each page is a room the
+  user swipes to
 
-#### Scenario: A page is moved to the front
-- **WHEN** the pages are reordered so that another page is first
-- **THEN** the large clock moves with the position, not with the page that had it
+#### Scenario: Reordering the pages
+- **WHEN** the pages are reordered
+- **THEN** nothing about the clock changes, because it belongs to no particular position
 
 ### Requirement: The large clock
 The large clock SHALL show hours and minutes from the time source the status bar reads, with the hour
@@ -72,14 +73,14 @@ shows the page name, as it does on any other page.
 - **WHEN** the current page changes from a home page to one without the large clock
 - **THEN** the status bar's clock is shown again at the top of that page
 
-### Requirement: The home page's now-playing block
-When the home page's activity bar has an item, the header SHALL grow and show that item as a block of
+### Requirement: A room's now-playing block
+When the page's activity bar has an item, the header SHALL grow and show that item as a block of
 its own: the artwork at 104 px, the player's name above the title and whoever it is by, and a
 progress row beneath all of it. The block SHALL NOT be a card - no container, no fill - and SHALL NOT
 take the d-pad selection. More than one item SHALL keep the page indicator the activity bar has.
 
 #### Scenario: Nothing playing
-- **WHEN** the home page's activity bar has no item
+- **WHEN** the page's activity bar has no item
 - **THEN** the header is its unchanged height and the clock has the whole header
 
 #### Scenario: One player playing
@@ -180,15 +181,15 @@ control SHALL return to the page the group was opened from, with that group stil
 - **WHEN** the group is deleted by the core while its room page is open
 - **THEN** the room page closes, no error is shown, and the tile is gone from the page
 
-### Requirement: A scene behind the home page
+### Requirement: A scene behind a room
 A scene SHALL be two pictures of one frame: the photograph, and its foreground cut out with
-transparency. The home page SHALL show one when a scene set is available and none otherwise. A scene
+transparency. A room SHALL show one when a scene set is available and none otherwise. A scene
 whose cut-out is missing SHALL NOT be offered, because half a scene is a clock with nothing in front
 of it.
 
 #### Scenario: No scene set
 - **WHEN** no scene set is available
-- **THEN** the home page falls back to the header every other page draws, with the page's name
+- **THEN** the page falls back to the header it draws without a scene, with the page's name
 
 #### Scenario: Which scene
 - **WHEN** the display wakes
