@@ -241,7 +241,17 @@ square #595959 of the drawings.
     than 24, or a new resource convention for a scene as a pair rather than an image. That is the
     decision this answer does not make, and it is a fork decision rather than an upstream one.
 
-  *The frosted copy earns nothing at this size.* Checked on the device-sized render across two
+  *The frosted copy is not about being recognisable - CORRECTED 2026-12-02.* The first reading was
+  that it earns nothing, because no part of the photograph is identifiable inside a digit at 480 px.
+  That observation holds; the conclusion drawn from it did not, and building it showed the
+  difference. Fill the digits from the photo itself and they match their background exactly and
+  VANISH - the clock was simply gone on the first run with another scene. casa's frosted copy is
+  blurred and lifted so the digits DIFFER from what is behind them, not so anyone can tell it is a
+  photograph. What a scene needs is a fill that contrasts with its own picture, and a gradient does
+  that for nothing. So: two files per scene, and the digits filled from a gradient rather than a
+  third file.
+
+  *The original observation, which still stands.* Checked on the device-sized render across two
   captures with different glyphs: no part of the photograph is identifiable inside a digit - no ridge,
   no rock, no horizon - and the fill reads as a pale blue-to-white diagonal gradient. casa's frosted
   file is made for a wall panel, where a digit is wide enough to hold recognisable picture; at 480 px
