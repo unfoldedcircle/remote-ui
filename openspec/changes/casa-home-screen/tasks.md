@@ -81,15 +81,28 @@ Phase 0 is a decision, not code, and blocks phase 1's layout.
       driven by a new `GroupController::groupsLoaded` signal, emitted after a load and after a
       deletion, which the UI controller connects to `Config::pruneGroupOpenModes` - the group
       controller has no Config and did not acquire one. 8 unit tests, all green.
-- [ ] 2.2 Add "Open as a page" / "Open in the list" to the group edit menu
+- [~] 2.2 Add "Open as a page" / "Open in the list" to the group edit menu
       (`src/qml/components/group/*`), with the restricted-profile behaviour unchanged. Strings
       through `qsTr`.
-- [ ] 2.3 Branch the group tile's tap and its DPAD_MIDDLE on the open mode: `inline` as today,
+      Written: the entry is first in the group's edit menu and reads "Open in the list" once the mode
+      is `page`. NOT exercised - see 2.4.
+- [~] 2.3 Branch the group tile's tap and its DPAD_MIDDLE on the open mode: `inline` as today,
       `page` loads the room page. An empty group opens neither (F6).
-- [ ] 2.4 Add the room page as a screen over the main screen, loaded the way an entity screen is: a
+      Written: `Config.groupOpensAsPage(groupId) && groups.count > 0` in the tile's onClicked, so an
+      empty group still opens neither. NOT exercised - see 2.4.
+- [~] 2.4 Add the room page as a screen over the main screen, loaded the way an entity screen is: a
       title bar with the group's name and a close control, and the group's entity rows at 140 px,
       10 px apart, in the group's order (D3). Reuse the open group tile's row component — do not
       write a second entity row.
+      Written as `components/group/RoomPage.qml`, registered in main.qrc, modelled on PageSelector's
+      open/close scaffolding: a title bar with the group's name and a close, the group's rows through
+      the same `entities/Base.qml` the open tile uses, and three ways out - BACK, the close control,
+      and pulling the list past its top, which plays the same haptic bump the main screen's pull-down
+      plays. Builds, design-check clean at 184 files, no QML errors at startup.
+      NOT EXERCISED: the core simulator has no groups at all (`get_groups` answers with none), so
+      nothing on screen opens this page yet. It needs a group made in the web configurator, or by
+      hand on the simulator - "Add group" is behind a HOME long press, and a synthetic key press does
+      not hold long enough to trigger one.
 - [ ] 2.5 One input idiom on the room page (ADR 0007): up and down walk the rows and stop at the
       ends, DPAD_MIDDLE runs the row's quick action, a long press opens the entity screen, BACK and
       the close control return with the group tile selected and the main page's scroll position

@@ -97,6 +97,7 @@
         <file alias="keypad/Key.qml">../../src/qml/keypad/Key.qml</file>
         <file alias="keypad/KeyPad.qml">../../src/qml/keypad/KeyPad.qml</file>
         <file alias="components/group/Base.qml">../../src/qml/components/group/Base.qml</file>
+        <file alias="components/group/RoomPage.qml">../../src/qml/components/group/RoomPage.qml</file>
         <file alias="components/group/GroupAdd.qml">../../src/qml/components/group/GroupAdd.qml</file>
         <file alias="components/group/GroupEdit.qml">../../src/qml/components/group/GroupEdit.qml</file>
         <file alias="components/group/GroupRename.qml">../../src/qml/components/group/GroupRename.qml</file>

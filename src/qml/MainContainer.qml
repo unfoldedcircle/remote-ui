@@ -148,6 +148,17 @@ Item {
         let menuItems = [];
 
         menuItems.push({
+                           //: Menu entry: this group opens as a page of its own instead of opening in the list
+                           title: Config.groupOpensAsPage(obj.groupId()) ? qsTr("Open in the list")
+                                                                         : qsTr("Open as a page"),
+                           icon: "uc:arrow-up-right-and-arrow-down-left-from-center",
+                           callback: function() {
+                               Config.setGroupOpensAsPage(obj.groupId(),
+                                                          !Config.groupOpensAsPage(obj.groupId()));
+                           }
+                       });
+
+        menuItems.push({
                            title: qsTr("Rename"),
                            icon: "uc:pen-to-square",
                            callback: function() {
@@ -181,6 +192,12 @@ Item {
 
         popupMenu.menuItems = menuItems;
         popupMenu.open();
+    }
+
+    /// A group opened as a page of its own (casa-home-screen, D3), over the main screen.
+    function openRoomPage(groupId, groupName) {
+        loadSecondContainer("qrc:/components/group/RoomPage.qml",
+                            { "groupId": groupId, "groupName": groupName });
     }
 
     function openGroupEditMenu(obj) {

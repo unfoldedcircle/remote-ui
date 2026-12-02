@@ -4,6 +4,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 
+import Config 1.0
 import Haptic 1.0
 import Group.Controller 1.0
 
@@ -174,6 +175,13 @@ Rectangle {
         width: !editMode ? parent.width : parent.width - 100
         height: parent.height
         onClicked: {
+            // A group whose open mode is "page" opens a room page instead of opening in the list
+            // (casa-home-screen, D2 and D3). An empty group opens neither, as before.
+            if (Config.groupOpensAsPage(groupId) && groups.count > 0) {
+                root.containerMainItem.openRoomPage(groupId, groupObj.groupName());
+                return;
+            }
+
             if (container.state == "open") {
                 close();
             } else {
