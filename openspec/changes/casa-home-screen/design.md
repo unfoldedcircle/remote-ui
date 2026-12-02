@@ -286,6 +286,16 @@ firmware release, so no fork can build it alone.
   background image on a page that has none is correct stock behaviour, so a scene is not a background
   image with extra files - it needs its own reason to draw.
 
+  *DECIDED 2026-12-02: the scenes are compiled in.* The question was where a scene set lives, and
+  the answer the user gave was "so it works everywhere", which on a device means the binary: a
+  static aarch64 build has no directory to read them from. 24 scenes at two files each are 4.5 MB,
+  and the binary goes from 13.0 to 17.5 MB against the 100 MB the `platform-constraints` spec allows
+  - so the budget that made this look expensive turns out to have room for it four times over. They
+  live in `resources/scenes/` behind `resources/qrc/scenes.qrc`; `UC_SCENE_DIR` still points the UI
+  at a directory instead, which is how a new set is tried without a rebuild. What remains is not a
+  size question but a licensing one: whoever ships this has to be able to account for the
+  photographs, and that is the fork owner's to answer, not the budget's.
+
   *Two tiers, and only the first is cheap.*
   - **A photo behind the clock** works today with no new code and nothing in the binary: it is the
     page's background image, uploaded in the web configurator, which the header already draws. What

@@ -288,6 +288,7 @@ RESOURCES += resources/qrc/main.qrc \
     resources/qrc/button-simulator.qrc \
     resources/qrc/icons.qrc \
     resources/qrc/images.qrc \
+    resources/qrc/scenes.qrc \
     resources/qrc/translations.qrc \
     resources/qrc/keyboard.qrc
 

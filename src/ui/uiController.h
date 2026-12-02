@@ -83,7 +83,8 @@ class Controller : public QObject {
     Q_PROPERTY(QTime time READ getTime NOTIFY timeChanged)
     /// The text of a home page's large clock: hours and minutes, never the meridiem, empty until the time is known.
     Q_PROPERTY(QString largeClockText READ getLargeClockText NOTIFY largeClockTextChanged)
-    /// SPIKE: where the home page's scene pictures live, from UC_SCENE_DIR. Empty means no scene.
+    /// Where a room's scene pictures are read from, as a URL base. The scenes are compiled in;
+    /// UC_SCENE_DIR points it at a directory instead, which is how a new scene set is tried out.
     Q_PROPERTY(QString sceneDir READ getSceneDir CONSTANT)
     /// SPIKE: the scenes found there, by id. spike-assets/make-scenes.py makes them.
     Q_PROPERTY(QStringList scenes READ getScenes CONSTANT)
@@ -145,7 +146,16 @@ class Controller : public QObject {
 
     QTime   getTime() { return m_time; }
     QString getLargeClockText() { return homeScreen::largeClockText(m_time, m_config->getClock24h()); }
-    QString getSceneDir() { return QString::fromLocal8Bit(qgetenv("UC_SCENE_DIR")); }
+    QString getSceneDir() {
+        const QString path = QString::fromLocal8Bit(qgetenv("UC_SCENE_DIR"));
+        return path.isEmpty() ? QStringLiteral("qrc:/scenes") : QStringLiteral("file://") + path;
+    }
+
+    /// The same place as a file path, for reading the directory and the index rather than an image.
+    QString sceneRoot() {
+        const QString path = QString::fromLocal8Bit(qgetenv("UC_SCENE_DIR"));
+        return path.isEmpty() ? QStringLiteral(":/scenes") : path;
+    }
 
     /**
      * @brief The scenes in UC_SCENE_DIR, by id: "scene-dolomites.jpg" is the id "dolomites".
@@ -163,7 +173,7 @@ class Controller : public QObject {
      */
     Q_INVOKABLE qreal sceneLuminance(const QString& scene, const QString& band) {
         if (m_sceneLuminance.isEmpty()) {
-            QFile file(getSceneDir() + QStringLiteral("/scenes.json"));
+            QFile file(sceneRoot() + QStringLiteral("/scenes.json"));
 
             if (file.open(QIODevice::ReadOnly)) {
                 m_sceneLuminance = QJsonDocument::fromJson(file.readAll()).object();
@@ -175,13 +185,8 @@ class Controller : public QObject {
     }
 
     QStringList getScenes() {
-        const QString path = getSceneDir();
-        if (path.isEmpty()) {
-            return QStringList();
-        }
-
         QStringList ids;
-        const QDir dir(path);
+        const QDir dir(sceneRoot());
 
         // UC_SCENE pins one scene, so a particular picture can be looked at on purpose rather than
         // waited for: with 24 of them, a random pick is no way to check a bright one.

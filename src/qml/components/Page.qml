@@ -314,7 +314,7 @@ ListView {
                 width: parent.width
                 height: page.largeClockShown ? 387 : parent.height  // SPIKE 16: 331 + 56 of overscan
                 anchors.topMargin: page.largeClockShown ? -56 : 0    // SPIKE 16
-                source: page.largeClockShown ? "file://" + ui.sceneDir + "/scene-" + page.sceneId + ".jpg"
+                source: page.largeClockShown ? ui.sceneDir + "/scene-" + page.sceneId + ".jpg"
                                             : resource.getBackgroundImage(pageImage)  // SPIKE
                 // The top 480 x 275 part of a taller image, empty for any other image. That part is decoded at the scale
                 // the header gives a 480 x 275 image; the clip rect is in the coordinates of the scaled image.
@@ -1210,7 +1210,7 @@ ListView {
                 Image {
                     anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: -56 }
                     height: 387
-                    source: "file://" + ui.sceneDir + "/scene-" + page.sceneId + "-fg.png"
+                    source: ui.sceneDir + "/scene-" + page.sceneId + "-fg.png"
                     fillMode: Image.PreserveAspectCrop
                 }
 

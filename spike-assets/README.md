@@ -1,4 +1,8 @@
-# Spike assets — one casa scene, cropped for the page header
+# Scene assets — the recipe
+
+The scenes themselves now live in `resources/scenes/` and are compiled into the binary, so a room
+draws one wherever the UI runs. This folder keeps the tool that makes them and one scene's three
+files from the original spike.
 
 Not product code. These three files exist so the `spike/casa-scene` branch can be rebuilt and looked
 at again; the branch is a question answered with a picture, not a feature.
@@ -18,14 +22,15 @@ possible — a portrait crop to 480 x 800 would have thrown away two thirds of t
 
 ## Running the branch
 
-Point `UC_SCENE_DIR` at this folder:
+Nothing is needed: the scenes are compiled in. To try a different set without rebuilding, point
+`UC_SCENE_DIR` at a directory of them:
 
 ```shell
-UC_SCENE_DIR="$PWD/spike-assets" make run-macos
+UC_SCENE_DIR="$PWD/some-scenes" make run-macos
 ```
 
-With the variable unset there is no scene: the home page falls back to the stock header with the
-page's name, which is what every other page draws. That is on purpose - it keeps the branch runnable
-by anyone who does not have these files, and it keeps the question of where scenes should really live
-open rather than answering it by baking them into the binary. About 3 MB of scenes in a static
-aarch64 binary is the tier-two decision of design.md Q-2, and it is not this branch's to make.
+To rebuild the committed set from a casa checkout:
+
+```shell
+python3 spike-assets/make-scenes.py --out resources/scenes
+```
