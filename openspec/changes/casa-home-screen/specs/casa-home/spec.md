@@ -19,10 +19,10 @@ its menu is the page menu, and it is reordered, renamed and swiped like any othe
 - **THEN** the large clock moves with the position, not with the page that had it
 
 ### Requirement: The large clock
-The large clock SHALL show the same time the status bar shows, formatted by the same setting
-(`Config.clock24h`), centred in the header's upper part, over the background image and above its
-dimming. It SHALL be drawn with the design system's clock size and weight (docs/design-system.md), and
-SHALL NOT be drawn while the page is in reorder mode.
+The large clock SHALL show hours and minutes from the time source the status bar reads, with the hour
+counted by `Config.clock24h` and the meridiem never spelled. It SHALL be drawn as the design system's
+clock role, `display(150)` Light, centred horizontally in the header's upper part over the background
+image and above its dimming.
 
 #### Scenario: The minute changes
 - **WHEN** the minute changes
@@ -30,7 +30,12 @@ SHALL NOT be drawn while the page is in reorder mode.
 
 #### Scenario: Twelve-hour clock
 - **WHEN** "24-hour clock" is off
-- **THEN** the large clock shows the hour, the minute and the meridiem, elided at neither end
+- **THEN** the large clock counts the hour from twelve and shows no meridiem, so a quarter past nine
+  in the evening reads "9:15"; the status bar's clock keeps its meridiem
+
+#### Scenario: The widest time
+- **WHEN** the time is the widest the clock can show ("00:00")
+- **THEN** it is drawn in full inside the 20 px gutter, elided at neither end
 
 #### Scenario: No time yet
 - **WHEN** the UI has started but has no time from the system yet
@@ -40,6 +45,10 @@ SHALL NOT be drawn while the page is in reorder mode.
 #### Scenario: Reorder mode
 - **WHEN** the page enters reorder mode
 - **THEN** the large clock is hidden for as long as reorder mode lasts
+
+#### Scenario: Clear of the status bar
+- **WHEN** the large clock is drawn
+- **THEN** it does not overlap the status bar's 40 px
 
 ### Requirement: One clock at a time
 While the large clock is visible the status bar SHALL NOT show its own clock. Scrolling the home page

@@ -92,7 +92,7 @@ Rules:
 | Caption         | Poppins 22 Regular                  | `textSecondary`              | Timestamps, badges, tab labels. Smallest size allowed       |
 | Value           | Space Mono 26 Regular               | `textPrimary`                | Versions, IP and MAC addresses, times, units, PIN, URLs     |
 | Button          | Poppins 26 Medium                   | `textOnButton` / `textPrimary` | All buttons                                               |
-| Display         | Poppins 56 / 90 / 180 Light         | `textPrimary`                | Sensor values, entity states, volume; page names in the page selector (56) |
+| Display         | Poppins 56 / 90 / 150 / 180 Light   | `textPrimary`                | Sensor values, entity states, volume; page names in the page selector (56); the clock of a home page (150) |
 
 Rules:
 
@@ -101,6 +101,14 @@ Rules:
   role sets the face and size only: take the colour from the table, and give prose
   `lineHeight: fonts.proseLineHeight`.
 - Light weight only at 56 px and above. No Thin. No `lineHeight` below 1.2.
+- **The clock of a home page** is `display(150)` at the face's own tracking, and it shows hours and
+  minutes only - never the meridiem, whatever "24-hour time" is set to. Measured in Poppins Light
+  against the 440 px a 480 px panel leaves inside the gutter: "00:00" is 397 px at 150, 424 px at 160
+  and 477 px at 180, and 180 px needs -4 % tracking to come back to 441 px, which is still over and
+  crowds the colon. "00:00 am" is 416 px at 90 px and over the gutter from 110 px on, so a clock that
+  spells the meridiem can be no larger than about 95 px - two thirds of what the bare time allows, and
+  too small to read across a room. The meridiem belongs to the status bar's clock, which has it
+  already. 150 px leaves 43 px of air at the widest time ("00:00"; every other time is narrower).
 - Nothing below 22 px, and 22 px never in a colour weaker than `textSecondary`.
 - Sentence case for every label ("24-hour time", "Known networks"). Every string through `qsTr`.
 

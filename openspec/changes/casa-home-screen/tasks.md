@@ -8,10 +8,16 @@ Phase 0 is a decision, not code, and blocks phase 1's layout.
 
 ## 0. Settle the clock's type (Q-1)
 
-- [ ] 0.1 Measure "00:00" and "00:00 am" in Poppins Light at 90, 146 and 180 px against the 480 px
+- [x] 0.1 Measure "00:00" and "00:00 am" in Poppins Light at 90, 146 and 180 px against the 480 px
       panel, with the gutter of 20 px. Decide between a new Display step and `display(180)` with
       negative tracking, and write the answer into `docs/design-system.md` section 4 with its
       reason. Done when the design system names one size for a clock and this change uses it.
+      Answered: `display(150)`, hours and minutes only, no meridiem at any size. Measured with
+      Poppins Light (the firmware's face, not in the repository) against the 440 px inside the
+      gutter: "00:00" 397 / 424 / 477 px at 150 / 160 / 180, and 441 px at 180 with -4 % tracking;
+      "00:00 am" 416 px at 90 px and over the gutter from 110 px on, which is what rules a single
+      size for both formats out. `docs/design-system.md` section 4 has the step and the reason;
+      design.md Q-1 and the `casa-home` clock requirement are updated.
 
 ## 1. The home page and its clock (`feat/casa-home-clock`)
 

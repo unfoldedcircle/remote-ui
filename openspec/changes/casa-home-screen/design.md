@@ -174,11 +174,15 @@ square #595959 of the drawings.
 
 ## Open Questions
 
-- **Q-1 — The clock's type.** `docs/design-system.md:95` gives Display as 56 / 90 / 180 Light. 90 is
-  too small to read from a sofa; 180 Light digits make "21:04" wider than the 480 px panel. The
-  drawings used 146 with -6 letter-spacing, which is not a step of the scale. Does the design system
-  gain a clock role, or does the clock take `display(180)` with negative tracking? ADR 0019 and 0021
-  put this with the design system, not with this change.
+- **Q-1 — The clock's type. ANSWERED 2026-12-02: `display(150)`, hours and minutes only.** Measured in
+  Poppins Light against the 440 px the gutter leaves on a 480 px panel: "00:00" is 397 px at 150,
+  424 px at 160 and 477 px at 180; 180 px with -4 % tracking is 441 px, still over and crowding the
+  colon. The decisive number is the meridiem: "00:00 am" is 416 px at 90 px and over the gutter from
+  110 px on, so a clock that spells it can be no larger than about 95 px. One size cannot serve both
+  formats, so the large clock shows hours and minutes only and the meridiem stays with the status
+  bar's clock, which has it already. The design system gains a 150 px Display step
+  (`docs/design-system.md` section 4); the drawings' 146 with -6 tracking is not a step and is not
+  used.
 - **Q-2 — One landscape or many.** The drawings show an evening sky, and the obvious wish is a sky
   that follows the hour. Twenty-four scenes at three assets each will not fit a static binary
   (ADR 0003), and the page background is the user's own image anyway. Options: leave it to the user
