@@ -265,5 +265,14 @@ void testNumberWidget::stepperButtonsSendTheCommands() {
     QCOMPARE(ui.notifications, QStringList());
 }
 
-QTEST_MAIN(testNumberWidget)
+int main(int argc, char* argv[]) {
+    // a build host has no OpenGL context for the offscreen platform
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND")) {
+        qputenv("QT_QUICK_BACKEND", QByteArray("software"));
+    }
+    QGuiApplication  app(argc, argv);
+    testNumberWidget test;
+    return QTest::qExec(&test, argc, argv);
+}
+
 #include "test_number_widget.moc"
