@@ -108,8 +108,8 @@ class Config : public QObject {
     // stored by the UI only: the strength of the selection fill, from 0 (no fill) to Colors::SELECTION_FILL_MAX_LEVEL
     Q_PROPERTY(
         int selectionFillLevel READ getSelectionFillLevel WRITE setSelectionFillLevel NOTIFY selectionFillLevelChanged)
-    // stored by the UI only: the large clock in the header of the profile's first page
-    Q_PROPERTY(bool homeClock READ getHomeClock WRITE setHomeClock NOTIFY homeClockChanged)
+    // stored by the UI only: every page draws the time over its own background image (D13)
+    Q_PROPERTY(bool roomPages READ getRoomPages WRITE setRoomPages NOTIFY roomPagesChanged)
     // stored by the UI only: the ids of the groups that open as a page of their own
     Q_PROPERTY(QStringList groupsOpeningAsPage READ getGroupsOpeningAsPage NOTIFY groupsOpeningAsPageChanged)
 
@@ -208,8 +208,8 @@ class Config : public QObject {
     void setMediaCoverflowDefault(bool value);
     int  getSelectionFillLevel();
     void setSelectionFillLevel(int value);
-    bool getHomeClock();
-    void setHomeClock(bool value);
+    bool getRoomPages();
+    void setRoomPages(bool value);
 
     QStringList getGroupsOpeningAsPage();
     /// Whether this group opens as a page of its own rather than in the list.
@@ -390,7 +390,7 @@ class Config : public QObject {
     void fillMediaArtworkChanged();
     void mediaCoverflowDefaultChanged();
     void selectionFillLevelChanged(int value);
-    void homeClockChanged(bool value);
+    void roomPagesChanged(bool value);
     void groupsOpeningAsPageChanged();
     void resumeTimeoutWindowSecChanged(int value);
     void touchSliderEnabledChanged();

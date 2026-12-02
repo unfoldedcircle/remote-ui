@@ -16,6 +16,9 @@ _Changes in the next release_
   group's edit menu ("Open as a page" / "Open in the list"), is remembered per group on the remote,
   and is forgotten with the group. The page shows the group's name and its entities as the open group
   tile does, and closes with BACK, with the close control, or by pulling the list down past its top.
+- Every page can be a room: the time large over that page's own background image, with what is
+  playing beneath it. "Room pages" in Display & Brightness turns it on, off by default. A room is
+  configured where a page is configured, so it needs nothing new in the web configurator.
 - The profile's first page can show the time large in its header, over that page's background image, with the new
   "Home clock" setting in Display & Brightness (off by default). The clock shows hours and minutes only; the meridiem
   stays with the status bar's clock, which hides while the large one is on the screen and comes back when the page is

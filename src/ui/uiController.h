@@ -6,8 +6,11 @@
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDir>
 #include <QFile>
 #include <QFontDatabase>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -80,6 +83,10 @@ class Controller : public QObject {
     Q_PROPERTY(QTime time READ getTime NOTIFY timeChanged)
     /// The text of a home page's large clock: hours and minutes, never the meridiem, empty until the time is known.
     Q_PROPERTY(QString largeClockText READ getLargeClockText NOTIFY largeClockTextChanged)
+    /// SPIKE: where the home page's scene pictures live, from UC_SCENE_DIR. Empty means no scene.
+    Q_PROPERTY(QString sceneDir READ getSceneDir CONSTANT)
+    /// SPIKE: the scenes found there, by id. spike-assets/make-scenes.py makes them.
+    Q_PROPERTY(QStringList scenes READ getScenes CONSTANT)
 
     Q_PROPERTY(bool isConnecting READ getIsConnecting NOTIFY isConnectingChanged)
     Q_PROPERTY(bool isOnboarding READ getIsOnboarding NOTIFY isOnboardingChanged)
@@ -138,6 +145,62 @@ class Controller : public QObject {
 
     QTime   getTime() { return m_time; }
     QString getLargeClockText() { return homeScreen::largeClockText(m_time, m_config->getClock24h()); }
+    QString getSceneDir() { return QString::fromLocal8Bit(qgetenv("UC_SCENE_DIR")); }
+
+    /**
+     * @brief The scenes in UC_SCENE_DIR, by id: "scene-dolomites.jpg" is the id "dolomites".
+     *
+     * A scene needs its foreground cut-out as well, so one without it is not offered - half a scene
+     * draws a clock with nothing in front of it, which is the one thing the effect is for.
+     */
+    /**
+     * @brief How bright a scene is where it matters, 0..1: "sky" is the band the clock stands in,
+     * "low" the band the now-playing block sits over. From scenes.json, which make-scenes.py writes.
+     *
+     * casa calls the first one skyLum and switches to lighter chrome under 0.42
+     * (casa-v3-scenes.js). Measured here on the cropped band rather than copied, because the crop
+     * changes the picture - and it reproduces casa's own numbers to a thousandth.
+     */
+    Q_INVOKABLE qreal sceneLuminance(const QString& scene, const QString& band) {
+        if (m_sceneLuminance.isEmpty()) {
+            QFile file(getSceneDir() + QStringLiteral("/scenes.json"));
+
+            if (file.open(QIODevice::ReadOnly)) {
+                m_sceneLuminance = QJsonDocument::fromJson(file.readAll()).object();
+            }
+        }
+
+        // 0 reads as dark, which keeps the light chrome a scene with no entry had before
+        return m_sceneLuminance.value(scene).toObject().value(band).toDouble(0.0);
+    }
+
+    QStringList getScenes() {
+        const QString path = getSceneDir();
+        if (path.isEmpty()) {
+            return QStringList();
+        }
+
+        QStringList ids;
+        const QDir dir(path);
+
+        // UC_SCENE pins one scene, so a particular picture can be looked at on purpose rather than
+        // waited for: with 24 of them, a random pick is no way to check a bright one.
+        const QString only = QString::fromLocal8Bit(qgetenv("UC_SCENE"));
+
+        if (!only.isEmpty() && dir.exists(QStringLiteral("scene-%1.jpg").arg(only))) {
+            return QStringList{only};
+        }
+
+        for (const QString &name : dir.entryList({QStringLiteral("scene-*.jpg")}, QDir::Files, QDir::Name)) {
+            const QString id = name.mid(6, name.length() - 10);  // scene-<id>.jpg
+
+            if (dir.exists(QStringLiteral("scene-%1-fg.png").arg(id))) {
+                ids.append(id);
+            }
+        }
+
+        return ids;
+    }
 
     bool getIsConnecting() { return m_isConnecting; }
     bool getIsOnboarding() { return m_isOnboarding; }
@@ -296,7 +359,8 @@ class Controller : public QObject {
     double m_globalBrightness = 0;
 
     QTimer m_clockTimer;
-    QTime  m_time;
+    QTime       m_time;
+    QJsonObject m_sceneLuminance;
 
     QFontDatabase m_fontDatabase;
     bool          loadFont(const QString& path);

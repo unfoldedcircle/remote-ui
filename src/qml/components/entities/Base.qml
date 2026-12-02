@@ -26,7 +26,10 @@ import "qrc:/components/entities/media_player" as MediaPlayerComponents
 Rectangle {
     id: entityBaseContainer
     width: isInGroup ? ui.width - 40 : ui.width - 20; height: 130
-    color: colors.black
+    // SPIKE 22: no background at all. A tile is its icon and its words; whatever is behind the page
+    // shows through. On a page with no background that is black, so nothing changes there - and it
+    // drops the hard-coded scrim this carried, so no colour literal is left behind either.
+    color: colors.transparent
     opacity: currentEntityObj.enabled ? 1 : 0.5
     radius: ui.cornerRadiusSmall
     border {

@@ -488,13 +488,13 @@ void Config::setSelectionFillLevel(int value) {
     emit selectionFillLevelChanged(value);
 }
 
-bool Config::getHomeClock() {
-    return m_settings->value("ui/homeClock", false).toBool();
+bool Config::getRoomPages() {
+    return m_settings->value("ui/roomPages", false).toBool();
 }
 
-void Config::setHomeClock(bool value) {
-    m_settings->setValue("ui/homeClock", value);
-    emit homeClockChanged(value);
+void Config::setRoomPages(bool value) {
+    m_settings->setValue("ui/roomPages", value);
+    emit roomPagesChanged(value);
 }
 
 QStringList Config::getGroupsOpeningAsPage() {

@@ -166,7 +166,7 @@ Settings.Page {
 
                         /** KEYBOARD NAVIGATION **/
                         KeyNavigation.up: buttonBrightnessSlider
-                        KeyNavigation.down: homeClockSwitch
+                        KeyNavigation.down: roomPagesSwitch
                         highlight: activeFocus && ui.keyNavigationActive
                     }
 
@@ -191,18 +191,18 @@ Settings.Page {
             }
 
             Components.SettingRow {
-                //: Title of the setting for the large clock on the first page
-                title: qsTr("Home clock")
-                //: Help text of the "Home clock" setting
-                help: qsTr("Show the time large in the header of the first page.")
+                //: Title of the setting that makes every page a room
+                title: qsTr("Room pages")
+                //: Help text of the "Room pages" setting
+                help: qsTr("Show the time over each page's own background image, with what is playing beneath it.")
                 showDivider: false
 
                 Components.Switch {
-                    id: homeClockSwitch
+                    id: roomPagesSwitch
                     icon: "uc:check"
-                    checked: Config.homeClock
+                    checked: Config.roomPages
                     trigger: function() {
-                        Config.homeClock = !Config.homeClock;
+                        Config.roomPages = !Config.roomPages;
                     }
 
                     /** KEYBOARD NAVIGATION **/
