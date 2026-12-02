@@ -15,6 +15,7 @@ import Haptic 1.0
 
 import HwInfo 1.0
 import Config 1.0
+import Power 1.0
 
 import "qrc:/components" as Components
 import "qrc:/components/entities/media_player" as MediaPlayerComponents
@@ -95,12 +96,46 @@ ListView {
     readonly property bool isRoomPage: Config.roomPages
     // The large clock is drawn: on the home page, once the time is known (ADR 0015) and outside reorder mode. The
     // status bar reads this to keep one clock on the screen at a time.
-    // One scene per run of the app. Q-2's answer is a scene per WAKE rather than a rotation - the
-    // remote is awake for seconds at a time, so a timer would only ever show one scene per pickup -
-    // but nothing here is hooked to the display waking yet, so this picks at start-up.
-    // Math.random() has no dependencies, so the binding is evaluated once and the scene stays put.
-    readonly property string sceneId: ui.scenes.length > 0
-                                      ? ui.scenes[Math.floor(Math.random() * ui.scenes.length)] : ""
+    // One scene per WAKE (casa-home-screen, Q-2). A rotation would be wasted on this device: it is
+    // awake for seconds at a time, so a timer only ever shows one scene per pickup anyway. Picking
+    // when the display comes on costs one decode and lands the change where nobody can see it
+    // happen - the screen was off.
+    property string sceneId: ""
+
+    function pickScene() {
+        if (ui.scenes.length === 0) {
+            return;
+        }
+
+        // not the one that was just up: the same picture twice running reads as the thing being stuck
+        let next = page.sceneId;
+
+        for (let tries = 0; tries < 8 && (next === page.sceneId || next === ""); tries++) {
+            next = ui.scenes[Math.floor(Math.random() * ui.scenes.length)];
+
+            if (ui.scenes.length === 1) {
+                break;
+            }
+        }
+
+        page.sceneId = next;
+    }
+
+    Component.onCompleted: page.pickScene()
+
+    Connections {
+        target: Power
+        ignoreUnknownSignals: true
+
+        // Into Normal from anything else is the display coming on: dimmed in Idle, off in Low_power
+        // and Suspend (system/power.h). Normal to Normal is not a wake and must not change the scene
+        // under someone who is looking at it.
+        function onPowerModeChanged(fromPowerMode, toPowerMode) {
+            if (toPowerMode === Power.Normal && fromPowerMode !== Power.Normal) {
+                page.pickScene();
+            }
+        }
+    }
 
     // casa's rule, on our own measurements: over a bright band the chrome goes dark, because light
     // text on a pale picture cannot be read. 0.42 is casa's threshold (casa-v3-scenes.js).

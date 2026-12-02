@@ -263,6 +263,13 @@ firmware release, so no fork can build it alone.
   So the UI picks a scene when the display wakes and decodes one. No timer, and indistinguishable
   from a rotation in use.
 
+  *Wired to the power mode.* A wake is a transition into `Normal` from any other mode - the display
+  is dimmed in `Idle` and off in `Low_power` and `Suspend` (`system/power.h`) - so the page listens
+  for `Power.powerModeChanged` and picks then. Normal to Normal is not a wake and must not change the
+  picture under someone looking at it. UNEXERCISED: the UI only reads the power mode, the core owns
+  it, and the simulated core never leaves the mode it starts in, so this path has never run. It needs
+  a remote, or a core that changes mode.
+
   *The real obstacle is the header's three heights.* A composed scene has its ridge at one place in
   the frame, and `measure-scenes.py` sets casa's clock from exactly that place - which works because
   a wall panel has one viewport. Stretched to fill the header, the ridge lands clear below the digits
