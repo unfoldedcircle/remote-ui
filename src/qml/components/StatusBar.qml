@@ -24,10 +24,32 @@ Item {
     property int scrollDiff:0
     property bool movementStarted: false
 
+    // The page is scrolled off its header, so the page name is shown where the clock was.
+    property bool scrolledIntoContent: false
+    // The current page draws the large clock in its header, so this small one must not
+    // (casa-home, "One clock at a time").
+    property bool largeClock: containerMain.item && containerMain.item.currentPage
+                              ? containerMain.item.currentPage.largeClockShown === true : false
+
+    /**
+     * One place decides whether the small clock is shown. The page name is drawn where the clock is, not beside it, so
+     * only one of the two can be on the screen: the clock at the top of an ordinary page, the name once the page is
+     * scrolled. A home page has the large clock at its top instead, so the small one is shown on neither.
+     */
+    function syncClock() {
+        timeText.opacity = !scrolledIntoContent && !largeClock ? 1 : 0;
+    }
+
+    onLargeClockChanged: syncClock()
+    // the declared opacity is the ordinary page's; a home page that is already the current page at startup emits no
+    // change, so the clock is decided once here as well
+    Component.onCompleted: syncClock()
+
     onAtYBeginningChanged: {
         if (atYBeginning) {
             bg.opacity = 0;
-            timeText.opacity = 1;
+            scrolledIntoContent = false;
+            syncClock();
             pageNameOffset = 100;
         }
     }
@@ -48,14 +70,16 @@ Item {
 
             if (contantYRound > -200 && diff < 0) {
                 bg.opacity = 1;
-                timeText.opacity = 0;
+                scrolledIntoContent = true;
+                syncClock();
                 pageNameOffset = 0;
                 movementStarted = false;
             }
 
             if (contantYRound < -200 && diff > 0) {
                 bg.opacity = 0;
-                timeText.opacity = 1;
+                scrolledIntoContent = false;
+                syncClock();
                 pageNameOffset = 100;
                 movementStarted = false;
             }

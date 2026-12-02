@@ -85,6 +85,9 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
     m_engine->rootContext()->setContextProperty("fonts", &m_fonts);
     m_colors.setSelectionFillLevel(m_config->getSelectionFillLevel());
     QObject::connect(m_config, &Config::selectionFillLevelChanged, &m_colors, &Colors::setSelectionFillLevel);
+    // the clock counts the hour differently in the two formats, so its text changes with the setting and not only
+    // with the time
+    QObject::connect(m_config, &Config::clock24hChanged, this, &Controller::largeClockTextChanged);
     m_engine->rootContext()->setContextProperty("colors", &m_colors);
     // Markdown text takes the colour of its links from the application palette, not from Text.linkColor
     QPalette palette = QGuiApplication::palette();
@@ -791,8 +794,15 @@ void Controller::onNoCurrentProfileFound() {
 }
 
 void Controller::onClockTimerTimeOut() {
+    const QString before = getLargeClockText();
+
     m_time = QDateTime::currentDateTime().toTimeZone(QTimeZone(m_config->getTimezone().toLocal8Bit())).time();
     emit timeChanged();
+
+    // the timer ticks every second, the clock shows minutes: only tell the clock when its text really changed
+    if (getLargeClockText() != before) {
+        emit largeClockTextChanged();
+    }
 }
 
 void Controller::onIntegrationIsConnecting(bool value) {

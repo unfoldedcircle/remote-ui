@@ -107,6 +107,8 @@ class Config : public QObject {
     // stored by the UI only: the strength of the selection fill, from 0 (no fill) to Colors::SELECTION_FILL_MAX_LEVEL
     Q_PROPERTY(
         int selectionFillLevel READ getSelectionFillLevel WRITE setSelectionFillLevel NOTIFY selectionFillLevelChanged)
+    // stored by the UI only: the large clock in the header of the profile's first page
+    Q_PROPERTY(bool homeClock READ getHomeClock WRITE setHomeClock NOTIFY homeClockChanged)
 
     Q_PROPERTY(int resumeTimeoutWindowSec READ getResumeTimeoutWindowSec WRITE setResumeTimeoutWindowSec NOTIFY
                    resumeTimeoutWindowSecChanged)
@@ -203,6 +205,8 @@ class Config : public QObject {
     void setMediaCoverflowDefault(bool value);
     int  getSelectionFillLevel();
     void setSelectionFillLevel(int value);
+    bool getHomeClock();
+    void setHomeClock(bool value);
 
     int  getResumeTimeoutWindowSec();
     void setResumeTimeoutWindowSec(int value);
@@ -376,6 +380,7 @@ class Config : public QObject {
     void fillMediaArtworkChanged();
     void mediaCoverflowDefaultChanged();
     void selectionFillLevelChanged(int value);
+    void homeClockChanged(bool value);
     void resumeTimeoutWindowSecChanged(int value);
     void touchSliderEnabledChanged();
     void touchSliderGainVolumeChanged();

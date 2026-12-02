@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- The profile's first page can show the time large in its header, over that page's background image, with the new
+  "Home clock" setting in Display & Brightness (off by default). The clock shows hours and minutes only; the meridiem
+  stays with the status bar's clock, which hides while the large one is on the screen and comes back when the page is
+  scrolled. While the clock is on, that page's header does not grow to its tallest form for a media image: the
+  now-playing card keeps its compact shape so the clock keeps its place.
+
 ### Changed
 - The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).

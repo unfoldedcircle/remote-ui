@@ -230,6 +230,13 @@ the profile page (status bar profile icon, pull-down menu), which leads on to th
 web configurator and the settings. A restricted profile gets a short menu with those two and the
 tips. `NoPage.qml` has no page to carry the menu: it takes the input itself (base owner), OK adds the
 first page and a `HOME` long press opens the same profile entry.
+The home page adds no key. The large clock in the header of the profile's first page is drawn and
+nothing else: it takes no input, so left and right keep the one meaning they have on every main
+screen - the page swipe while the tiles have the input, and the player carousel while the header's
+activity bar has it (ADR 0007, `casa-home-screen` D7). The clock sits where that page's name is
+drawn, so it also costs no selectable element: the page keeps its name in the status bar on scroll
+and in the page selector.
+
 `Page.qml` clamps its `currentIndex` on every count and index change: saving the page after a
 reorder rewrites the item list and a removed tile shrinks it, and both left the index past the end
 with every main-container key handler throwing on the missing current tile. A touch user taps a

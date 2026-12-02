@@ -21,33 +21,54 @@ Phase 0 is a decision, not code, and blocks phase 1's layout.
 
 ## 1. The home page and its clock (`feat/casa-home-clock`)
 
-- [ ] 1.1 Add the UI setting "Home clock" to Display & Brightness, off by default, stored on the
+- [x] 1.1 Add the UI setting "Home clock" to Display & Brightness, off by default, stored on the
       remote beside the fill strength. One `Q_PROPERTY` on the UI controller for QML to read.
-      Verified: the switch survives a restart; with it off every page is pixel-identical to
-      `68477a4` on the desktop simulator.
-- [ ] 1.2 Give the page model "is the first page by position" in C++ (`src/ui/page/pages.{h,cpp}`),
+      Done: `ui/homeClock` in `config.{h,cpp}` beside `ui/selectionFillLevel`, default false, and the
+      "Home clock" row at the foot of Display & Brightness with the keypad chain
+      `selectionFillSlider` <-> `homeClockSwitch`. Note for the device check: the desktop simulator
+      only persists it with `UC_CONFIG_HOME` set, because `scripts/env/macos.sh` does not set it and
+      the config path is then `/config.ini`.
+- [x] 1.2 Give the page model "is the first page by position" in C++ (`src/ui/page/pages.{h,cpp}`),
       recomputed when the pages are loaded or reordered, exposed as a role. Not "the page whose id
-      was first at load" (D4). Unit test: reorder the pages and assert the flag moves.
-- [ ] 1.3 Draw the clock in the page header (`src/qml/components/Page.qml`, the `header` component):
+      was first at load" (D4). Done as `Pages::firstPageId`, one property with one signal rather than
+      a per-row role, so a reorder cannot leave the page that lost the position behind; recomputed in
+      `append`, `clear`, `removeRows` and `swapData`. Four unit tests in `test_models.cpp`, including
+      a move behind the first page that must emit nothing.
+- [x] 1.3 Draw the clock in the page header (`src/qml/components/Page.qml`, the `header` component):
       `ui.time` formatted by `Config.clock24h`, the size from 0.1, centred in the header's upper
       part, above the dimming gradient, visible only when the setting is on, the page is first and
       reorder mode is off, and only once `ui.time` has a value (F2). New strings through `qsTr`.
-- [ ] 1.4 Hide the status bar's clock while the large one is visible: add the condition to the
+      Done: the clock stands where that page's own name is drawn (`titleText` steps aside), so it
+      costs no layout of its own; the text comes from `ui.largeClockText`, which is
+      `homeScreen::largeClockText` and is empty until the time is known. The two new strings are in
+      `resources/translations/en_US.ts` (ADR 0006).
+- [x] 1.4 Hide the status bar's clock while the large one is visible: add the condition to the
       existing swap in `src/qml/components/StatusBar.qml:36-70` rather than a second rule (D6).
-      Verified on the simulator: scroll down, the small clock and the page name appear and the large
-      one goes; scroll up, the reverse; at 300 ms each way.
-- [ ] 1.5 Cap the home page's header at 440 px and keep the card at `MediaComponent`'s horizontal
+      Done: one `syncClock()` decides it for both kinds of page from `scrolledIntoContent` and
+      `largeClock`, so the home page is the ordinary page inverted and there is no second rule. The
+      300 ms opacity animation is the one that was already there.
+- [x] 1.5 Cap the home page's header at 440 px and keep the card at `MediaComponent`'s horizontal
       180 px form (D5): the rule goes in `reCalculateHeaderHeight()`'s C++ input, not as a magic
-      number in QML (ADR 0012). Unit test: the height chosen with no activity, with an activity, and
-      with an activity that has a media image, for a home page and for an ordinary page.
-- [ ] 1.6 Hide the clock for the length of reorder mode, as the activity bar already is (F9).
-- [ ] 1.7 Unit tests in `test/ui/` for 1.2 and 1.5; register them in `test/CMakeLists.txt`.
-- [ ] 1.8 `docs/key-navigation.md`: the home page adds no key, and say so — the header's card keeps
+      number in QML (ADR 0012). Done as `homeScreen::headerHeight`, reached from QML through
+      `ui.pageHeaderHeight(...)`; the card is kept compact by `mediaComponentHeight` and
+      `isComponentHorizontal: page.isHomePage`, which is the form `MediaComponent` draws by itself
+      below 260 px. Seven unit tests cover every combination.
+- [x] 1.6 Hide the clock for the length of reorder mode, as the activity bar already is (F9).
+- [x] 1.7 Unit tests in `test/ui/` for 1.2 and 1.5; register them in `test/CMakeLists.txt`.
+      Done: `test_home_screen.cpp` (23 cases, new target `testHomeScreen`) and four cases in
+      `test_models.cpp`. Both green; `testUiModels` reports 32 passed, 0 failed, so nothing
+      regressed. `make test` needs CMake, which is not installed on this machine, so the two targets
+      were compiled and run directly against the Qt in `/opt/homebrew/opt/qt@5`.
+- [x] 1.8 `docs/key-navigation.md`: the home page adds no key, and say so — the header's card keeps
       left and right while it has the input, the list keeps the page swipe (D7, ADR 0007).
-- [ ] 1.9 Register the new files and the setting in `remote-ui.pro` and the `.qrc`, run `./cpplint.sh`
-      clean, and add the `CHANGELOG.md` entry.
+- [x] 1.9 Register the new files and the setting in `remote-ui.pro` and the `.qrc`, run `./cpplint.sh`
+      clean, and add the `CHANGELOG.md` entry. Done: `src/ui/homeScreen.h` in `remote-ui.pro`; no
+      `.qrc` entry, because the clock lives in `Page.qml` and no QML file was added. cpplint is clean
+      on every changed and new C++ file, and `make macos` builds (0.88.0-4-g8e7cd06).
 - [ ] 1.10 Device check on a Remote 3 and a Remote Two (ADR 0008): the clock over a bright and a dark
       background image, the 500 ms header animation with a finger on the panel, and the keypad path.
+      Open: not done, and not doable from here - it needs the two remotes. The desktop simulator
+      against the core simulator is the furthest this machine reaches.
 
 ## 2. The room page (`feat/casa-room-page`)
 

@@ -51,17 +51,26 @@ image and above its dimming.
 - **THEN** it does not overlap the status bar's 40 px
 
 ### Requirement: One clock at a time
-While the large clock is visible the status bar SHALL NOT show its own clock. Scrolling the home page
-into its content SHALL hide the large clock and show the status bar's clock and the page name, by the
-swap the status bar already performs; scrolling back to the top SHALL reverse it.
+The status bar draws its page name where its clock is, not beside it, so only one of the two is ever
+on the screen. On a home page the large clock takes the top, so the status bar's clock SHALL be shown
+on neither: at the top the large clock stands alone, and once the page is scrolled the status bar
+shows the page name, as it does on any other page.
+
+#### Scenario: At the top of a home page
+- **WHEN** a home page is at the top of its content
+- **THEN** the large clock is drawn and the status bar shows no clock and no page name
 
 #### Scenario: Scrolled into the content
 - **WHEN** the home page is scrolled down past the header
-- **THEN** the status bar shows the page name and its small clock, and the large clock is not drawn
+- **THEN** the status bar shows the page name, as on any other page, and no clock is drawn over it
 
 #### Scenario: Scrolled back to the top
 - **WHEN** the home page is scrolled back to the top
-- **THEN** the large clock is shown again and the status bar's clock is hidden
+- **THEN** the page name goes and the large clock is shown again
+
+#### Scenario: Swiped to an ordinary page
+- **WHEN** the current page changes from a home page to one without the large clock
+- **THEN** the status bar's clock is shown again at the top of that page
 
 ### Requirement: The home page's now-playing card
 When the home page's activity bar has an item, the header SHALL grow and show that item as a card of

@@ -141,7 +141,6 @@ Settings.Page {
                 //: Help text of the "Selection background" setting
                 help: qsTr("Background of the selected tile or menu entry when using the buttons.")
                 controlBelow: true
-                showDivider: false
 
                 Column {
                     width: parent.width
@@ -167,6 +166,7 @@ Settings.Page {
 
                         /** KEYBOARD NAVIGATION **/
                         KeyNavigation.up: buttonBrightnessSlider
+                        KeyNavigation.down: homeClockSwitch
                         highlight: activeFocus && ui.keyNavigationActive
                     }
 
@@ -187,6 +187,27 @@ Settings.Page {
                             font: fonts.label()
                         }
                     }
+                }
+            }
+
+            Components.SettingRow {
+                //: Title of the setting for the large clock on the first page
+                title: qsTr("Home clock")
+                //: Help text of the "Home clock" setting
+                help: qsTr("Show the time large in the header of the first page.")
+                showDivider: false
+
+                Components.Switch {
+                    id: homeClockSwitch
+                    icon: "uc:check"
+                    checked: Config.homeClock
+                    trigger: function() {
+                        Config.homeClock = !Config.homeClock;
+                    }
+
+                    /** KEYBOARD NAVIGATION **/
+                    KeyNavigation.up: selectionFillSlider
+                    highlight: activeFocus && ui.keyNavigationActive
                 }
             }
         }

@@ -56,6 +56,13 @@ ListView {
     property QtObject items: pageItems
     property bool _isCurrentItem: pages.currentItem._id === page._id
 
+    // The home page is a position, not a page: the profile's first page, while the "Home clock" setting is on. Moving
+    // another page to the front moves it (casa-home-screen, D4).
+    readonly property bool isHomePage: Config.homeClock && ui.pages.firstPageId === page._id
+    // The large clock is drawn: on the home page, once the time is known (ADR 0015) and outside reorder mode. The
+    // status bar reads this to keep one clock on the screen at a time.
+    readonly property bool largeClockShown: page.isHomePage && ui.largeClockText !== "" && !ui.editMode
+
     // The button mapping of the header's current activity or media player, which takes VOLUME, MUTE, PLAY, ... while
     // the main screen has the input; null without one. For a screen over the main screen that passes such a button on:
     // the fullscreen web view when the volume buttons keep their function (Webview.qml).
@@ -131,6 +138,14 @@ ListView {
         }
     }
 
+    // Becoming or ceasing to be the home page changes which heights the header may take, so it has to be measured
+    // again: the setting was switched, or the pages were reordered and the first one is another page now.
+    onIsHomePageChanged: {
+        if (page.headerItem) {
+            page.headerItem.reCalculateHeaderHeight();
+        }
+    }
+
     onVerticalVelocityChanged: {
         if (Math.abs(verticalVelocity) > 2500 && !blockDraggedDownSignal) {
             blockDraggedDownSignal = true;
@@ -188,9 +203,8 @@ ListView {
 
             function reCalculateHeaderHeight() {
                 const hasMediaComponent = activityList.currentItem && activityList.currentItem.hasMediaComponent;
-                const nextHeight = activityList.count > 0 && Config.enableActivityBar
-                        ? 680 - (hasMediaComponent ? 0 : 240)
-                        : 260;
+                const nextHeight = ui.pageHeaderHeight(activityList.count > 0 && Config.enableActivityBar,
+                                                       hasMediaComponent === true, page.isHomePage);
 
                 if (headerContainer.height === nextHeight) {
                     return;
@@ -301,9 +315,30 @@ ListView {
                 anchors.top: parent.top
                 spacing: 0
 
+                // The home page's clock, where that page's name would be: hours and minutes, never the meridiem,
+                // at the design system's clock size (docs/design-system.md section 4). The page keeps its name in
+                // the status bar on scroll and in the page selector.
+                Text {
+                    id: clockText
+
+                    visible: page.largeClockShown
+                    Layout.fillWidth: true
+                    Layout.fillHeight: activityList.count == 0
+                    Layout.preferredHeight: 200
+                    Layout.topMargin: activityList.count > 0 && Config.enableActivityBar ? 10 : 0
+                    Layout.leftMargin: 20
+                    Layout.rightMargin: 20
+
+                    color: colors.textPrimary
+                    text: ui.largeClockText
+                    verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter
+                    font: fonts.display(150)
+                }
+
                 Text {
                     id: titleText
 
+                    visible: !clockText.visible
                     Layout.fillWidth: true
                     Layout.fillHeight: activityList.count == 0
                     Layout.topMargin: activityList.count > 0 && Config.enableActivityBar ? 60 : 0
@@ -366,7 +401,9 @@ ListView {
                         property alias entityIcon: entityIcon
                         property alias buttonNavigation: headerButtonNavigation
                         property bool hasMediaComponent: false
-                        property int mediaComponentHeight: hasMediaComponent ? 420 : 180
+                        // 420 is the artwork hero of an ordinary page; the home page keeps the compact 180, because
+                        // its header stays 440 px (casa-home-screen, D5)
+                        property int mediaComponentHeight: hasMediaComponent && !page.isHomePage ? 420 : 180
 
                         onHasMediaComponentChanged: {
                             Qt.callLater(function() {
@@ -690,7 +727,9 @@ ListView {
                                     id: activityMediaComponent
                                     width: parent.width
                                     height: parent.height
-                                    isComponentHorizontal: false
+                                    // artwork on the left with the title beside it, which is what the component draws
+                                    // by itself below 260 px
+                                    isComponentHorizontal: page.isHomePage
                                     visible: activityListItem.hasMediaComponent
                                     anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
 

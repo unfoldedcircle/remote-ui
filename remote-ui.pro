@@ -147,6 +147,7 @@ HEADERS += \
     src/ui/group/group.h \
     src/ui/group/groupController.h \
     src/ui/group/groupItem.h \
+    src/ui/homeScreen.h \
     src/ui/imageDecoder.h \
     src/ui/inputController.h \
     src/ui/mediaImageProvider.h \

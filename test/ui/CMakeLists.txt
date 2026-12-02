@@ -150,6 +150,21 @@ target_link_libraries(testRemoteEntity
     Qt5::Test
     )
 
+# Header only: the two numbers of the home screen are free functions, so the test needs no QQmlEngine.
+add_executable (testHomeScreen
+    "test_home_screen.cpp"
+    "../../src/ui/homeScreen.h"
+    )
+
+add_test(NAME testHomeScreen
+         COMMAND testHomeScreen)
+
+target_link_libraries(testHomeScreen
+    PUBLIC
+    Qt5::Core
+    Qt5::Test
+    )
+
 add_executable (testUiModels
     "test_models.cpp"
     "../../src/ui/page/pages.cpp"

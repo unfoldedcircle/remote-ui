@@ -360,7 +360,7 @@
 <context>
     <name>BaseDetail</name>
     <message>
-        <location filename="../../src/qml/components/entities/BaseDetail.qml" line="233"/>
+        <location filename="../../src/qml/components/entities/BaseDetail.qml" line="242"/>
         <source>Entity unavailable</source>
         <translation>Entity unavailable</translation>
     </message>
@@ -1191,7 +1191,7 @@ Climate fan</extracomment>
         <translation>Background of the selected tile or menu entry when using the buttons.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Display.qml" line="162"/>
+        <location filename="../../src/qml/settings/settings/Display.qml" line="161"/>
         <source>Off</source>
         <extracomment>No background for the selected tile or menu row</extracomment>
         <translation>Off</translation>
@@ -1201,6 +1201,18 @@ Climate fan</extracomment>
         <source>Selected entry</source>
         <extracomment>Example text in the preview of the selection background</extracomment>
         <translation>Selected entry</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Display.qml" line="195"/>
+        <source>Home clock</source>
+        <extracomment>Title of the setting for the large clock on the first page</extracomment>
+        <translation>Home clock</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Display.qml" line="197"/>
+        <source>Show the time large in the header of the first page.</source>
+        <extracomment>Help text of the &quot;Home clock&quot; setting</extracomment>
+        <translation>Show the time large in the header of the first page.</translation>
     </message>
 </context>
 <context>
@@ -2669,23 +2681,23 @@ Climate fan</extracomment>
 <context>
     <name>Page</name>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="588"/>
+        <location filename="../../src/qml/components/Page.qml" line="634"/>
         <source>Turn off</source>
         <translation>Turn off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="615"/>
+        <location filename="../../src/qml/components/Page.qml" line="661"/>
         <source>Turn off all</source>
         <translation>Turn off all</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="650"/>
+        <location filename="../../src/qml/components/Page.qml" line="696"/>
         <source>%1 is %2</source>
         <extracomment>Used to show the entity state: %1 is the entity name, %2 is the state</extracomment>
         <translation>%1 is %2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="732"/>
+        <location filename="../../src/qml/components/Page.qml" line="780"/>
         <source>Press and hold the Home button or use the Web Configurator to configure the page</source>
         <extracomment>Web configurator is the name of the application, does not need translation</extracomment>
         <translation>Press and hold the Home button or use the Web Configurator to configure the page</translation>
@@ -3282,12 +3294,12 @@ Title of the screen listing the steps of an activity that is not ready.</extraco
 <context>
     <name>Remote</name>
     <message>
-        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="227"/>
+        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="224"/>
         <source>Empty page</source>
         <translation>Empty page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="239"/>
+        <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="236"/>
         <source>You can add UI elements via the Web Configurator</source>
         <translation>You can add UI elements via the Web Configurator</translation>
     </message>
@@ -3295,23 +3307,23 @@ Title of the screen listing the steps of an activity that is not ready.</extraco
 <context>
     <name>Remote state</name>
     <message>
-        <location filename="../../src/ui/entity/remote.h" line="37"/>
+        <location filename="../../src/ui/entity/remote.h" line="40"/>
         <source>Unavailable</source>
         <translation>Unavailable</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/remote.h" line="39"/>
+        <location filename="../../src/ui/entity/remote.h" line="42"/>
         <source>Unknown</source>
         <translation>Unknown</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/remote.h" line="42"/>
+        <location filename="../../src/ui/entity/remote.h" line="45"/>
         <source>On</source>
         <extracomment>Device state: switched on. Not the preposition &quot;on&quot;.</extracomment>
         <translation>On</translation>
     </message>
     <message>
-        <location filename="../../src/ui/entity/remote.h" line="45"/>
+        <location filename="../../src/ui/entity/remote.h" line="48"/>
         <source>Off</source>
         <extracomment>Device state: switched off.</extracomment>
         <translation>Off</translation>
@@ -3790,7 +3802,7 @@ the Web Configurator</translation>
 <context>
     <name>StatusBar</name>
     <message>
-        <location filename="../../src/qml/components/StatusBar.qml" line="112"/>
+        <location filename="../../src/qml/components/StatusBar.qml" line="136"/>
         <source>Reorder</source>
         <translation>Reorder</translation>
     </message>
@@ -5616,7 +5628,7 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>main</name>
     <message>
-        <location filename="../../src/qml/main.qml" line="973"/>
+        <location filename="../../src/qml/main.qml" line="978"/>
         <source>Done</source>
         <translation>Done</translation>
     </message>
@@ -5711,92 +5723,92 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Error setting button backlight: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="560"/>
+        <location filename="../../src/config/config.cpp" line="569"/>
         <source>Error setting wakeup sensitivity: %1</source>
         <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting wakeup sensitivity: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="580"/>
+        <location filename="../../src/config/config.cpp" line="589"/>
         <source>Error setting sleep timeout: %1</source>
         <extracomment>Notification: the sleep timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="600"/>
+        <location filename="../../src/config/config.cpp" line="609"/>
         <source>Error setting display sleep timeout: %1</source>
         <extracomment>Notification: the display timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting display sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="620"/>
-        <location filename="../../src/config/config.cpp" line="640"/>
+        <location filename="../../src/config/config.cpp" line="629"/>
+        <location filename="../../src/config/config.cpp" line="649"/>
         <source>Error setting update config: %1</source>
         <extracomment>Notification: a software update setting could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting update config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="660"/>
+        <location filename="../../src/config/config.cpp" line="669"/>
         <source>Error setting Bluetooth: %1</source>
         <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting Bluetooth: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="680"/>
+        <location filename="../../src/config/config.cpp" line="689"/>
         <source>Error setting WiFi: %1</source>
         <extracomment>Notification: WiFi could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="700"/>
+        <location filename="../../src/config/config.cpp" line="709"/>
         <source>Error setting WiFi in standby: %1</source>
         <extracomment>Notification: &quot;Keep WiFi connected in standby&quot; could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi in standby: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="719"/>
+        <location filename="../../src/config/config.cpp" line="728"/>
         <source>Error setting WiFi band: %1</source>
         <extracomment>Notification: the WiFi band could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi band: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="738"/>
+        <location filename="../../src/config/config.cpp" line="747"/>
         <source>Error setting WiFi scan interval: %1</source>
         <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi scan interval: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="775"/>
+        <location filename="../../src/config/config.cpp" line="784"/>
         <source>Error getting country list: %1</source>
         <extracomment>Notification: the list of countries could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting country list: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="792"/>
+        <location filename="../../src/config/config.cpp" line="801"/>
         <source>Error getting timezones: %1</source>
         <extracomment>Notification: the list of time zones could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting timezones: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="835"/>
+        <location filename="../../src/config/config.cpp" line="844"/>
         <source>Could not set the admin PIN: %1</source>
         <extracomment>Notification: the administrator PIN could not be set. %1 is the core&apos;s error message</extracomment>
         <translation>Could not set the admin PIN: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="855"/>
+        <location filename="../../src/config/config.cpp" line="864"/>
         <source>Error enabling the web configurator</source>
         <extracomment>Notification: the state of the web configurator could not be read</extracomment>
         <translation>Error enabling the web configurator</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="903"/>
+        <location filename="../../src/config/config.cpp" line="912"/>
         <source>Error enabling the web configurator: %1</source>
         <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error enabling the web configurator: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="981"/>
+        <location filename="../../src/config/config.cpp" line="990"/>
         <source>Error while loading configuration. Trying again.</source>
         <translation>Error while loading configuration. Trying again.</translation>
     </message>
@@ -6154,74 +6166,74 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Controller</name>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="327"/>
+        <location filename="../../src/ui/uiController.cpp" line="333"/>
         <source>Error adding profile: %1</source>
         <extracomment>Notification: a profile could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="346"/>
+        <location filename="../../src/ui/uiController.cpp" line="352"/>
         <source>Error</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="347"/>
+        <location filename="../../src/ui/uiController.cpp" line="353"/>
         <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
         <translation>Deleting a current profile is not permitted. Please switch to another profile and try again.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="364"/>
+        <location filename="../../src/ui/uiController.cpp" line="370"/>
         <source>Error deleting profile: %1</source>
         <extracomment>Notification: a profile could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="384"/>
+        <location filename="../../src/ui/uiController.cpp" line="390"/>
         <source>Error adding page: %1</source>
         <extracomment>Notification: a page could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="407"/>
+        <location filename="../../src/ui/uiController.cpp" line="413"/>
         <source>Error renaming page: %1</source>
         <extracomment>Notification: a page could not be renamed. %1 is the core&apos;s error message</extracomment>
         <translation>Error renaming page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="426"/>
+        <location filename="../../src/ui/uiController.cpp" line="432"/>
         <source>Error deleting page: %1</source>
         <extracomment>Notification: a page could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="525"/>
+        <location filename="../../src/ui/uiController.cpp" line="531"/>
         <source>Error during factory reset: %1</source>
         <extracomment>Notification: the factory reset failed. %1 is the core&apos;s error message</extracomment>
         <translation>Error during factory reset: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="670"/>
+        <location filename="../../src/ui/uiController.cpp" line="676"/>
         <source>Profile update error</source>
         <translation>Profile update error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="731"/>
+        <location filename="../../src/ui/uiController.cpp" line="737"/>
         <source>Error updating page: %1</source>
         <extracomment>Notification: a change to a page could not be saved. %1 is the core&apos;s error message</extracomment>
         <translation>Error updating page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="805"/>
+        <location filename="../../src/ui/uiController.cpp" line="818"/>
         <source>%1 error</source>
         <translation>%1 error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="805"/>
+        <location filename="../../src/ui/uiController.cpp" line="818"/>
         <source>Error while connecting to %1, with id %2</source>
         <translation>Error while connecting to %1, with id %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.h" line="292"/>
+        <location filename="../../src/ui/uiController.h" line="305"/>
         <source>The factory reset could not be started. Please try again.</source>
         <translation>The factory reset could not be started. Please try again.</translation>
     </message>

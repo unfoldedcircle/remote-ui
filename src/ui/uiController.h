@@ -24,6 +24,7 @@
 #include "entity/webviewController.h"
 #include "fonts.h"
 #include "group/groupController.h"
+#include "homeScreen.h"
 #include "inputController.h"
 #include "notification.h"
 #include "onboardingController.h"
@@ -77,6 +78,8 @@ class Controller : public QObject {
     Q_PROPERTY(int sliderAnimationDuration READ getSliderAnimationDuration CONSTANT)
 
     Q_PROPERTY(QTime time READ getTime NOTIFY timeChanged)
+    /// The text of a home page's large clock: hours and minutes, never the meridiem, empty until the time is known.
+    Q_PROPERTY(QString largeClockText READ getLargeClockText NOTIFY largeClockTextChanged)
 
     Q_PROPERTY(bool isConnecting READ getIsConnecting NOTIFY isConnectingChanged)
     Q_PROPERTY(bool isOnboarding READ getIsOnboarding NOTIFY isOnboardingChanged)
@@ -133,7 +136,8 @@ class Controller : public QObject {
     int    getSliderIconSize() { return 40; }
     int    getSliderAnimationDuration() { return 200; }
 
-    QTime getTime() { return m_time; }
+    QTime   getTime() { return m_time; }
+    QString getLargeClockText() { return homeScreen::largeClockText(m_time, m_config->getClock24h()); }
 
     bool getIsConnecting() { return m_isConnecting; }
     bool getIsOnboarding() { return m_isOnboarding; }
@@ -156,6 +160,14 @@ class Controller : public QObject {
     Q_INVOKABLE int renameProfile(const QString& profileId, const QString& name);
     Q_INVOKABLE int changeProfileIcon(const QString& profileId, const QString& icon);
     Q_INVOKABLE int deleteProfile(const QString& profileId);
+
+    /**
+     * @brief The height of a page header, for the QML that draws it: 260 without an activity bar, 440 with one, and
+     * 680 with a media image unless this is the home page, whose clock has taken that height.
+     */
+    Q_INVOKABLE int pageHeaderHeight(bool hasActivityBar, bool hasMediaImage, bool isHomePage) const {
+        return homeScreen::headerHeight(hasActivityBar, hasMediaImage, isHomePage);
+    }
 
     Q_INVOKABLE int addPage(const QString& name);
     Q_INVOKABLE int renamePage(const QString& pageId, const QString& name);
@@ -207,6 +219,7 @@ class Controller : public QObject {
     void coreConnectedChanged();
     void globalBrightnessChanged();
     void timeChanged();
+    void largeClockTextChanged();
     void isConnectingChanged();
     void isOnboardingChanged();
     void isNoProfileChanged();

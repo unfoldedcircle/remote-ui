@@ -25,7 +25,12 @@ import "qrc:/components/entities/activity" as ActivityComponents
 ApplicationWindow {
     id: applicationWindow
     objectName : "applicationWindow"
-    title: "Remote Two simulator"
+    // The window IS the panel, so the title says which panel. The two models differ only in the height of their
+    // screen - 480 x 854 on the Remote Two, 480 x 800 on the Remote 3 (ADR 0008) - and a title that names one model
+    // while the other is being simulated sends a developer looking for a bug that is not there. HwInfo.modelNumber is
+    // the core's, so it is empty until the core answers.
+    title: "Remote UI simulator " + Math.round(ui.width) + "x" + Math.round(ui.height)
+           + (HwInfo.modelNumber ? " \u2014 " + HwInfo.modelNumber : "")
     // hidden while the display is off, so that nothing is rendered (on a remote only)
     visible: Power.windowShown
 

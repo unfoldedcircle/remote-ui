@@ -488,6 +488,15 @@ void Config::setSelectionFillLevel(int value) {
     emit selectionFillLevelChanged(value);
 }
 
+bool Config::getHomeClock() {
+    return m_settings->value("ui/homeClock", false).toBool();
+}
+
+void Config::setHomeClock(bool value) {
+    m_settings->setValue("ui/homeClock", value);
+    emit homeClockChanged(value);
+}
+
 int Config::getResumeTimeoutWindowSec() {
     return m_settings->value("ui/resumeTimeoutWindow", 2).toInt();
 }
