@@ -46,8 +46,10 @@ header already draws.
 - Weather, forecast or any datum the core does not already serve as an entity. The temperature beside
   the battery in the designs is a sensor entity's tile, not a new source.
 - Changing what a group is. A group stays a named, ordered list of entities of one profile.
-- A time-of-day landscape that changes with the sun. The header draws the page's background image;
-  which image that is stays the user's choice (see design.md, Q-2).
+- A landscape that changes by itself, and casa's depth clock, where the skyline overlaps the digits.
+  The header draws the page's background image and which image that is stays the user's choice. Both
+  were spiked and both work; what they cost, and why a rotation is the wrong shape for a screen that
+  is awake for seconds at a time, is design.md Q-2.
 
 ## Impact
 

@@ -183,11 +183,51 @@ square #595959 of the drawings.
   bar's clock, which has it already. The design system gains a 150 px Display step
   (`docs/design-system.md` section 4); the drawings' 146 with -6 tracking is not a step and is not
   used.
-- **Q-2 — One landscape or many.** The drawings show an evening sky, and the obvious wish is a sky
-  that follows the hour. Twenty-four scenes at three assets each will not fit a static binary
-  (ADR 0003), and the page background is the user's own image anyway. Options: leave it to the user
-  (what this change specifies), ship a handful of scenes as resources, or generate the gradient in
-  QML from the hour and draw no image at all. Not decided; nothing in the spec depends on it.
+- **Q-2 — One landscape or many. ANSWERED 2026-12-02 by a spike (branch `spike/casa-scene`,
+  `abc00da`): a scene per wake rather than a rotation, and in two tiers, because the header is a
+  harder problem than the pictures.** The question was asked as if the obstacle were the assets. It
+  is not.
+
+  *What casa has.* 24 scenes, three files each - the photo, a frosted copy the digits are filled with,
+  and the foreground cut out and drawn over them - at 1920 x 1080, 15 MB in all, rotating every 60 s
+  on the wall panels.
+
+  *The crop is nearly free.* The header draws the top 480 x 275 of a background image. That band is
+  1.745:1 and the photos are 1.778:1, so the crop keeps 1885 of 1920 px of width and the landscape
+  survives; cropping the same photo to a 480 x 800 portrait would have kept a third of it. One scene
+  comes to 135 KB in the band (18 + 12 + 106), so the whole set is about 3.2 MB.
+
+  *The effect needs nothing new.* `Page.qml` already uses `OpacityMask` for the header's rounded
+  corners, and the same effect fills the digits from the frosted copy. The spike draws all three
+  layers and the skyline overlaps the time, as it does on the wall.
+
+  *A rotation is the wrong shape.* The remote's screen is off almost always and its own standby
+  screen is already a clock; awake for seconds at a time, a 60 s rotation shows one scene per pickup.
+  So the UI picks a scene when the display wakes and decodes one. No timer, and indistinguishable
+  from a rotation in use.
+
+  *The real obstacle is the header's three heights.* A composed scene has its ridge at one place in
+  the frame, and `measure-scenes.py` sets casa's clock from exactly that place - which works because
+  a wall panel has one viewport. Stretched to fill the header, the ridge lands clear below the digits
+  at 440 px and buries more than half of them at 260 px; both were measured on the spike. The fix is
+  to pin the scene to the 275 px band it was composed for and let the header grow underneath it,
+  rather than scaling the picture with the header.
+
+  *Two tiers, and only the first is cheap.*
+  - **A photo behind the clock** works today with no new code and nothing in the binary: it is the
+    page's background image, uploaded in the web configurator, which the header already draws. What
+    it cannot do is the depth: the core stores one image per page, so there is nowhere for the
+    frosted copy and the cut-out to live.
+  - **The depth clock** needs three files per scene travelling with the UI, which means either about
+    3.2 MB of scenes in a static binary (ADR 0003), a handful of scenes rather than 24, or a new
+    resource convention for a scene as a set rather than an image. That is the decision this answer
+    does not make, and it is a fork decision rather than an upstream one.
+
+  *Two smaller things the spike turned up.* The stock header dims its background image to 30 % so
+  tiles stay readable over it; a scene behind a clock needs about 25 % dim to read as a photograph at
+  all, so the dim becomes a property of the page rather than a constant. And casa ships the cut-out
+  as `.webp`, which this Qt build has no image plugin for - it was converted to PNG for the spike, and
+  the foreground is then by far the largest of the three files.
 - **Q-3 — Where the open mode lives if the core learns about it.** If remote-core later gives a group
   a display field, the remote's kept modes become a migration. Decide then whether the core's value
   wins, whether the remote's is uploaded once, or whether the two coexist; this change deliberately
