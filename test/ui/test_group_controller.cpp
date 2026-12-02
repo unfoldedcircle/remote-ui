@@ -29,6 +29,9 @@ class testGroupController : public QObject {
 
     void updateGroup_fromQml_entitiesArgumentIsOptional();
 
+    void groupsLoaded_afterADeletion_namesWhatIsLeft();
+    void groupsLoaded_afterDeletingTheLast_namesNothing();
+
  private:
     static uc::core::Group makeGroup(const QString& groupId, const QString& name);
 };
@@ -71,6 +74,43 @@ void testGroupController::groupDeleted_twice_doesNotCrash() {
     emit api.groupDeleted(QString(), groupId);
 
     QVERIFY(controller.get(groupId) == nullptr);
+}
+
+/**
+ * The UI keeps its own per-group preferences - which groups open as a page of their own - and prunes
+ * them from this signal, so a group the core no longer has leaves nothing behind
+ * (openspec/changes/casa-home-screen, D2 and F7). The signal therefore has to name what is LEFT,
+ * not what went.
+ */
+void testGroupController::groupsLoaded_afterADeletion_namesWhatIsLeft() {
+    uc::core::Api           api(kTestUrl);
+    uc::ui::GroupController controller(&api);
+
+    emit api.groupAdded(QString(), makeGroup(QStringLiteral("group.lights"), QStringLiteral("Lights")));
+    emit api.groupAdded(QString(), makeGroup(QStringLiteral("group.blinds"), QStringLiteral("Blinds")));
+
+    QSignalSpy loaded(&controller, &uc::ui::GroupController::groupsLoaded);
+
+    emit api.groupDeleted(QString(), QStringLiteral("group.lights"));
+
+    QCOMPARE(loaded.count(), 1);
+    const QStringList left = loaded.at(0).at(0).toStringList();
+    QCOMPARE(left, QStringList{QStringLiteral("group.blinds")});
+}
+
+void testGroupController::groupsLoaded_afterDeletingTheLast_namesNothing() {
+    uc::core::Api           api(kTestUrl);
+    uc::ui::GroupController controller(&api);
+
+    emit api.groupAdded(QString(), makeGroup(QStringLiteral("group.lights"), QStringLiteral("Lights")));
+
+    QSignalSpy loaded(&controller, &uc::ui::GroupController::groupsLoaded);
+
+    emit api.groupDeleted(QString(), QStringLiteral("group.lights"));
+
+    QCOMPARE(loaded.count(), 1);
+    // an empty list, not a missing signal: the preferences of the last group have to go too
+    QVERIFY(loaded.at(0).at(0).toStringList().isEmpty());
 }
 
 void testGroupController::groupChanged_knownGroup_isApplied() {

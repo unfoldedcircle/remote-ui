@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- A group can open as a page of its own instead of opening inside the list. The choice is in the
+  group's edit menu ("Open as a page" / "Open in the list"), is remembered per group on the remote,
+  and is forgotten with the group. The page shows the group's name and its entities as the open group
+  tile does, and closes with BACK, with the close control, or by pulling the list down past its top.
 - The profile's first page can show the time large in its header, over that page's background image, with the new
   "Home clock" setting in Display & Brightness (off by default). The clock shows hours and minutes only; the meridiem
   stays with the status bar's clock, which hides while the large one is on the screen and comes back when the page is

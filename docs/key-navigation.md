@@ -242,6 +242,15 @@ reorder rewrites the item list and a removed tile shrinks it, and both left the 
 with every main-container key handler throwing on the missing current tile. A touch user taps a
 tile and recovers; a keypad user had no way back until a page change.
 
+`group/RoomPage.qml` is a group opened as a page of its own. It has one idiom and no second path:
+`DPAD_UP` and `DPAD_DOWN` walk its rows and stop at the ends, so the page neither wraps nor leaves
+itself by key; `DPAD_MIDDLE` runs the selected row's quick action and a long press opens that
+entity's screen, exactly as inside an open group tile; `BACK` closes it. It is reachable only by
+touch on a group whose open mode is `page`, and it takes the input with `takeControl()` when its
+opening transition finishes, in the same way `PageSelector` does. A touch user has two more ways out
+than the keypad needs - the close control, and pulling the list down past its top - because a screen
+that covers the main one should not depend on a button to leave.
+
 `PageSelector.qml` and the page's reorder mode (`Page.qml` + `MainContainer.qml`) follow the same
 held-row pattern: a long press on `DPAD_MIDDLE` picks a page up in the selector (and enters its edit
 mode first), `DPAD_MIDDLE` picks a tile up in the reorder mode; `BACK` peels one layer at a time

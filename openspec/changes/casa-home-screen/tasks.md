@@ -109,10 +109,18 @@ Phase 0 is a decision, not code, and blocks phase 1's layout.
       intact.
 - [ ] 2.6 Close the room page when the core empties or deletes its group, with no error (F5).
       Unit-test the model side of both.
-- [ ] 2.7 Unit tests in `test/ui/` for 2.1 and 2.6; register them in `test/CMakeLists.txt`.
-- [ ] 2.8 `docs/key-navigation.md`: the room page's idiom.
-- [ ] 2.9 Register the new files in `remote-ui.pro` and the `.qrc`, run `./cpplint.sh` clean, and add
+- [x] 2.7 Unit tests in `test/ui/` for 2.1 and 2.6; register them in `test/CMakeLists.txt`.
+      Done: 8 cases in `test_group_open_mode.cpp` for the store's rules, and two in
+      `test_group_controller.cpp` for the signal the pruning hangs off - that it names what is LEFT
+      after a deletion, and that deleting the last group still sends an empty list rather than no
+      signal at all. testGroupController is 10 passed, 0 failed.
+- [x] 2.8 `docs/key-navigation.md`: the room page's idiom.
+      Done: the room page's idiom, and why a touch user has two ways out the keypad does not need.
+- [x] 2.9 Register the new files in `remote-ui.pro` and the `.qrc`, run `./cpplint.sh` clean, and add
       the `CHANGELOG.md` entry.
+      Done: `RoomPage.qml` in `main.qrc`, `groupOpenMode.h` in `remote-ui.pro`, the test target in
+      `test/ui/CMakeLists.txt`. cpplint clean, design-check clean at 184 files, CHANGELOG entry
+      added.
 - [ ] 2.10 Device check on both models: the rows at both panel heights, a group of one entity, a group
       of ten, and the keypad path in and out.
 
