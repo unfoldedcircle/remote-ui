@@ -575,6 +575,34 @@ target_link_libraries(testScreenStack
     Qt5::Test
     )
 
+# The real NumberWidget.qml in stepper mode with a real entity::Number (offscreen platform)
+add_executable (testNumberWidget
+    "test_number_widget.cpp"
+    "../../resources/qrc/main.qrc"
+    "../../src/ui/colors.cpp"
+    "../../src/ui/entity/number.cpp"
+    "../../src/ui/entity/valueFormat.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/entity/entity.cpp"
+    # header only: contains the Q_OBJECT class moc has to process
+    "../../src/ui/fonts.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testNumberWidget
+         COMMAND testNumberWidget)
+
+target_link_libraries(testNumberWidget
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::Test
+    )
+
 # The colour tokens of the design system: values, the old names as aliases and the contrast pairs.
 add_executable (testDesignTokens
     "test_design_tokens.cpp"

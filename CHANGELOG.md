@@ -15,6 +15,10 @@ _Changes in the next release_
 - The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
+### Fixed
+- Tapping `+` or `-` on a number widget in stepper mode changes the value again. The buttons did nothing and the
+  integration driver received no command ([#98](https://github.com/unfoldedcircle/remote-ui/issues/98)).
+
 ---
 
 ## v0.88.0 - 2026-11-26
