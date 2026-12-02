@@ -219,10 +219,19 @@ square #595959 of the drawings.
     page's background image, uploaded in the web configurator, which the header already draws. What
     it cannot do is the depth: the core stores one image per page, so there is nowhere for the
     frosted copy and the cut-out to live.
-  - **The depth clock** needs three files per scene travelling with the UI, which means either about
-    3.2 MB of scenes in a static binary (ADR 0003), a handful of scenes rather than 24, or a new
-    resource convention for a scene as a set rather than an image. That is the decision this answer
-    does not make, and it is a fork decision rather than an upstream one.
+  - **The depth clock** needs two files per scene travelling with the UI (see the frosted copy below),
+    which means either about 3 MB of scenes in a static binary (ADR 0003), a handful of scenes rather
+    than 24, or a new resource convention for a scene as a pair rather than an image. That is the
+    decision this answer does not make, and it is a fork decision rather than an upstream one.
+
+  *The frosted copy earns nothing at this size.* Checked on the device-sized render across two
+  captures with different glyphs: no part of the photograph is identifiable inside a digit - no ridge,
+  no rock, no horizon - and the fill reads as a pale blue-to-white diagonal gradient. casa's frosted
+  file is made for a wall panel, where a digit is wide enough to hold recognisable picture; at 480 px
+  a digit is about 80 px of stroke and there is nothing to recognise. So a scene on the Remote is two
+  pictures, not three: the photo and the cut-out. That drops a stage from `make-scene.py`, and the
+  digits take a gradient that is one line of QML - which is also what the drawings on the canvas
+  already use. It saves little space, because the cut-out is 106 KB of the 135.
 
   *Two smaller things the spike turned up.* The stock header dims its background image to 30 % so
   tiles stay readable over it; a scene behind a clock needs about 25 % dim to read as a photograph at
