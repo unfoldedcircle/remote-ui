@@ -5,6 +5,7 @@
 
 #include <QFont>
 #include <QObject>
+#include <QStringList>
 
 namespace uc {
 namespace ui {
@@ -33,6 +34,8 @@ class Fonts : public QObject {
         }
     }
 
+    void setTextFallbackFamily(const QString& family) { m_textFallbackFamily = family; }
+
     Q_INVOKABLE QFont iconFont(int size = 30) {
         QFont font(m_iconFamily);
         font.setPixelSize(size);
@@ -40,7 +43,7 @@ class Fonts : public QObject {
     }
 
     Q_INVOKABLE QFont primaryFont(int size = 30, const QString& style = "Normal") {
-        QFont font = QFont("Poppins");
+        QFont font = textFont(QStringLiteral("Poppins"));
         font.setPixelSize(size);
         font.setStyleName(style);
         return font;
@@ -59,7 +62,7 @@ class Fonts : public QObject {
     }
 
     Q_INVOKABLE QFont secondaryFont(int size = 24, const QString& style = "Normal") {
-        QFont font = QFont("Space Mono");
+        QFont font = textFont(QStringLiteral("Space Mono"));
         font.setPixelSize(size);
         font.setStyleName(style);
         return font;
@@ -120,7 +123,16 @@ class Fonts : public QObject {
     }
 
  private:
+    QFont textFont(const QString& family) const {
+        QFont font(family);
+        if (!m_textFallbackFamily.isEmpty() && m_textFallbackFamily != family) {
+            font.setFamilies({family, m_textFallbackFamily});
+        }
+        return font;
+    }
+
     QString m_iconFamily;
+    QString m_textFallbackFamily;
 };
 }  // namespace ui
 }  // namespace uc

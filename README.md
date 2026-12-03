@@ -88,6 +88,12 @@ scripts\env\windows.cmd                                                # Windows
 | UC_SOUND_EFFECTS_PATH | Location of the sound effects directory  | None                   |
 | UC_ICON_FONT_PATH     | Icon font file to load instead of the built-in Font Awesome Free edition, e.g. the licensed font installed by the firmware (docs/icon-font.md) | None |
 
+To test a text fallback font in the desktop UI, set `UC_TEXT_FALLBACK_FONT_PATH` to the absolute
+path of a static font file. For a custom UI on a Remote, put the font at `./data/text-fallback.otf`
+in the installation archive. On startup, the UI looks for this file in `UC_DATA_HOME` unless an
+explicit path is set. Use a font that covers the required characters, such as Noto Sans CJK SC
+for Simplified Chinese. The normal text families keep priority and the icon font is unaffected.
+
 ## Remote Two/3 Cross-Compilation and Custom Installation
 
 A custom version of the remote-ui app can be installed on the Remote-Two/3 devices.
