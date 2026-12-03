@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- The UI can load an optional fallback font to display characters missing from its text fonts
+  in device names and media titles, for example Chinese, Japanese and Korean text.
+
 ### Changed
 - The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).

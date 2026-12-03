@@ -3,6 +3,9 @@
 
 #include "uiController.h"
 
+#include <QDir>
+#include <QFileInfo>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QPalette>
 
@@ -73,6 +76,26 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
 
     m_fonts.setIconFamily(iconFont.family);
     m_resources.setIconFont(iconFont.family);
+
+    QString textFontPath = qEnvironmentVariable("UC_TEXT_FALLBACK_FONT_PATH");
+    if (textFontPath.isEmpty()) {
+        const QString dataHome = qEnvironmentVariable("UC_DATA_HOME");
+        if (!dataHome.isEmpty()) {
+            const QString candidate = QDir(dataHome).filePath(QStringLiteral("text-fallback.otf"));
+            if (QFileInfo::exists(candidate)) {
+                textFontPath = candidate;
+            }
+        }
+    }
+    if (!textFontPath.isEmpty()) {
+        const int     fontId = QFontDatabase::addApplicationFont(textFontPath);
+        const QString family = QFontDatabase::applicationFontFamilies(fontId).value(0);
+        if (family.isEmpty()) {
+            qCWarning(lcUi()) << "Failed to load text fallback font:" << textFontPath;
+        } else {
+            m_fonts.setTextFallbackFamily(family);
+        }
+    }
 
     // set rendering of text
     QQuickWindow::setTextRenderType(QQuickWindow::NativeTextRendering);
@@ -963,16 +986,6 @@ void Controller::updatePageActivities() {
 
 //============================================================================================================================================//
 // Private
-
-bool Controller::loadFont(const QString &path) {
-    bool success = true;
-    if (m_fontDatabase.addApplicationFont(path) == -1) {
-        success = false;
-        qCWarning(lcUi()) << "Failed to load font" << path;
-    }
-
-    return success;
-}
 
 QObject *Controller::getQMLObject(QList<QObject *> nodes, const QString &name) {
     for (int i = 0; i < nodes.size(); i++) {

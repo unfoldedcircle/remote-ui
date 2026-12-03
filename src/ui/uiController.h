@@ -7,7 +7,6 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
-#include <QFontDatabase>
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -284,9 +283,6 @@ class Controller : public QObject {
 
     QTimer m_clockTimer;
     QTime  m_time;
-
-    QFontDatabase m_fontDatabase;
-    bool          loadFont(const QString& path);
 
     static QString factoryResetNotStartedMsg() {
         return tr("The factory reset could not be started. Please try again.");

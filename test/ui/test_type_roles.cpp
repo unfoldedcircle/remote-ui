@@ -23,6 +23,7 @@ class testTypeRoles : public QObject {
     void display_neverGoesBelowItsMinimum();
 
     void proseLineHeight_isReadable();
+    void textFallback_preservesPrimaryAndIconFamilies();
 
  private:
     static QFont call(uc::ui::Fonts& fonts, const char* role) {
@@ -121,6 +122,24 @@ void testTypeRoles::proseLineHeight_isReadable() {
 
     QVERIFY(lineHeight >= 1.2);
     QCOMPARE(lineHeight, 1.3);
+}
+
+void testTypeRoles::textFallback_preservesPrimaryAndIconFamilies() {
+    uc::ui::Fonts fonts;
+    fonts.setIconFamily(QStringLiteral("Icons"));
+    fonts.setTextFallbackFamily(QStringLiteral("CJK Fallback"));
+
+    const QFont mediaTitle = fonts.primaryFont(46, QStringLiteral("Bold"));
+    QCOMPARE(mediaTitle.families(), (QStringList{"Poppins", "CJK Fallback"}));
+    QCOMPARE(mediaTitle.pixelSize(), 46);
+    QCOMPARE(mediaTitle.styleName(), QStringLiteral("Bold"));
+    QCOMPARE(fonts.label().families(), (QStringList{"Poppins", "CJK Fallback"}));
+    QCOMPARE(fonts.value().families(), (QStringList{"Space Mono", "CJK Fallback"}));
+    QCOMPARE(fonts.iconFont().family(), QStringLiteral("Icons"));
+
+    fonts.setTextFallbackFamily(QString());
+    QCOMPARE(fonts.label().family(), QStringLiteral("Poppins"));
+    QVERIFY(!fonts.label().families().contains(QStringLiteral("CJK Fallback")));
 }
 
 QTEST_MAIN(testTypeRoles)
