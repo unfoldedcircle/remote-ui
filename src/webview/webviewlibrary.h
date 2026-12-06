@@ -87,6 +87,8 @@ struct WebViewFunctions {
     int (*set_device_api)(uc_webview *, int) = nullptr;
     int (*set_device_state)(uc_webview *, const char *) = nullptr;
     int (*device_event)(uc_webview *, const char *, int64_t) = nullptr;
+    // optional, library 0.11.0: the library's version, for the log
+    const char* (*library_version)(void) = nullptr;
 };
 
 /**
