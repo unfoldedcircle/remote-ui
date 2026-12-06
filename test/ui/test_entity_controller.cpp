@@ -3,6 +3,8 @@
 
 #include <QtTest>
 #include <QJsonDocument>
+#include <QTemporaryFile>
+#include <QScopeGuard>
 #include <QWebSocket>
 #include <QWebSocketServer>
 
@@ -287,6 +289,22 @@ void testEntityController::mediaPlayerRepeat_invalidAttribute_keepsModeAndSendsV
  * opens its screen when the user has that option on.
  */
 void testEntityController::activity_stateCorrection_usesOnlyStateRequestAndDeduplicates() {
+    // Api::authenticate reads the token from UC_TOKEN_PATH even for a local mock Core.
+    QTemporaryFile token;
+    QVERIFY(token.open());
+    QCOMPARE(token.write("test-token"), qint64(10));
+    QVERIFY(token.flush());
+    const bool hadTokenPath = qEnvironmentVariableIsSet("UC_TOKEN_PATH");
+    const QByteArray previousTokenPath = qgetenv("UC_TOKEN_PATH");
+    const auto restoreTokenPath = qScopeGuard([&] {
+        if (hadTokenPath) {
+            qputenv("UC_TOKEN_PATH", previousTokenPath);
+        } else {
+            qunsetenv("UC_TOKEN_PATH");
+        }
+    });
+    QVERIFY(qputenv("UC_TOKEN_PATH", QFile::encodeName(token.fileName())));
+
     QWebSocketServer server(QStringLiteral("core"), QWebSocketServer::NonSecureMode);
     QVERIFY(server.listen(QHostAddress::LocalHost));
     QWebSocket* socket = nullptr;
