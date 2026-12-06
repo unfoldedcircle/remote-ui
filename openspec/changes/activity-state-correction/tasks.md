@@ -1,0 +1,7 @@
+- [x] Current-state analysis and proposal
+- [x] Add activity-only tile menu and hold action; reuse existing menu and translations
+- [x] Guard duplicate corrections in Controller
+- [x] Add test coverage and changelog
+- [ ] Lint, build (desktop and device), unit tests and OpenSpec validation
+- [ ] Verify simulator and hardware: touch, d-pad, groups, errors, translations, rollback
+- [ ] Archive after acceptance; no PR until approved

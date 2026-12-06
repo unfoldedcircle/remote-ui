@@ -213,6 +213,16 @@ EntityController::EntityController(core::Api* core, const QString& language, con
     QObject::connect(m_core, &core::Api::entityChanged, this, &EntityController::onEntityChanged);
     QObject::connect(m_core, &core::Api::entityDeleted, this, &EntityController::onEntityDeleted);
     QObject::connect(m_core, &core::Api::reloadEntities, this, &EntityController::onCoreConnected);
+    // A result without entity data also settles the request. Do not leave correction locked on older cores.
+    QObject::connect(m_core, &core::Api::respResult, this, [this](int requestId, int code, const QString&) {
+        if (code != 200 && code != 201) {
+            return;
+        }
+        const QString entityId = m_pendingStateCorrections.key(requestId);
+        if (!entityId.isEmpty()) {
+            m_pendingStateCorrections.remove(entityId);
+        }
+    });
 }
 
 EntityController::~EntityController() {
@@ -339,6 +349,10 @@ void EntityController::setEntityName(const QString& entityId, const QString& nam
 }
 
 void EntityController::setEntityState(const QString& entityId, bool on) {
+    if (m_pendingStateCorrections.contains(entityId)) {
+        return;
+    }
+
     const QString state = on ? "ON" : "OFF";
     int           id = m_core->setEntityState(entityId, state);
 
@@ -347,15 +361,24 @@ void EntityController::setEntityState(const QString& entityId, bool on) {
         return;
     }
 
+    m_pendingStateCorrections.insert(entityId, id);
     m_core->onResponseWithErrorResult(
         id, &core::Api::respEntity,
         [=](core::Entity entity) {
+            if (m_pendingStateCorrections.value(entityId, -1) != id) {
+                return;
+            }
+            m_pendingStateCorrections.remove(entityId);
             qCDebug(lcEntityController()) << "Entity state corrected:" << entity.id << state;
             // the response carries the corrected entity: apply it right away for immediate feedback, the
             // entity_change event only follows if the state actually changed
             onEntityChanged(entityId, entity);
         },
         [=](int code, QString message) {
+            if (m_pendingStateCorrections.value(entityId, -1) != id) {
+                return;
+            }
+            m_pendingStateCorrections.remove(entityId);
             qCWarning(lcEntityController()) << "Error while setting entity state:" << code << message;
 
             QString errorMsg;
@@ -536,6 +559,7 @@ void EntityController::loadAllEntities(int page, quint64 generation,
 
 void EntityController::onCoreDisconnected() {
     ++m_entityLoadGeneration;
+    m_pendingStateCorrections.clear();
     // nothing can still be answered over a closed connection: without this the loading indicators of the
     // in-flight commands would keep spinning, and an identical command would be refused as a duplicate
     clearPendingCommands();

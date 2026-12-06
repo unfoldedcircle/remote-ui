@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Correct the recorded state of an activity from its tile context menu without sending device commands.
+
 ---
 
 ## v0.88.0 - 2026-11-26
