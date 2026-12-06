@@ -2,6 +2,7 @@
 - [x] Add activity-only tile menu and hold action; reuse existing menu and translations
 - [x] Guard duplicate corrections in Controller
 - [x] Add test coverage and changelog
-- [ ] Lint, build (desktop and device), unit tests and OpenSpec validation
-- [ ] Verify simulator and hardware: touch, d-pad, groups, errors, translations, rollback
-- [ ] Archive after acceptance; no PR until approved
+- [x] Run Qt unit tests and the ARM64 build on the 0.88.0 test build
+- [ ] Verify checks on the upstream pull request
+- [x] Verify the feature on a physical Remote 3 running system 2.14.0
+- [ ] Archive after acceptance
