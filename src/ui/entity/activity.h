@@ -98,7 +98,8 @@ class ActivitySliderConfig : public QObject {
     void entityFeatureChanged();
 
  private:
-    bool m_enabled = false;
+    // an activity without a touch_slider option has the slider enabled with the default slider feature (Core-API)
+    bool    m_enabled = true;
     QString m_entityId = "default";
     QString m_entityFeature = "default";
 };
