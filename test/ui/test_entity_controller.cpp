@@ -85,6 +85,8 @@ class testEntityController : public QObject {
 
     void activity_readyCheck_isOnUnlessItIsFalse_data();
     void activity_readyCheck_isOnUnlessItIsFalse();
+    void activity_touchSlider_isEnabledWithoutTheOption_data();
+    void activity_touchSlider_isEnabledWithoutTheOption();
 
  private:
     static uc::core::Entity makeEntity(const QString& entityId);
@@ -777,6 +779,52 @@ void testEntityController::activity_readyCheck_isOnUnlessItIsFalse() {
         activity->updateOptions(options);
         QCOMPARE(activity->getReadyCheck(), expected);
     }
+}
+
+/**
+ * An activity without a touch_slider option has the touch slider enabled with the default slider feature, as the
+ * Core-API documents it. Reading a missing option as disabled left the slider without a function on such an activity.
+ */
+void testEntityController::activity_touchSlider_isEnabledWithoutTheOption_data() {
+    QTest::addColumn<bool>("provided");
+    QTest::addColumn<QVariantMap>("value");
+    QTest::addColumn<bool>("expected");
+
+    QTest::newRow("missing") << false << QVariantMap() << true;
+    QTest::newRow("enabled") << true << QVariantMap({{QStringLiteral("enabled"), true}}) << true;
+    QTest::newRow("disabled") << true << QVariantMap({{QStringLiteral("enabled"), false}}) << false;
+}
+
+void testEntityController::activity_touchSlider_isEnabledWithoutTheOption() {
+    QFETCH(bool, provided);
+    QFETCH(QVariantMap, value);
+    QFETCH(bool, expected);
+
+    uc::core::Api            api(kTestUrl);
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+
+    QVariantMap options;
+    if (provided) {
+        options.insert(QStringLiteral("touch_slider"), value);
+    }
+
+    // the options the activity is loaded with
+    uc::core::Entity entity = makeEntity(QStringLiteral("activity.watch_tv"));
+    entity.type = QStringLiteral("Activity");
+    entity.options = options;
+    controller.onEntityAdded(entity);
+
+    auto activity = qobject_cast<uc::ui::entity::Activity*>(controller.get(entity.id));
+    QVERIFY(activity);
+    auto sliderConfig = qobject_cast<uc::ui::entity::ActivitySliderConfig*>(activity->getSliderConfig());
+    QVERIFY(sliderConfig);
+    QCOMPARE(sliderConfig->getEnabled(), expected);
+    QCOMPARE(sliderConfig->getEntityId(), QStringLiteral("default"));
+    QCOMPARE(sliderConfig->getEntityFeature(), QStringLiteral("default"));
+
+    // an option update without the touch slider keeps it
+    activity->updateOptions(QVariantMap({{QStringLiteral("ready_check"), false}}));
+    QCOMPARE(sliderConfig->getEnabled(), expected);
 }
 
 /**

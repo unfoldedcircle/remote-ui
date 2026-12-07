@@ -18,6 +18,9 @@ _Changes in the next release_
 ### Fixed
 - Tapping `+` or `-` on a number widget in stepper mode changes the value again. The buttons did nothing and the
   integration driver received no command ([#98](https://github.com/unfoldedcircle/remote-ui/issues/98)).
+- An activity without a touch slider configuration has the Remote 3 touch slider enabled with the default slider
+  feature, for example the volume of the activity's media player, as the web configurator shows it. The slider did
+  nothing on such an activity ([#103](https://github.com/unfoldedcircle/remote-ui/pull/103)).
 
 ---
 
