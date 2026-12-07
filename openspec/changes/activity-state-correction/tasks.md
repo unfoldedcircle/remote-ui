@@ -1,0 +1,8 @@
+- [x] Current-state analysis and proposal
+- [x] Add activity-only tile menu and hold action; reuse existing menu and translations
+- [x] Guard duplicate corrections in Controller
+- [x] Add test coverage and changelog
+- [x] Run Qt unit tests and the ARM64 build on the 0.88.0 test build
+- [ ] Verify checks on the upstream pull request
+- [x] Verify the feature on a physical Remote 3 running system 2.14.0
+- [ ] Archive after acceptance

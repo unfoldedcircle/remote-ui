@@ -8,6 +8,7 @@ import QtGraphicalEffects 1.0
 import QtQml.Models 2.1
 
 import Entity.Controller 1.0
+import Entity.Activity 1.0
 import Entity.MediaPlayer 1.0
 import Group.Controller 1.0
 import Haptic 1.0
@@ -141,11 +142,70 @@ Item {
         popupMenu.open();
     }
 
+    // Use the same state correction request as the activity screen, never a sequence command.
+    function correctableActivity(entityId) {
+        const activity = EntityController.get(entityId);
+        if (!activity || activity.type !== EntityTypes.Activity || ui.profile.restricted) {
+            return null;
+        }
+        if (activity.state === ActivityStates.Unavailable) {
+            ui.createNotification(qsTranslate("Activity", "%1 is unavailable, its state cannot be changed").arg(activity.name), true);
+            return null;
+        }
+        if (activity.state === ActivityStates.Running) {
+            ui.createNotification(qsTranslate("Activity", "%1 is running, its state cannot be changed").arg(activity.name), true);
+            return null;
+        }
+        return activity;
+    }
+
+    function showActivityStateCorrection(entityId) {
+        const activity = correctableActivity(entityId);
+        if (!activity) {
+            return;
+        }
+
+        popupMenu.title = qsTranslate("Activity", "Fix states");
+        popupMenu.detail = qsTranslate("Activity", "State: %1").arg(activity.stateAsString)
+                + "\n" + qsTranslate("Activity", "Set the state of %1. No command is sent to the devices.").arg(activity.name);
+        popupMenu.menuItems = [
+            {
+                title: qsTranslate("Activity", "Activity is off"),
+                icon: "uc:power-off",
+                callback: function() {
+                    if (correctableActivity(entityId)) {
+                        EntityController.setEntityState(entityId, false);
+                    }
+                }
+            },
+            {
+                title: qsTranslate("Activity", "Activity is on"),
+                icon: "uc:power-on",
+                callback: function() {
+                    if (correctableActivity(entityId)) {
+                        EntityController.setEntityState(entityId, true);
+                    }
+                }
+            }
+        ];
+        popupMenu.footerTitle = qsTranslate("ActionableNotification", "Cancel");
+        popupMenu.open();
+    }
+
     function openEntityEditMenu(obj, parentGroupId) {
         mainContainerRoot.entityObjToEdit = obj;
 
         popupMenu.title = obj.name;
         let menuItems = [];
+
+        if (obj.type === EntityTypes.Activity) {
+            const activityId = obj.id;
+            menuItems.push({
+                               title: qsTranslate("Activity", "Fix states"),
+                               icon: "uc:wrench",
+                               callback: function() { showActivityStateCorrection(activityId); }
+                           });
+        }
 
         menuItems.push({
                            title: qsTr("Rename"),

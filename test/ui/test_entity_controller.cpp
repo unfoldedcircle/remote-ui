@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QtTest>
+#include <QJsonDocument>
+#include <QTemporaryFile>
+#include <QScopeGuard>
+#include <QWebSocket>
+#include <QWebSocketServer>
 
 #include "config/config.h"
 #include "core/core.h"
@@ -56,6 +61,7 @@ class testEntityController : public QObject {
     void mediaPlayerRepeat_invalidAttribute_keepsModeAndSendsValidCommand();
 
     void activity_onAgainAfterReconnect_isNotStartedExternally();
+    void activity_stateCorrection_usesOnlyStateRequestAndDeduplicates();
 
     void config_reloadedDeviceName_isNotAnnouncedAgain();
 
@@ -284,6 +290,101 @@ void testEntityController::mediaPlayerRepeat_invalidAttribute_keepsModeAndSendsV
  * reconnect. An activity that was running all along must not be announced as started by someone else, which
  * opens its screen when the user has that option on.
  */
+void testEntityController::activity_stateCorrection_usesOnlyStateRequestAndDeduplicates() {
+    // Api::authenticate reads the token from UC_TOKEN_PATH even for a local mock Core.
+    QTemporaryFile token;
+    QVERIFY(token.open());
+    QCOMPARE(token.write("test-token"), qint64(10));
+    QVERIFY(token.flush());
+    const bool hadTokenPath = qEnvironmentVariableIsSet("UC_TOKEN_PATH");
+    const QByteArray previousTokenPath = qgetenv("UC_TOKEN_PATH");
+    const auto restoreTokenPath = qScopeGuard([&] {
+        if (hadTokenPath) {
+            qputenv("UC_TOKEN_PATH", previousTokenPath);
+        } else {
+            qunsetenv("UC_TOKEN_PATH");
+        }
+    });
+    QVERIFY(qputenv("UC_TOKEN_PATH", QFile::encodeName(token.fileName())));
+
+    QWebSocketServer server(QStringLiteral("core"), QWebSocketServer::NonSecureMode);
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+    QWebSocket* socket = nullptr;
+    QList<QVariantMap> requests;
+    QObject::connect(&server, &QWebSocketServer::newConnection, &server, [&] {
+        socket = server.nextPendingConnection();
+        socket->setParent(&server);
+        QObject::connect(socket, &QWebSocket::textMessageReceived, &server, [&](const QString& message) {
+            const auto request = QJsonDocument::fromJson(message.toUtf8()).toVariant().toMap();
+            requests.append(request);
+            if (request.value("msg").toString() == QStringLiteral("auth")) {
+                socket->sendTextMessage(QStringLiteral(R"({"kind":"resp","req_id":%1,"code":200,"msg":"authentication"})")
+                                            .arg(request.value("id").toInt()));
+            }
+        });
+        socket->sendTextMessage(QStringLiteral(R"({"kind":"event","msg":"auth_required","msg_data":{}})"));
+    });
+    uc::core::Api api(QStringLiteral("ws://127.0.0.1:%1/ws").arg(server.serverPort()));
+    uc::ui::Notification notification;
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+    QSignalSpy connected(&api, &uc::core::Api::connected);
+    QTRY_COMPARE(connected.count(), 1);
+
+    const QString entityId = QStringLiteral("activity.watch_tv");
+    auto entity = makeEntity(entityId);
+    entity.type = QStringLiteral("Activity");
+    entity.attributes = {{QStringLiteral("state"), QStringLiteral("ON")}};
+    controller.onEntityAdded(entity);
+    auto activity = qobject_cast<uc::ui::entity::Activity*>(controller.get(entityId));
+    QVERIFY(activity);
+
+    const auto corrections = [&] {
+        QList<QVariantMap> result;
+        for (const auto& request : requests) {
+            if (request.value("msg").toString() == QStringLiteral("set_entity_state")) {
+                result.append(request);
+            }
+        }
+        return result;
+    };
+    controller.setEntityState(entityId, false);
+    controller.setEntityState(entityId, true);
+    QTRY_COMPARE(corrections().size(), 1);
+    auto first = corrections().first();
+    QCOMPARE(first.value("msg_data").toMap().value("entity_id").toString(), entityId);
+    QCOMPARE(first.value("msg_data").toMap().value("state").toString(), QStringLiteral("OFF"));
+    QCOMPARE(activity->getState(), static_cast<int>(uc::ui::entity::ActivityStates::On));
+
+    const auto reply = [&](int id, int code, const QString& msg, const QVariantMap& data) {
+        const QVariantMap response{{"kind", "resp"}, {"req_id", id}, {"code", code}, {"msg", msg}, {"msg_data", data}};
+        socket->sendTextMessage(QString::fromUtf8(QJsonDocument::fromVariant(response).toJson()));
+    };
+    reply(first.value("id").toInt(), 200, QStringLiteral("entity"),
+          {{"entity_id", entityId}, {"entity_type", "activity"}, {"attributes", QVariantMap{{"state", "OFF"}}}});
+    QTRY_COMPARE(activity->getState(), static_cast<int>(uc::ui::entity::ActivityStates::Off));
+
+    controller.setEntityState(entityId, true);
+    QTRY_COMPARE(corrections().size(), 2);
+    QSignalSpy results(&api, &uc::core::Api::respResult);
+    reply(corrections().last().value("id").toInt(), 409, QStringLiteral("result"),
+          {{"message", "not allowed"}});
+    QTRY_COMPARE(results.count(), 1);
+    QCOMPARE(activity->getState(), static_cast<int>(uc::ui::entity::ActivityStates::Off));
+    controller.setEntityState(entityId, true);
+    QTRY_COMPARE(corrections().size(), 3);
+    reply(corrections().last().value("id").toInt(), 200, QStringLiteral("result"), {});
+    QTRY_COMPARE(results.count(), 2);
+    controller.setEntityState(entityId, true);
+    QTRY_COMPARE(corrections().size(), 4);
+    reply(corrections().last().value("id").toInt(), 200, QStringLiteral("entity"),
+          {{"entity_id", entityId}, {"entity_type", "activity"}, {"attributes", QVariantMap{{"state", "ON"}}}});
+    QTRY_COMPARE(activity->getState(), static_cast<int>(uc::ui::entity::ActivityStates::On));
+
+    for (const auto& request : requests) {
+        QVERIFY(request.value("msg").toString() != QStringLiteral("execute_entity_command"));
+    }
+}
+
 void testEntityController::activity_onAgainAfterReconnect_isNotStartedExternally() {
     uc::core::Api            api(kTestUrl);
     uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);

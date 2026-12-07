@@ -277,6 +277,7 @@ class EntityController : public QObject {
         quint64 epoch = 0;
     };
 
+    QHash<QString, int>            m_pendingStateCorrections;
     QHash<QString, pendingCommand> m_pendingCommands;
     quint64                        m_commandEpoch = 0;
 
