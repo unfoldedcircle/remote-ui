@@ -383,7 +383,7 @@
     <context>
         <name>BaseDetail</name>
         <message>
-            <location filename="../../src/qml/components/entities/BaseDetail.qml" line="233"/>
+            <location filename="../../src/qml/components/entities/BaseDetail.qml" line="242"/>
             <source>Entity unavailable</source>
             <translation>Entitet ikke tilgjengelig</translation>
         </message>
@@ -1261,25 +1261,25 @@ Climate fan</translatorcomment>
             <location filename="../../src/qml/settings/settings/Display.qml" line="140"/>
             <source>Selection background</source>
             <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
-            <translation>Markeringsbakgrunn</translation>
+            <translation type="vanished">Markeringsbakgrunn</translation>
         </message>
         <message>
             <location filename="../../src/qml/settings/settings/Display.qml" line="142"/>
             <source>Background of the selected tile or menu entry when using the buttons.</source>
             <extracomment>Help text of the "Selection background" setting</extracomment>
-            <translation>Bakgrunn for den valgte flisen eller menyoppføringen når du bruker knappene.</translation>
+            <translation type="vanished">Bakgrunn for den valgte flisen eller menyoppføringen når du bruker knappene.</translation>
         </message>
         <message>
             <location filename="../../src/qml/settings/settings/Display.qml" line="162"/>
             <source>Off</source>
             <extracomment>No background for the selected tile or menu row</extracomment>
-            <translation>Av</translation>
+            <translation type="vanished">Av</translation>
         </message>
         <message>
             <location filename="../../src/qml/settings/settings/Display.qml" line="186"/>
             <source>Selected entry</source>
             <extracomment>Example text in the preview of the selection background</extracomment>
-            <translation>Valgt oppføring</translation>
+            <translation type="vanished">Valgt oppføring</translation>
         </message>
     </context>
     <context>
@@ -2624,21 +2624,21 @@ Climate fan</translatorcomment>
     <context>
         <name>MediaComponent</name>
         <message>
-            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="414"/>
+            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="418"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="417"/>
+            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="421"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="459"/>
+            <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="463"/>
             <source>Sources</source>
             <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
             <translatorcomment>Input sources of an AV device, e.g. HDMI 1.</translatorcomment>
@@ -2774,24 +2774,24 @@ Climate fan</translatorcomment>
     <context>
         <name>Page</name>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="588"/>
+            <location filename="../../src/qml/components/Page.qml" line="597"/>
             <source>Turn off</source>
             <translation>Slå av</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="615"/>
+            <location filename="../../src/qml/components/Page.qml" line="624"/>
             <source>Turn off all</source>
             <translation>Slå av alt</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="650"/>
+            <location filename="../../src/qml/components/Page.qml" line="659"/>
             <source>%1 is %2</source>
             <extracomment>Used to show the entity state: %1 is the entity name, %2 is the state</extracomment>
             <translatorcomment>Used to show the entity state: %1 is the entity name, %2 is the state</translatorcomment>
             <translation>%1 er %2</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/Page.qml" line="732"/>
+            <location filename="../../src/qml/components/Page.qml" line="741"/>
             <source>Press and hold the Home button or use the Web Configurator to configure the page</source>
             <extracomment>Web configurator is the name of the application, does not need translation</extracomment>
             <translatorcomment>Web configurator is the name of the application, does not need translation</translatorcomment>
@@ -3396,28 +3396,28 @@ Title of the screen listing the steps of an activity that is not ready.</transla
     <context>
         <name>Receiver</name>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="453"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="454"/>
             <source>Live</source>
             <extracomment>Source type: live TV.</extracomment>
             <translatorcomment>Source type: live TV.</translatorcomment>
             <translation>Direkte</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="583"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="584"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="586"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="587"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="634"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Receiver.qml" line="635"/>
             <source>Sources</source>
             <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
             <translatorcomment>Input sources of an AV device, e.g. HDMI 1.</translatorcomment>
@@ -3427,12 +3427,12 @@ Title of the screen listing the steps of an activity that is not ready.</transla
     <context>
         <name>Remote</name>
         <message>
-            <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="227"/>
+            <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="224"/>
             <source>Empty page</source>
             <translation>Tom side</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="239"/>
+            <location filename="../../src/qml/components/entities/remote/deviceclass/Remote.qml" line="236"/>
             <source>You can add UI elements via the Web Configurator</source>
             <translation>Du kan legge til UI-elementer via Webkonfiguratoren</translation>
         </message>
@@ -3440,24 +3440,24 @@ Title of the screen listing the steps of an activity that is not ready.</transla
     <context>
         <name>Remote state</name>
         <message>
-            <location filename="../../src/ui/entity/remote.h" line="37"/>
+            <location filename="../../src/ui/entity/remote.h" line="40"/>
             <source>Unavailable</source>
             <translation>Ikke tilgjengelig</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/remote.h" line="39"/>
+            <location filename="../../src/ui/entity/remote.h" line="42"/>
             <source>Unknown</source>
             <translation>Ukjent</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/remote.h" line="42"/>
+            <location filename="../../src/ui/entity/remote.h" line="45"/>
             <source>On</source>
             <extracomment>Device state: switched on. Not the preposition "on".</extracomment>
             <translatorcomment>Device state: switched on. Not the preposition "on".</translatorcomment>
             <translation>På</translation>
         </message>
         <message>
-            <location filename="../../src/ui/entity/remote.h" line="45"/>
+            <location filename="../../src/ui/entity/remote.h" line="48"/>
             <source>Off</source>
             <extracomment>Device state: switched off.</extracomment>
             <translatorcomment>Device state: switched off.</translatorcomment>
@@ -3616,28 +3616,28 @@ er stengt</translation>
     <context>
         <name>Set_top_box</name>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="434"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="435"/>
             <source>Live</source>
             <extracomment>Source type: live TV.</extracomment>
             <translatorcomment>Source type: live TV.</translatorcomment>
             <translation>Direkte</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="564"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="565"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="567"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="568"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="615"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Set_top_box.qml" line="616"/>
             <source>Sources</source>
             <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
             <translatorcomment>Input sources of an AV device, e.g. HDMI 1.</translatorcomment>
@@ -3916,28 +3916,28 @@ Webkonfiguratoren</translation>
     <context>
         <name>Speaker</name>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="453"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="454"/>
             <source>Live</source>
             <extracomment>Source type: live TV.</extracomment>
             <translatorcomment>Source type: live TV.</translatorcomment>
             <translation>Direkte</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="583"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="584"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="586"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="587"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="634"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Speaker.qml" line="635"/>
             <source>Sources</source>
             <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
             <translatorcomment>Input sources of an AV device, e.g. HDMI 1.</translatorcomment>
@@ -3964,28 +3964,28 @@ Webkonfiguratoren</translation>
     <context>
         <name>Streaming_box</name>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="434"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="435"/>
             <source>Live</source>
             <extracomment>Source type: live TV.</extracomment>
             <translatorcomment>Source type: live TV.</translatorcomment>
             <translation>Direkte</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="564"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="565"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="567"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="568"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="615"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="616"/>
             <source>Sources</source>
             <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
             <translatorcomment>Input sources of an AV device, e.g. HDMI 1.</translatorcomment>
@@ -4278,38 +4278,38 @@ Trykk på QR-koden for å vise den på skjermen.</translation>
     <context>
         <name>Tv</name>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="383"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="384"/>
             <source>Nothing is playing</source>
             <translation>Ingenting spilles av</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="393"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="394"/>
             <source>Open an app or use the directional keys to navigate.</source>
             <translation>Åpne en app eller bruk piltastene for å navigere.</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="480"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="481"/>
             <source>Live</source>
             <extracomment>Source type: live TV.</extracomment>
             <translatorcomment>Source type: live TV.</translatorcomment>
             <translation>Direkte</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="612"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="613"/>
             <source>All</source>
             <extracomment>Media repeat mode: repeat all tracks.</extracomment>
             <translatorcomment>Media repeat mode: repeat all tracks.</translatorcomment>
             <translation>Alle</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="615"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="616"/>
             <source>One</source>
             <extracomment>Media repeat mode: repeat the current track only.</extracomment>
             <translatorcomment>Media repeat mode: repeat the current track only.</translatorcomment>
             <translation>Én</translation>
         </message>
         <message>
-            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="662"/>
+            <location filename="../../src/qml/components/entities/media_player/deviceclass/Tv.qml" line="663"/>
             <source>Apps</source>
             <translation>Apper</translation>
         </message>
@@ -4378,14 +4378,49 @@ Trykk på QR-koden for å vise den på skjermen.</translation>
             <translation>Zoom inn på og beskjær bilder i mediespiller-widgetene i stedet for å tilpasse dem.</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/Ui.qml" line="164"/>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="163"/>
             <source>Coverflow in media browser</source>
             <translation>Coverflow i mediebiblioteket</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/Ui.qml" line="165"/>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="164"/>
             <source>Use coverflow as the default view when opening the media browser.</source>
             <translation>Bruk Coverflow som standardvisning når mediebiblioteket åpnes.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="184"/>
+            <source>Selection background</source>
+            <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
+            <translation>Markeringsbakgrunn</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="186"/>
+            <source>Background of the selected tile or menu entry when using the buttons.</source>
+            <extracomment>Help text of the "Selection background" setting</extracomment>
+            <translation>Bakgrunn for den valgte flisen eller menyoppføringen når du bruker knappene.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="205"/>
+            <source>Off</source>
+            <extracomment>No background for the selected tile or menu row</extracomment>
+            <translation>Av</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="230"/>
+            <source>Selected entry</source>
+            <extracomment>Example text in the preview of the selection background</extracomment>
+            <translation>Valgt oppføring</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="241"/>
+            <source>Shrink paused artwork</source>
+            <extracomment>Switch in the user interface settings: show the media artwork smaller while the player is not playing.</extracomment>
+            <translation>Forminsk bildet ved pause</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="242"/>
+            <source>Show media artwork smaller while the media player is not playing.</source>
+            <translation>Vis mediebildet mindre når mediespilleren ikke spiller av.</translation>
         </message>
     </context>
     <context>
@@ -5862,91 +5897,91 @@ Web view settings, Buttons: second line of the default key in the list of keys a
             <translation>Feil ved innstilling av bakgrunnslys i knappene: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="560"/>
+            <location filename="../../src/config/config.cpp" line="569"/>
             <source>Error setting wakeup sensitivity: %1</source>
             <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av oppvåkningsfølsomhet: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="580"/>
+            <location filename="../../src/config/config.cpp" line="589"/>
             <source>Error setting sleep timeout: %1</source>
             <extracomment>Notification: the sleep timeout could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av hvilemodus-tidsavbrudd: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="600"/>
+            <location filename="../../src/config/config.cpp" line="609"/>
             <source>Error setting display sleep timeout: %1</source>
             <extracomment>Notification: the display timeout could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av skjermhvile-tidsavbrudd: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="620"/>
+            <location filename="../../src/config/config.cpp" line="629"/>
             <source>Error setting update config: %1</source>
             <extracomment>Notification: a software update setting could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av oppdateringskonfigurasjon: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="660"/>
+            <location filename="../../src/config/config.cpp" line="669"/>
             <source>Error setting Bluetooth: %1</source>
             <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av Bluetooth: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="680"/>
+            <location filename="../../src/config/config.cpp" line="689"/>
             <source>Error setting WiFi: %1</source>
             <extracomment>Notification: WiFi could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av Wi-Fi: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="700"/>
+            <location filename="../../src/config/config.cpp" line="709"/>
             <source>Error setting WiFi in standby: %1</source>
             <extracomment>Notification: "Keep WiFi connected in standby" could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av Wi-Fi i hvilemodus: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="719"/>
+            <location filename="../../src/config/config.cpp" line="728"/>
             <source>Error setting WiFi band: %1</source>
             <extracomment>Notification: the WiFi band could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av Wi-Fi-bånd: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="738"/>
+            <location filename="../../src/config/config.cpp" line="747"/>
             <source>Error setting WiFi scan interval: %1</source>
             <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core's error message</extracomment>
             <translation>Feil ved innstilling av Wi-Fi-skanneintervall: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="775"/>
+            <location filename="../../src/config/config.cpp" line="784"/>
             <source>Error getting country list: %1</source>
             <extracomment>Notification: the list of countries could not be loaded. %1 is the core's error message</extracomment>
             <translation>Feil ved henting av landliste: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="792"/>
+            <location filename="../../src/config/config.cpp" line="801"/>
             <source>Error getting timezones: %1</source>
             <extracomment>Notification: the list of time zones could not be loaded. %1 is the core's error message</extracomment>
             <translation>Feil ved henting av tidssoner: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="835"/>
+            <location filename="../../src/config/config.cpp" line="844"/>
             <source>Could not set the admin PIN: %1</source>
             <extracomment>Notification: the administrator PIN could not be set. %1 is the core's error message</extracomment>
             <translation>Kunne ikke angi administrator-PIN: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="855"/>
+            <location filename="../../src/config/config.cpp" line="864"/>
             <source>Error enabling the web configurator</source>
             <extracomment>Notification: the state of the web configurator could not be read</extracomment>
             <translation>Feil ved aktivering av webkonfigurator</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="903"/>
+            <location filename="../../src/config/config.cpp" line="912"/>
             <source>Error enabling the web configurator: %1</source>
             <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core's error message</extracomment>
             <translation>Feil ved aktivering av webkonfigurator: %1</translation>
         </message>
         <message>
-            <location filename="../../src/config/config.cpp" line="981"/>
+            <location filename="../../src/config/config.cpp" line="990"/>
             <source>Error while loading configuration. Trying again.</source>
             <translation>Feil under innlasting av konfigurasjonen. Prøver igjen.</translation>
         </message>
@@ -6282,69 +6317,69 @@ Web view settings, Buttons: second line of the default key in the list of keys a
     <context>
         <name>uc::ui::Controller</name>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="327"/>
+            <location filename="../../src/ui/uiController.cpp" line="330"/>
             <source>Error adding profile: %1</source>
             <extracomment>Notification: a profile could not be created. %1 is the core's error message</extracomment>
             <translation>Feil ved oppretting av profil: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="346"/>
+            <location filename="../../src/ui/uiController.cpp" line="349"/>
             <source>Error</source>
             <translation>Feil</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="347"/>
+            <location filename="../../src/ui/uiController.cpp" line="350"/>
             <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
             <translation>Profilen du bruker nå, kan ikke slettes. Bytt til en annen profil, og prøv igjen.</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="364"/>
+            <location filename="../../src/ui/uiController.cpp" line="367"/>
             <source>Error deleting profile: %1</source>
             <extracomment>Notification: a profile could not be deleted. %1 is the core's error message</extracomment>
             <translation>Feil ved sletting av profil: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="384"/>
+            <location filename="../../src/ui/uiController.cpp" line="387"/>
             <source>Error adding page: %1</source>
             <extracomment>Notification: a page could not be created. %1 is the core's error message</extracomment>
             <translation>Feil ved oppretting av side: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="407"/>
+            <location filename="../../src/ui/uiController.cpp" line="410"/>
             <source>Error renaming page: %1</source>
             <extracomment>Notification: a page could not be renamed. %1 is the core's error message</extracomment>
             <translation>Feil ved omdøping av side: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="426"/>
+            <location filename="../../src/ui/uiController.cpp" line="429"/>
             <source>Error deleting page: %1</source>
             <extracomment>Notification: a page could not be deleted. %1 is the core's error message</extracomment>
             <translation>Feil ved sletting av side: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="525"/>
+            <location filename="../../src/ui/uiController.cpp" line="528"/>
             <source>Error during factory reset: %1</source>
             <extracomment>Notification: the factory reset failed. %1 is the core's error message</extracomment>
             <translation>Feil ved tilbakestilling til fabrikkinnstillinger: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="670"/>
+            <location filename="../../src/ui/uiController.cpp" line="673"/>
             <source>Profile update error</source>
             <translation>Feil ved oppdatering av profil</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="731"/>
+            <location filename="../../src/ui/uiController.cpp" line="734"/>
             <source>Error updating page: %1</source>
             <extracomment>Notification: a change to a page could not be saved. %1 is the core's error message</extracomment>
             <translation>Feil ved oppdatering av side: %1</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="805"/>
+            <location filename="../../src/ui/uiController.cpp" line="808"/>
             <source>%1 error</source>
             <translation>%1-feil</translation>
         </message>
         <message>
-            <location filename="../../src/ui/uiController.cpp" line="805"/>
+            <location filename="../../src/ui/uiController.cpp" line="808"/>
             <source>Error while connecting to %1, with id %2</source>
             <translation>Feil ved tilkobling til %1 med ID %2</translation>
         </message>
