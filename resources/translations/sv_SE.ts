@@ -2,14 +2,6 @@
 <!DOCTYPE TS>
 <TS language="sv_SE" version="2.1">
     <context>
-        <name>Abbreviation for not available</name>
-        <message>
-            <location filename="../../src/qml/components/SelectWidget.qml" line="43"/>
-            <source>N/A</source>
-            <translation type="vanished">Ej tillämpligt</translation>
-        </message>
-    </context>
-    <context>
         <name>Abbreviation for nothing is selected</name>
         <message>
             <location filename="../../src/qml/components/SelectWidget.qml" line="62"/>
@@ -1256,30 +1248,6 @@ Climate fan</translatorcomment>
             <location filename="../../src/qml/settings/settings/Display.qml" line="110"/>
             <source>Button backlight brightness</source>
             <translation>Knappbakgrundsbelysnings ljusstyrka</translation>
-        </message>
-        <message>
-            <location filename="../../src/qml/settings/settings/Display.qml" line="140"/>
-            <source>Selection background</source>
-            <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
-            <translation type="vanished">Markeringsbakgrund</translation>
-        </message>
-        <message>
-            <location filename="../../src/qml/settings/settings/Display.qml" line="142"/>
-            <source>Background of the selected tile or menu entry when using the buttons.</source>
-            <extracomment>Help text of the "Selection background" setting</extracomment>
-            <translation type="vanished">Bakgrund för den valda rutan eller menyposten när du använder knapparna.</translation>
-        </message>
-        <message>
-            <location filename="../../src/qml/settings/settings/Display.qml" line="162"/>
-            <source>Off</source>
-            <extracomment>No background for the selected tile or menu row</extracomment>
-            <translation type="vanished">Av</translation>
-        </message>
-        <message>
-            <location filename="../../src/qml/settings/settings/Display.qml" line="186"/>
-            <source>Selected entry</source>
-            <extracomment>Example text in the preview of the selection background</extracomment>
-            <translation type="vanished">Vald post</translation>
         </message>
     </context>
     <context>
