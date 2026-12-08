@@ -3774,25 +3774,25 @@ the Web Configurator</translation>
 <context>
     <name>Streaming_box</name>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="434"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="435"/>
         <source>Live</source>
         <extracomment>Source type: live TV.</extracomment>
         <translation>Live</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="564"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="565"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="567"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="568"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="615"/>
+        <location filename="../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml" line="616"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
