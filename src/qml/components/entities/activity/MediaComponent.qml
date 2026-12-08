@@ -12,6 +12,7 @@ import QtQuick.Layouts 1.15
 import Entity.Controller 1.0
 import Entity.MediaPlayer 1.0
 import Haptic 1.0
+import Config 1.0
 
 import "qrc:/components" as Components
 import "qrc:/components/entities/media_player" as MediaPlayerComponents
@@ -85,19 +86,22 @@ Rectangle {
         function onStateChanged() {
             if (entityObj.state === MediaPlayerStates.Playing) {
                 mediaImageScaleChanger.stop();
-                mediaImage.scale = 1;
+                mediaComponent.notPlaying = false;
             } else {
                 mediaImageScaleChanger.start();
             }
         }
     }
 
+    // set 1 s after the player stopped playing; the artwork shrinks then if "Shrink paused artwork" is on
+    property bool notPlaying: false
+
     Timer {
         id:  mediaImageScaleChanger
         running: false
         repeat: false
         interval: 1000
-        onTriggered: mediaImage.scale = 0.8
+        onTriggered: mediaComponent.notPlaying = true
     }
 
     MediaPlayerComponents.ImageLoader {
@@ -108,7 +112,7 @@ Rectangle {
         alignCentered: true
         url: entityObj.mediaImage
         anchors { top: parent.top; horizontalCenter: mediaComponent.isComponentHorizontal ? undefined : parent.horizontalCenter; left: mediaComponent.isComponentHorizontal ? parent.left : undefined }
-        scale: 1
+        scale: mediaComponent.notPlaying && Config.shrinkPausedArtwork ? 0.8 : 1
 
         Behavior on scale {
             NumberAnimation { easing.type: Easing.OutExpo; duration: 300 }

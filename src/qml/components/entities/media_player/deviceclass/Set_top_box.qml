@@ -7,6 +7,7 @@ import QtQuick.Layouts 1.15
 import QtGraphicalEffects 1.0
 
 import Haptic 1.0
+import Config 1.0
 import Entity.MediaPlayer 1.0
 
 import HwInfo 1.0
@@ -279,7 +280,7 @@ EntityComponents.BaseDetail {
                     height: HwInfo.modelNumber == "UCR2" ? width : width - 60
                     url: entityObj.mediaImage
                     anchors { top: parent.top }
-                    scale: entityObj.state === MediaPlayerStates.Playing ? 1 : 0.8
+                    scale: entityObj.state === MediaPlayerStates.Playing || !Config.shrinkPausedArtwork ? 1 : 0.8
 
                     Behavior on scale {
                         NumberAnimation { easing.type: Easing.OutExpo; duration: 300 }
