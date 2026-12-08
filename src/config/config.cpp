@@ -479,6 +479,15 @@ void Config::setMediaCoverflowDefault(bool value) {
     emit mediaCoverflowDefaultChanged();
 }
 
+bool Config::getShrinkPausedArtwork() {
+    return m_settings->value("ui/shrinkPausedArtwork", true).toBool();
+}
+
+void Config::setShrinkPausedArtwork(bool value) {
+    m_settings->setValue("ui/shrinkPausedArtwork", value);
+    emit shrinkPausedArtworkChanged();
+}
+
 int Config::getSelectionFillLevel() {
     return m_settings->value("ui/selectionFillLevel", ui::Colors::SELECTION_FILL_DEFAULT_LEVEL).toInt();
 }

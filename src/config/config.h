@@ -104,6 +104,9 @@ class Config : public QObject {
     Q_PROPERTY(bool fillMediaArtwork READ getFillMediaArtwork WRITE setFillMediaArtwork NOTIFY fillMediaArtworkChanged)
     Q_PROPERTY(bool mediaCoverflowDefault READ getMediaCoverflowDefault WRITE setMediaCoverflowDefault NOTIFY
                    mediaCoverflowDefaultChanged)
+    // stored by the UI only: show the media artwork smaller while the media player is not playing
+    Q_PROPERTY(bool shrinkPausedArtwork READ getShrinkPausedArtwork WRITE setShrinkPausedArtwork NOTIFY
+                   shrinkPausedArtworkChanged)
     // stored by the UI only: the strength of the selection fill, from 0 (no fill) to Colors::SELECTION_FILL_MAX_LEVEL
     Q_PROPERTY(
         int selectionFillLevel READ getSelectionFillLevel WRITE setSelectionFillLevel NOTIFY selectionFillLevelChanged)
@@ -201,6 +204,8 @@ class Config : public QObject {
 
     bool getMediaCoverflowDefault();
     void setMediaCoverflowDefault(bool value);
+    bool getShrinkPausedArtwork();
+    void setShrinkPausedArtwork(bool value);
     int  getSelectionFillLevel();
     void setSelectionFillLevel(int value);
 
@@ -375,6 +380,7 @@ class Config : public QObject {
     void openActivityOnApiStartChanged();
     void fillMediaArtworkChanged();
     void mediaCoverflowDefaultChanged();
+    void shrinkPausedArtworkChanged();
     void selectionFillLevelChanged(int value);
     void resumeTimeoutWindowSecChanged(int value);
     void touchSliderEnabledChanged();

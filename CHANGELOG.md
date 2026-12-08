@@ -11,7 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Settings > User interface has a "Shrink paused artwork" switch. When turned off, the media artwork stays at full size
+  while the media player is paused, in the media widget of an activity and on the media player screen. It is on by
+  default and stored on the remote ([feature-and-bug-tracker#857](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/857)).
+
 ### Changed
+- The "Selection background" setting moved from Display & Brightness to the end of User interface.
 - The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
