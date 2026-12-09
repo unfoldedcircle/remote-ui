@@ -699,6 +699,7 @@ void Controller::loadPages(const QString &profileId) {
             if (pages.size() > 0) {
                 for (QList<core::Page>::iterator i = pages.begin(); i != pages.end(); i++) {
                     auto page = new Page(i->id, i->name, i->image, this);
+                    page->setItemImageDim(i->imageDim);
                     page->init(i->items);
                     m_pages.append(page);
                 }
@@ -864,6 +865,7 @@ void Controller::onPageAdded(QString profileId, core::Page page) {
     if (m_profile.getId() == profileId) {
         qCDebug(lcUi()) << "New page added" << page.id;
         auto pageObj = new Page(page.id, page.name, page.image, this);
+        pageObj->setItemImageDim(page.imageDim);
         pageObj->init(page.items);
         m_pages.append(pageObj);
         updatePageActivities();
@@ -875,6 +877,7 @@ void Controller::onPageChanged(QString profileId, core::Page page) {
         qCDebug(lcUi()) << "Page changed" << page.id;
         m_pages.updatePageName(page.id, page.name);
         m_pages.updatePageImage(page.id, page.image);
+        m_pages.updatePageImageDim(page.id, page.imageDim);
 
         auto obj = m_pages.get(page.id);
 

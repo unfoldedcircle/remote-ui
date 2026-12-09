@@ -43,6 +43,8 @@ struct Page {
     QString         id;
     QString         profileId;
     QString         image;
+    // `image_dim` as the core sent it, invalid when missing; the UI normalises it
+    QVariant        imageDim;
     QList<PageItem> items;
     int             pos = 0;
 };
