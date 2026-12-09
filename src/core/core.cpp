@@ -2051,6 +2051,7 @@ void Api::processResponsePages(int reqId, int code, QVariant msgData) {
             if (map.contains("image")) {
                 page.image = map.value("image").toString();
             }
+            page.imageDim = map.value("image_dim");
             page.pos = map.value("pos").toInt();
 
             QVariantList items = map.value("items").toList();
@@ -2093,6 +2094,7 @@ void Api::processResponsePage(int reqId, int code, QVariant msgData) {
     if (map.contains("image")) {
         page.image = map.value("image").toString();
     }
+    page.imageDim = map.value("image_dim");
     page.pos = map.value("pos").toInt();
 
     QVariantList items = map.value("items").toList();
@@ -2955,6 +2957,7 @@ void Api::processProfileChange(QVariant msgData) {
                 if (newPage.contains("image")) {
                     page.image = newPage.value("image").toString();
                 }
+                page.imageDim = newPage.value("image_dim");
                 page.pos = newPage.value("pos").toInt();
 
                 emit pageAdded(profileId, page);
@@ -2984,6 +2987,7 @@ void Api::processProfileChange(QVariant msgData) {
                 if (newPage.contains("image")) {
                     page.image = newPage.value("image").toString();
                 }
+                page.imageDim = newPage.value("image_dim");
                 page.pos = newPage.value("pos").toInt();
 
                 QVariantList items = newPage.value("items").toList();

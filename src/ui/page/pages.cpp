@@ -65,6 +65,8 @@ QVariant Pages::data(const QModelIndex &index, int role) const {
             return QVariant::fromValue(item->pageItems());
         case ActivitiesRole:
             return QVariant::fromValue(item->pageActivities());
+        case ImageDimRole:
+            return item->pageImageDim();
     }
     return QVariant();
 }
@@ -87,6 +89,10 @@ bool Pages::setData(const QModelIndex &index, const QVariant &value, int role) {
             page->setItemImage(value.toString());
             ret = true;
             break;
+        case ImageDimRole:
+            page->setItemImageDim(value);
+            ret = true;
+            break;
     }
 
     if (ret) {
@@ -103,6 +109,7 @@ QHash<int, QByteArray> Pages::roleNames() const {
     roles[ImageRole] = "pageImage";
     roles[DataRole] = "pageItems";
     roles[ActivitiesRole] = "pageActivities";
+    roles[ImageDimRole] = "pageImageDim";
     return roles;
 }
 
@@ -177,6 +184,15 @@ void Pages::updatePageName(const QString &key, const QString &name) {
 void Pages::updatePageImage(const QString &key, const QString &image) {
     auto i = getModelIndexByKey(key);
     if (!setData(i, image, ImageRole)) {
+        return;
+    }
+
+    emit dataChanged(i, i);
+}
+
+void Pages::updatePageImageDim(const QString& key, const QVariant& imageDim) {
+    auto i = getModelIndexByKey(key);
+    if (!setData(i, imageDim, ImageDimRole)) {
         return;
     }
 

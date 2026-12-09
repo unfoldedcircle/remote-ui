@@ -23,7 +23,7 @@ class Pages : public QAbstractListModel {
     Q_PROPERTY(int count READ count WRITE setCount NOTIFY countChanged)
 
  public:
-    enum SearchRoles { KeyRole = Qt::UserRole + 1, TitleRole, ImageRole, DataRole, ActivitiesRole };
+    enum SearchRoles { KeyRole = Qt::UserRole + 1, TitleRole, ImageRole, DataRole, ActivitiesRole, ImageDimRole };
 
     explicit Pages(QObject* parent = nullptr);
     ~Pages() = default;
@@ -59,6 +59,8 @@ class Pages : public QAbstractListModel {
 
     void updatePageName(const QString& key, const QString& name);
     void updatePageImage(const QString& key, const QString& image);
+    // imageDim is the page's `image_dim` as the core sent it
+    void updatePageImageDim(const QString& key, const QVariant& imageDim);
 
  public:
     // QML accesible methods

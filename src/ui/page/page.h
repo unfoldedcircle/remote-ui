@@ -88,12 +88,24 @@ class Page : public QObject {
     QString       pageId() const { return m_id; }
     QString       pageName() const { return m_name; }
     QString       pageImage() const { return m_image; }
+    qreal         pageImageDim() const { return m_imageDim; }
     PageItemList* pageItems() const { return m_items; }
     PageItemList* pageActivities() const { return m_activities; }
 
     void setItemKey(const QString& id) { m_id = id; }
     void setItemTitle(const QString& name) { m_name = name; }
     void setItemImage(const QString& image) { m_image = image; }
+    void setItemImageDim(const QVariant& imageDim) { m_imageDim = imageDimOpacity(imageDim); }
+
+    /**
+     * @brief The opacity of the black scrim over the page's background image, from the page's `image_dim`.
+     *
+     * A number, or a string holding one, that is finite is a percentage: clamped to 0 - 80 and returned as 0.0 - 0.8.
+     * Anything else, a missing value included, gives defaultImageDim.
+     */
+    static qreal imageDimOpacity(const QVariant& imageDim);
+
+    static constexpr qreal defaultImageDim = 0.7;
 
     PageItemList* m_items;
 
@@ -128,6 +140,7 @@ class Page : public QObject {
     QString m_id;
     QString m_name;
     QString m_image;
+    qreal   m_imageDim = defaultImageDim;
 
     PageItemList* m_activities;
 };

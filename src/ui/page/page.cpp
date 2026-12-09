@@ -165,6 +165,19 @@ Page::Page(const QString &key, const QString &name, const QString &image, QObjec
     m_activities = new PageItemList(this);
 }
 
+qreal Page::imageDimOpacity(const QVariant& imageDim) {
+    bool        ok = false;
+    const qreal percent = imageDim.toDouble(&ok);
+    // toDouble() also takes a boolean, which is not a percentage
+    if (ok && imageDim.type() != QVariant::Bool && qIsFinite(percent)) {
+        return qBound(0.0, percent, 80.0) / 100.0;
+    }
+    if (imageDim.isValid()) {
+        qCDebug(lcPage()) << "Invalid page image dim" << imageDim;
+    }
+    return defaultImageDim;
+}
+
 Page::~Page() {
     m_items->deleteLater();
     m_activities->deleteLater();

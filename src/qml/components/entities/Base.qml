@@ -305,7 +305,10 @@ Rectangle {
             break;
 
         case EntityTypes.Climate:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state !== ClimateStates.Off; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return currentEntityObj.state !== ClimateStates.Off
+                        && currentEntityObj.state !== ClimateStates.Unavailable;
+            });
             button.checked = Qt.binding(() => { return currentEntityObj.state !== ClimateStates.Off; });
             break;
 
@@ -343,7 +346,10 @@ Rectangle {
             break;
 
         case EntityTypes.Media_player:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state !== MediaPlayerStates.Off; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return currentEntityObj.state !== MediaPlayerStates.Off
+                        && currentEntityObj.state !== MediaPlayerStates.Unavailable;
+            });
             entityBaseContainer.controlTrigger = function() {
                 if (!entityObj) {
                     return;
@@ -371,7 +377,10 @@ Rectangle {
             break;
 
         case EntityTypes.Activity:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === ActivityStates.On; });
+            // an activity is mostly seen while it is off: only an unavailable one is dimmed
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return currentEntityObj.state !== ActivityStates.Unavailable;
+            });
             entityBaseContainer.controlTrigger = function() {
                 entityBaseContainer.handleActivityOpen();
             }

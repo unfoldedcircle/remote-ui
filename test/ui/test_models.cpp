@@ -23,6 +23,9 @@ class testUiModels : public QObject {
     void pages_removeUnknownKeyKeepsModel();
     void pages_updateUnknownKeyKeepsModel();
     void pages_removeKnownKeyRemovesRow();
+    void page_imageDimOpacity_data();
+    void page_imageDimOpacity();
+    void pages_imageDimRoleFollowsUpdates();
 
     void profiles_unknownKeyReturnsNull();
     void profiles_profileIdOutOfRangeReturnsEmpty();
@@ -108,6 +111,57 @@ void testUiModels::pages_removeKnownKeyRemovesRow() {
     QCOMPARE(pages.count(), 1);
     QVERIFY(pages.getPage(QStringLiteral("page-1")) == nullptr);
     QVERIFY(pages.getPage(QStringLiteral("page-2")) != nullptr);
+}
+
+void testUiModels::page_imageDimOpacity_data() {
+    QTest::addColumn<QVariant>("imageDim");
+    QTest::addColumn<qreal>("expected");
+
+    QTest::newRow("missing") << QVariant() << 0.7;
+    QTest::newRow("zero") << QVariant(0) << 0.0;
+    QTest::newRow("twenty") << QVariant(20) << 0.2;
+    QTest::newRow("fraction") << QVariant(12.5) << 0.125;
+    QTest::newRow("upper limit") << QVariant(80) << 0.8;
+    QTest::newRow("above the limit") << QVariant(95) << 0.8;
+    QTest::newRow("negative") << QVariant(-10) << 0.0;
+    QTest::newRow("numeric string") << QVariant(QStringLiteral("30")) << 0.3;
+    QTest::newRow("text") << QVariant(QStringLiteral("abc")) << 0.7;
+    QTest::newRow("boolean") << QVariant(true) << 0.7;
+    QTest::newRow("NaN") << QVariant(qQNaN()) << 0.7;
+    QTest::newRow("infinity") << QVariant(qInf()) << 0.7;
+    QTest::newRow("object") << QVariant(QVariantMap{{"dim", 20}}) << 0.7;
+}
+
+void testUiModels::page_imageDimOpacity() {
+    QFETCH(QVariant, imageDim);
+    QFETCH(qreal, expected);
+
+    QCOMPARE(uc::ui::Page::imageDimOpacity(imageDim), expected);
+}
+
+void testUiModels::pages_imageDimRoleFollowsUpdates() {
+    uc::ui::Pages pages;
+    pages.append(new uc::ui::Page("page-1", "Page 1", QString(), &pages));
+    const QModelIndex index = pages.index(0, 0);
+
+    // a page without `image_dim` keeps the dim of today
+    QCOMPARE(pages.data(index, uc::ui::Pages::ImageDimRole).toReal(), 0.7);
+    QCOMPARE(pages.roleNames().value(uc::ui::Pages::ImageDimRole), QByteArray("pageImageDim"));
+
+    QSignalSpy changed(&pages, &QAbstractItemModel::dataChanged);
+    pages.updatePageImageDim(QStringLiteral("page-1"), 20);
+    QCOMPARE(pages.data(index, uc::ui::Pages::ImageDimRole).toReal(), 0.2);
+    QVERIFY(changed.count() > 0);
+
+    // a page event without the field goes back to the default
+    pages.updatePageImageDim(QStringLiteral("page-1"), QVariant());
+    QCOMPARE(pages.data(index, uc::ui::Pages::ImageDimRole).toReal(), 0.7);
+
+    // an unknown page changes nothing
+    pages.updatePageImageDim(QStringLiteral("page-1"), 40);
+    pages.updatePageImageDim(QStringLiteral("nope"), 10);
+    QCOMPARE(pages.count(), 1);
+    QCOMPARE(pages.data(index, uc::ui::Pages::ImageDimRole).toReal(), 0.4);
 }
 
 void testUiModels::profiles_unknownKeyReturnsNull() {

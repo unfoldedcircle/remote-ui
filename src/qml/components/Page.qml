@@ -257,7 +257,8 @@ ListView {
                 Rectangle {
                     visible: headerImage.visible
                     anchors.fill: parent
-                    color: colors.black; opacity: 0.7
+                    // the page's `image_dim`, 0.7 without one; the fade below is drawn at every dim
+                    color: colors.black; opacity: pageImageDim
                 }
 
                 LinearGradient {
