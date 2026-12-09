@@ -11,7 +11,7 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Simulator: a widget without the setting shows the row; with `show_controls: false`
+- [x] 2.1 Simulator: a widget without the setting shows the row; with `show_controls: false`
       the row is hidden and the artwork grows; a player without shuffle and repeat hides
       both buttons; the activity bar follows the widget.
 - [x] 2.2 `./design-check.sh`.
