@@ -21,6 +21,9 @@ _Changes in the next release_
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 
 ### Changed
+- The icon of an activity tile is no longer dimmed while the activity is off, running or failed; it is only dimmed while
+  the activity is unavailable. Climate and media player tile icons are dimmed while the entity is unavailable, like the
+  icons of the other entities ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 - The "Selection background" setting moved from Display & Brightness to the end of User interface.
 - The log names the version of the firmware's web view library (from libucwebview 0.11.0) when the web view is
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
