@@ -448,6 +448,7 @@ ListView {
 
                                             mediaComponentEntity = EntityController.get(itemMediaPlayerId);
                                             activityMediaComponent.entityId = itemMediaPlayerId;
+                                            activityMediaComponent.showControls = !(item.media_player && item.media_player.show_controls === false);
                                             syncMediaComponentState();
                                             break;
                                         }
