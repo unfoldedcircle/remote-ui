@@ -15,6 +15,10 @@ _Changes in the next release_
 - Settings > User interface has a "Shrink paused artwork" switch. When turned off, the media artwork stays at full size
   while the media player is paused, in the media widget of an activity and on the media player screen. It is on by
   default and stored on the remote ([feature-and-bug-tracker#857](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/857)).
+- The media widget of an activity can hide its row of shuffle, repeat, browse and source buttons, e.g. for a video
+  player. The web configurator sets it per widget (`media_player.show_controls`); the activity bar on the pages follows
+  the setting of the activity's media widget. Existing widgets keep the row
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
 
 ### Changed
 - The "Selection background" setting moved from Display & Brightness to the end of User interface.
@@ -22,6 +26,10 @@ _Changes in the next release_
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
 ### Fixed
+- The media widget of an activity shows the shuffle and repeat buttons only if the media player supports them, as the
+  media player screen does. The buttons were always shown, and a tap on a player without the feature failed with an
+  error. A row without a button gives its space to the artwork
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
 - Tapping `+` or `-` on a number widget in stepper mode changes the value again. The buttons did nothing and the
   integration driver received no command ([#98](https://github.com/unfoldedcircle/remote-ui/issues/98)).
 - An activity without a touch slider configuration has the Remote 3 touch slider enabled with the default slider

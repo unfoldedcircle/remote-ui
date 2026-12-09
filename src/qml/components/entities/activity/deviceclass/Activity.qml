@@ -161,6 +161,8 @@ EntityComponents.BaseDetail {
                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
                                                 "entityId": item.media_player_id,
+                                                // shown unless the widget's settings turn them off
+                                                "showControls": !(item.media_player && item.media_player.show_controls === false),
                                                 "gridWidth": gridWidth,
                                                 "gridHeight": gridHeight,
                                                 "aspectFit": !Config.fillMediaArtwork
