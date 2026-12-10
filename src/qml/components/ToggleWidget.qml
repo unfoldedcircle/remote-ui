@@ -212,8 +212,9 @@ Item {
             height: 60 * fit
             x: toggleWidget.hasHead && !toggleWidget.labelOnTop ? content.width - width : (content.width - width) / 2
             y: toggleWidget.hasHead && toggleWidget.labelOnTop ? head.y + head.height + 6 : (content.height - height) / 2
+            // not dimmed while unavailable: the dark track would vanish on black; the mark and the dimmed label
+            // show the state
             checked: toggleWidget.shownOn
-            opacity: toggleWidget.unavailable ? ui.unavailableOpacity : 1
         }
     }
 

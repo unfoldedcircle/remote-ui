@@ -81,7 +81,7 @@ The label of a toggle item SHALL follow the label rules of the select widget, on
 - **THEN** the label is left of the switch
 
 ### Requirement: Toggle widget states
-A toggle item SHALL be drawn off at 0.4 opacity with the red mark and send nothing when its entity type or feature is not toggle-capable or the entity's `features` lack what the feature needs: `on_off` for a media player, climate or remote, `mute_toggle` or `mute` with `unmute` for mute, `shuffle` for shuffle. Features not loaded yet SHALL be loaded once first. An unavailable entity SHALL have the unavailable look of page widgets and refuse the tap like a tile.
+A toggle item SHALL be drawn off at 0.4 opacity with the red mark and send nothing when its entity type or feature is not toggle-capable or the entity's `features` lack what the feature needs: `on_off` for a media player, climate or remote, `mute_toggle` or `mute` with `unmute` for mute, `shuffle` for shuffle. Features not loaded yet SHALL be loaded once first. An unavailable entity SHALL show the red mark, its switch off and not dimmed, and refuse the tap.
 
 #### Scenario: Cover
 - **WHEN** a toggle item is bound to a cover
@@ -98,6 +98,7 @@ A toggle item SHALL be drawn off at 0.4 opacity with the red mark and send nothi
 #### Scenario: Unavailable entity
 - **WHEN** the user taps a toggle item whose entity is unavailable
 - **THEN** no command is sent, the switch does not change and a notification says the entity is unavailable
+- **AND** the icon and label stay dimmed as on other page widgets, the switch at full opacity so it stays recognizable
 
 #### Scenario: Missing entity
 - **WHEN** the entity of a toggle item is not configured
