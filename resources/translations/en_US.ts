@@ -90,102 +90,102 @@
 <context>
     <name>Activity</name>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="541"/>
         <source>Tap to close</source>
         <extracomment>Tap to close menu, tap to see more or, after a failed run, tap to fix the state</extracomment>
         <translation>Tap to close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="541"/>
         <source>Tap for more</source>
         <translation>Tap for more</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="539"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="541"/>
         <source>Tap to fix</source>
         <translation>Tap to fix</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="653"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="655"/>
         <source>Fix states</source>
         <extracomment>Title referring to fixing device states that might out of sync</extracomment>
         <translation>Fix states</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="674"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="676"/>
         <source>Quickly access entities included in this activity:</source>
         <translation>Quickly access entities included in this activity:</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="721"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="723"/>
         <source>Back</source>
         <extracomment>Caption to go back</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="747"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="749"/>
         <source>None of the entities in this activity has an On/Off state that could be fixed</source>
         <extracomment>Shown in the &quot;Fix states&quot; list if none of the activity&apos;s entities has an on/off state</extracomment>
         <translation>None of the entities in this activity has an On/Off state that could be fixed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="775"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="777"/>
         <source>Empty page</source>
         <translation>Empty page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="787"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="789"/>
         <source>You can add UI elements via the Web Configurator</source>
         <translation>You can add UI elements via the Web Configurator</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="873"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="875"/>
         <source>%1 is unavailable, its state cannot be changed</source>
         <translation>%1 is unavailable, its state cannot be changed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="878"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="880"/>
         <source>%1 is running, its state cannot be changed</source>
         <translation>%1 is running, its state cannot be changed</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="922"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="924"/>
         <source>State: %1</source>
         <extracomment>Device state</extracomment>
         <translation>State: %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="958"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="960"/>
         <source>Set the state of %1. No command is sent to the devices.</source>
         <extracomment>Popup title when fixing the state of an activity. %1 is the activity name</extracomment>
         <translation>Set the state of %1. No command is sent to the devices.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="960"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="962"/>
         <source>Set the state of %1. No command is sent to the device.</source>
         <extracomment>Popup title when fixing the state of an entity. %1 is the entity name</extracomment>
         <translation>Set the state of %1. No command is sent to the device.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="966"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="968"/>
         <source>Activity is on</source>
         <extracomment>Button. Mark the activity as running without sending any command</extracomment>
         <translation>Activity is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="968"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="970"/>
         <source>Device is on</source>
         <extracomment>Button. Mark the device as switched on without sending a command</extracomment>
         <translation>Device is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="975"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="977"/>
         <source>Activity is off</source>
         <extracomment>Button. Mark the activity as stopped without sending any command</extracomment>
         <translation>Activity is off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="977"/>
+        <location filename="../../src/qml/components/entities/activity/deviceclass/Activity.qml" line="979"/>
         <source>Device is off</source>
         <extracomment>Button. Mark the device as switched off without sending a command</extracomment>
         <translation>Device is off</translation>
@@ -267,75 +267,75 @@
 <context>
     <name>Base</name>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="119"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="120"/>
         <source>Set the state of %1. No command is sent to the devices.</source>
         <extracomment>Popup title when fixing the state of an activity. %1 is the activity name</extracomment>
         <translation>Set the state of %1. No command is sent to the devices.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="123"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="124"/>
         <source>Activity is on</source>
         <extracomment>Button. Mark the activity as running without sending any command</extracomment>
         <translation>Activity is on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="133"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="134"/>
         <source>Activity is off</source>
         <extracomment>Button. Mark the activity as stopped without sending any command</extracomment>
         <translation>Activity is off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="139"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="140"/>
         <source>Fix device states…</source>
         <extracomment>Button. Opens the list of the activity&apos;s devices whose on/off state can be corrected</extracomment>
         <translation>Fix device states…</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="145"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="146"/>
         <source>Back</source>
         <extracomment>Footer of a popup menu that sits one level below another one: return to it</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="153"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="154"/>
         <source>%1 failed. What do you want to do?</source>
         <extracomment>Popup title when an activity&apos;s start or stop sequence failed. %1 is the activity name</extracomment>
         <translation>%1 failed. What do you want to do?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="157"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="158"/>
         <source>Turn activity on</source>
         <extracomment>Button. Imperative: start the activity.</extracomment>
         <translation>Turn activity on</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="167"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="168"/>
         <source>Turn activity off</source>
         <extracomment>Button. Imperative: stop the activity.</extracomment>
         <translation>Turn activity off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="177"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="178"/>
         <source>Fix state without sending commands</source>
         <extracomment>Button. Opens the menu to correct the recorded state of the activity or its devices</extracomment>
         <translation>Fix state without sending commands</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="183"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="184"/>
         <source>Open activity</source>
         <extracomment>Button. Imperative: open the activity screen.</extracomment>
         <translation>Open activity</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="210"/>
-        <location filename="../../src/qml/components/entities/Base.qml" line="226"/>
-        <location filename="../../src/qml/components/entities/Base.qml" line="253"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="211"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="227"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="254"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a command was not sent because the device is unavailable. %1 is the entity name</extracomment>
         <translation>%1 is unavailable</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/Base.qml" line="462"/>
+        <location filename="../../src/qml/components/entities/Base.qml" line="488"/>
         <location filename="../../src/qml/components/group/Base.qml" line="186"/>
         <source>Profile is restricted</source>
         <translation>Profile is restricted</translation>
@@ -2501,19 +2501,19 @@ Climate fan</extracomment>
 <context>
     <name>MediaComponent</name>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="418"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="430"/>
         <source>All</source>
         <extracomment>Media repeat mode: repeat all tracks.</extracomment>
         <translation>All</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="421"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="433"/>
         <source>One</source>
         <extracomment>Media repeat mode: repeat the current track only.</extracomment>
         <translation>One</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="463"/>
+        <location filename="../../src/qml/components/entities/activity/MediaComponent.qml" line="475"/>
         <source>Sources</source>
         <extracomment>Input sources of an AV device, e.g. HDMI 1.</extracomment>
         <translation>Sources</translation>
@@ -2645,23 +2645,23 @@ Climate fan</extracomment>
 <context>
     <name>Page</name>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="597"/>
+        <location filename="../../src/qml/components/Page.qml" line="599"/>
         <source>Turn off</source>
         <translation>Turn off</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="624"/>
+        <location filename="../../src/qml/components/Page.qml" line="626"/>
         <source>Turn off all</source>
         <translation>Turn off all</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="659"/>
+        <location filename="../../src/qml/components/Page.qml" line="661"/>
         <source>%1 is %2</source>
         <extracomment>Used to show the entity state: %1 is the entity name, %2 is the state</extracomment>
         <translation>%1 is %2</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/Page.qml" line="741"/>
+        <location filename="../../src/qml/components/Page.qml" line="743"/>
         <source>Press and hold the Home button or use the Web Configurator to configure the page</source>
         <extracomment>Web configurator is the name of the application, does not need translation</extracomment>
         <translation>Press and hold the Home button or use the Web Configurator to configure the page</translation>
@@ -4233,6 +4233,17 @@ Select the QR code to read them on the screen.</translation>
         <source>Show media artwork smaller while the media player is not playing.</source>
         <translation>Show media artwork smaller while the media player is not playing.</translation>
     </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="263"/>
+        <source>Dim icons when off</source>
+        <extracomment>Switch in the user interface settings: show the icons on the main screen dimmed while they are off.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Ui.qml" line="264"/>
+        <source>Show the icons on the main screen dimmed while they are off.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>UpdateProgress</name>
@@ -5722,92 +5733,92 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Error setting button backlight: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="569"/>
+        <location filename="../../src/config/config.cpp" line="578"/>
         <source>Error setting wakeup sensitivity: %1</source>
         <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting wakeup sensitivity: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="589"/>
+        <location filename="../../src/config/config.cpp" line="598"/>
         <source>Error setting sleep timeout: %1</source>
         <extracomment>Notification: the sleep timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="609"/>
+        <location filename="../../src/config/config.cpp" line="618"/>
         <source>Error setting display sleep timeout: %1</source>
         <extracomment>Notification: the display timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting display sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="629"/>
-        <location filename="../../src/config/config.cpp" line="649"/>
+        <location filename="../../src/config/config.cpp" line="638"/>
+        <location filename="../../src/config/config.cpp" line="658"/>
         <source>Error setting update config: %1</source>
         <extracomment>Notification: a software update setting could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting update config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="669"/>
+        <location filename="../../src/config/config.cpp" line="678"/>
         <source>Error setting Bluetooth: %1</source>
         <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting Bluetooth: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="689"/>
+        <location filename="../../src/config/config.cpp" line="698"/>
         <source>Error setting WiFi: %1</source>
         <extracomment>Notification: WiFi could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="709"/>
+        <location filename="../../src/config/config.cpp" line="718"/>
         <source>Error setting WiFi in standby: %1</source>
         <extracomment>Notification: &quot;Keep WiFi connected in standby&quot; could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi in standby: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="728"/>
+        <location filename="../../src/config/config.cpp" line="737"/>
         <source>Error setting WiFi band: %1</source>
         <extracomment>Notification: the WiFi band could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi band: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="747"/>
+        <location filename="../../src/config/config.cpp" line="756"/>
         <source>Error setting WiFi scan interval: %1</source>
         <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi scan interval: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="784"/>
+        <location filename="../../src/config/config.cpp" line="793"/>
         <source>Error getting country list: %1</source>
         <extracomment>Notification: the list of countries could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting country list: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="801"/>
+        <location filename="../../src/config/config.cpp" line="810"/>
         <source>Error getting timezones: %1</source>
         <extracomment>Notification: the list of time zones could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting timezones: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="844"/>
+        <location filename="../../src/config/config.cpp" line="853"/>
         <source>Could not set the admin PIN: %1</source>
         <extracomment>Notification: the administrator PIN could not be set. %1 is the core&apos;s error message</extracomment>
         <translation>Could not set the admin PIN: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="864"/>
+        <location filename="../../src/config/config.cpp" line="873"/>
         <source>Error enabling the web configurator</source>
         <extracomment>Notification: the state of the web configurator could not be read</extracomment>
         <translation>Error enabling the web configurator</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="912"/>
+        <location filename="../../src/config/config.cpp" line="921"/>
         <source>Error enabling the web configurator: %1</source>
         <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error enabling the web configurator: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="990"/>
+        <location filename="../../src/config/config.cpp" line="999"/>
         <source>Error while loading configuration. Trying again.</source>
         <translation>Error while loading configuration. Trying again.</translation>
     </message>
@@ -6216,18 +6227,18 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Profile update error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="734"/>
+        <location filename="../../src/ui/uiController.cpp" line="735"/>
         <source>Error updating page: %1</source>
         <extracomment>Notification: a change to a page could not be saved. %1 is the core&apos;s error message</extracomment>
         <translation>Error updating page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="808"/>
+        <location filename="../../src/ui/uiController.cpp" line="809"/>
         <source>%1 error</source>
         <translation>%1 error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="808"/>
+        <location filename="../../src/ui/uiController.cpp" line="809"/>
         <source>Error while connecting to %1, with id %2</source>
         <translation>Error while connecting to %1, with id %2</translation>
     </message>
@@ -6340,7 +6351,7 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Page</name>
     <message>
-        <location filename="../../src/ui/page/page.cpp" line="197"/>
+        <location filename="../../src/ui/page/page.cpp" line="210"/>
         <source>%1 already exists on the page.</source>
         <translation>%1 already exists on the page.</translation>
     </message>

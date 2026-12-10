@@ -252,6 +252,28 @@ Settings.Page {
                     /** KEYBOARD NAVIGATION **/
                     highlight: activeFocus && ui.keyNavigationActive
                     KeyNavigation.up: selectionFillSlider
+                    KeyNavigation.down: dimOffIconsSwitch
+                }
+            }
+
+            /** DIM ICONS WHEN OFF **/
+            Components.SettingRow {
+                showDivider: false
+                //: Switch in the user interface settings: show the icons on the main screen dimmed while they are off.
+                title: qsTr("Dim icons when off")
+                help: qsTr("Show the icons on the main screen dimmed while they are off.")
+
+                Components.Switch {
+                    id: dimOffIconsSwitch
+                    icon: "uc:check"
+                    checked: Config.dimOffIcons
+                    trigger: function() {
+                        Config.dimOffIcons = !Config.dimOffIcons;
+                    }
+
+                    /** KEYBOARD NAVIGATION **/
+                    highlight: activeFocus && ui.keyNavigationActive
+                    KeyNavigation.up: shrinkArtworkSwitch
                 }
             }
         }

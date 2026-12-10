@@ -107,6 +107,8 @@ class Config : public QObject {
     // stored by the UI only: show the media artwork smaller while the media player is not playing
     Q_PROPERTY(bool shrinkPausedArtwork READ getShrinkPausedArtwork WRITE setShrinkPausedArtwork NOTIFY
                    shrinkPausedArtworkChanged)
+    // stored by the UI only: dim the icon of an entity tile while the entity is off
+    Q_PROPERTY(bool dimOffIcons READ getDimOffIcons WRITE setDimOffIcons NOTIFY dimOffIconsChanged)
     // stored by the UI only: the strength of the selection fill, from 0 (no fill) to Colors::SELECTION_FILL_MAX_LEVEL
     Q_PROPERTY(
         int selectionFillLevel READ getSelectionFillLevel WRITE setSelectionFillLevel NOTIFY selectionFillLevelChanged)
@@ -206,6 +208,8 @@ class Config : public QObject {
     void setMediaCoverflowDefault(bool value);
     bool getShrinkPausedArtwork();
     void setShrinkPausedArtwork(bool value);
+    bool getDimOffIcons();
+    void setDimOffIcons(bool value);
     int  getSelectionFillLevel();
     void setSelectionFillLevel(int value);
 
@@ -381,6 +385,7 @@ class Config : public QObject {
     void fillMediaArtworkChanged();
     void mediaCoverflowDefaultChanged();
     void shrinkPausedArtworkChanged();
+    void dimOffIconsChanged();
     void selectionFillLevelChanged(int value);
     void resumeTimeoutWindowSecChanged(int value);
     void touchSliderEnabledChanged();

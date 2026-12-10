@@ -19,6 +19,7 @@ import Entity.Select 1.0
 import Integration.Controller 1.0
 
 import Haptic 1.0
+import Config 1.0
 
 import "qrc:/components" as Components
 import "qrc:/components/entities/media_player" as MediaPlayerComponents
@@ -274,10 +275,19 @@ Rectangle {
         }
     }
 
+    // The icon of an entity that is off is dimmed only with the "Dim icons when off" setting; an unavailable entity's
+    // icon is always dimmed.
+    function iconLit(active, unavailable) {
+        return !unavailable && (active || !Config.dimOffIcons);
+    }
+
     function build() {
         switch (currentEntityObj.type) {
         case EntityTypes.Button:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === ButtonStates.Available || currentEntityObj.state === ButtonStates.On; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return iconLit(currentEntityObj.state === ButtonStates.Available || currentEntityObj.state === ButtonStates.On,
+                               currentEntityObj.state === ButtonStates.Unavailable);
+            });
             entityBaseContainer.controlTrigger = function() {
                 if (!entityObj) {
                     return;
@@ -289,7 +299,9 @@ Rectangle {
             break;
 
         case EntityTypes.Switch:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === SwitchStates.On; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return iconLit(currentEntityObj.state === SwitchStates.On, currentEntityObj.state === SwitchStates.Unavailable);
+            });
 
             if (entityObj && entityObj.hasAnyFeature([SwitchFeatures.On_off, SwitchFeatures.Toggle])) {
                 entityBaseContainer.controlTrigger = function() {
@@ -306,15 +318,17 @@ Rectangle {
 
         case EntityTypes.Climate:
             entityBaseContainer.iconOn = Qt.binding(function() {
-                return currentEntityObj.state !== ClimateStates.Off
-                        && currentEntityObj.state !== ClimateStates.Unavailable;
+                return iconLit(currentEntityObj.state !== ClimateStates.Off,
+                               currentEntityObj.state === ClimateStates.Unavailable);
             });
             button.checked = Qt.binding(() => { return currentEntityObj.state !== ClimateStates.Off; });
             break;
 
         case EntityTypes.Cover:
             // an open cover is the active state, like the on/off control below: a closed one is not lit
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === CoverStates.Open; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return iconLit(currentEntityObj.state === CoverStates.Open, currentEntityObj.state === CoverStates.Unavailable);
+            });
 
             if (entityObj && entityObj.hasAllFeatures([CoverFeatures.Open, CoverFeatures.Close])) {
                 entityBaseContainer.controlTrigger = function() {
@@ -334,7 +348,9 @@ Rectangle {
             break;
 
         case EntityTypes.Light:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === LightStates.On; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return iconLit(currentEntityObj.state === LightStates.On, currentEntityObj.state === LightStates.Unavailable);
+            });
             entityBaseContainer.controlTrigger = function() {
                 if (!entityObj) {
                     return;
@@ -347,8 +363,8 @@ Rectangle {
 
         case EntityTypes.Media_player:
             entityBaseContainer.iconOn = Qt.binding(function() {
-                return currentEntityObj.state !== MediaPlayerStates.Off
-                        && currentEntityObj.state !== MediaPlayerStates.Unavailable;
+                return iconLit(currentEntityObj.state !== MediaPlayerStates.Off,
+                               currentEntityObj.state === MediaPlayerStates.Unavailable);
             });
             entityBaseContainer.controlTrigger = function() {
                 if (!entityObj) {
@@ -365,7 +381,9 @@ Rectangle {
             break;
 
         case EntityTypes.Remote:
-            entityBaseContainer.iconOn = Qt.binding(function() { return currentEntityObj.state === RemoteStates.On; });
+            entityBaseContainer.iconOn = Qt.binding(function() {
+                return iconLit(currentEntityObj.state === RemoteStates.On, currentEntityObj.state === RemoteStates.Unavailable);
+            });
             entityBaseContainer.controlTrigger = function() {
                 if (!entityObj) {
                     return;
@@ -377,9 +395,8 @@ Rectangle {
             break;
 
         case EntityTypes.Activity:
-            // an activity is mostly seen while it is off: only an unavailable one is dimmed
             entityBaseContainer.iconOn = Qt.binding(function() {
-                return currentEntityObj.state !== ActivityStates.Unavailable;
+                return iconLit(currentEntityObj.state === ActivityStates.On, currentEntityObj.state === ActivityStates.Unavailable);
             });
             entityBaseContainer.controlTrigger = function() {
                 entityBaseContainer.handleActivityOpen();
