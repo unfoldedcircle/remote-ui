@@ -22,11 +22,10 @@ import Entity.Controller 1.0
 
 import "qrc:/components" as Components
 
-ColumnLayout {
+Item {
     id: sensorWidget
     width: 80
     height: 80
-    spacing: 4
     clip: true
 
     property string customText
@@ -64,55 +63,61 @@ ColumnLayout {
         }
     }
 
-    Item { Layout.fillHeight: true }
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 4
 
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignHCenter
-        spacing: 0
+        Item { Layout.fillHeight: true }
 
-        Item { Layout.fillWidth: true }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 0
 
-        Components.Icon {
-            color: colors.red
-            icon: "uc:link-slash"
-            size: ui.unavailableMarkSize
-            visible: sensorWidget.unavailable
+            Item { Layout.fillWidth: true }
+
+            Text {
+                id: sensorLabelText
+                Layout.maximumWidth: sensorWidget.width
+                text: ""
+                maximumLineCount: 1
+                elide: Text.ElideRight
+                color: colors.textSecondary
+                opacity: sensorWidget.unavailable ? ui.unavailableLabelOpacity : 1
+                verticalAlignment: Text.AlignVCenter
+                font: fonts.help()
+            }
+
+            Item { Layout.fillWidth: true }
         }
-
-        Item { Layout.preferredWidth: sensorWidget.unavailable ? 2 : 0 }
 
         Text {
-            id: sensorLabelText
-            Layout.maximumWidth: sensorWidget.width
+            id: sensorValueText
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
+
             text: ""
-            maximumLineCount: 1
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+            maximumLineCount: 2
             elide: Text.ElideRight
-            color: colors.textSecondary
-            opacity: sensorWidget.unavailable ? ui.unavailableLabelOpacity : 1
-            verticalAlignment: Text.AlignVCenter
-            font: fonts.help()
+            color: colors.offwhite
+            opacity: sensorWidget.unavailable ? ui.unavailableOpacity : 1
+            verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter
+            font: fonts.primaryFont(36)
         }
 
-        Item { Layout.fillWidth: true }
+        Item { Layout.fillHeight: true }
     }
 
-    Text {
-        id: sensorValueText
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignHCenter
-
-        text: ""
-        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-        maximumLineCount: 2
-        elide: Text.ElideRight
-        color: colors.offwhite
-        opacity: sensorWidget.unavailable ? ui.unavailableOpacity : 1
-        verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter
-        font: fonts.primaryFont(36)
+    // the mark of an unavailable entity: in the top right corner, 10 px from the edges as in the web configurator,
+    // and not dimmed
+    Components.Icon {
+        anchors { top: parent.top; topMargin: 10; right: parent.right; rightMargin: 10 }
+        color: colors.red
+        icon: "uc:link-slash"
+        size: ui.unavailableMarkSize
+        visible: sensorWidget.unavailable
     }
-
-    Item { Layout.fillHeight: true }
 
     Component.onCompleted: ensureEntityLoaded()
     onEntityIdChanged: ensureEntityLoaded()

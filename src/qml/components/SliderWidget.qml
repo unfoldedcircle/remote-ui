@@ -482,15 +482,7 @@ Item {
             Layout.fillWidth: true
             Layout.columnSpan: sliderLayout.columns
             spacing: 4
-            visible: !sliderWidget.bar && (sliderWidget.labelString !== "" || (sliderWidget.showValue && !sliderWidget.vertical)
-                                           || sliderWidget.marked)
-
-            Components.Icon {
-                color: colors.red
-                icon: "uc:link-slash"
-                size: ui.unavailableMarkSize
-                visible: sliderWidget.marked
-            }
+            visible: !sliderWidget.bar && (sliderWidget.labelString !== "" || (sliderWidget.showValue && !sliderWidget.vertical))
 
             Text {
                 Layout.fillWidth: true
@@ -685,25 +677,16 @@ Item {
                         y: -barLayer.y
                         width: trackArea.width
                         height: trackArea.height
-                        columns: sliderWidget.vertical ? 1 : 5
+                        columns: sliderWidget.vertical ? 1 : 4
                         rowSpacing: 0
                         columnSpacing: 6
 
-                        // horizontal: [mark] [icon min] label value [icon max]
-                        // vertical: [mark] label, value, [icon max], [icon min] at the bottom
-                        Components.Icon {
-                            Layout.alignment: Qt.AlignCenter
-                            Layout.leftMargin: sliderWidget.vertical ? 0 : ui.sliderBarRadius
-                            Layout.topMargin: sliderWidget.vertical ? ui.sliderBarRadius : 0
-                            color: colors.red
-                            icon: "uc:link-slash"
-                            size: ui.unavailableMarkSize
-                            visible: sliderWidget.marked
-                        }
+                        // horizontal: [icon min] label value [icon max]
+                        // vertical: label, value, [icon max], [icon min] at the bottom
 
                         Components.Icon {
                             Layout.alignment: Qt.AlignCenter
-                            Layout.leftMargin: sliderWidget.marked ? 0 : ui.sliderBarRadius
+                            Layout.leftMargin: ui.sliderBarRadius
                             color: barLayer.overFill ? barLayer.tint : colors.textSecondary
                             opacity: sliderWidget.unavailable ? ui.unavailableOpacity : 1
                             icon: sliderWidget.iconMin
@@ -713,9 +696,8 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            Layout.leftMargin: sliderWidget.vertical || sliderWidget.marked || sliderWidget.iconMin !== ""
-                                               ? 0 : ui.sliderBarRadius
-                            Layout.topMargin: sliderWidget.vertical && !sliderWidget.marked ? ui.sliderBarRadius : 0
+                            Layout.leftMargin: sliderWidget.vertical || sliderWidget.iconMin !== "" ? 0 : ui.sliderBarRadius
+                            Layout.topMargin: sliderWidget.vertical ? ui.sliderBarRadius : 0
                             text: sliderWidget.labelString
                             maximumLineCount: 1
                             elide: Text.ElideRight
@@ -879,14 +861,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 4
-            visible: sliderWidget.labelString !== "" || sliderWidget.marked
-
-            Components.Icon {
-                color: colors.red
-                icon: "uc:link-slash"
-                size: ui.unavailableMarkSize
-                visible: sliderWidget.marked
-            }
+            visible: sliderWidget.labelString !== ""
 
             Text {
                 Layout.fillWidth: true
@@ -1008,5 +983,15 @@ Item {
             sliderWidget.featuresRevision++;
             sliderWidget.resolveBinding();
         }
+    }
+
+    // the mark of an unavailable entity or a missing feature: in the top right corner, 10 px from the edges as in the
+    // web configurator, and not dimmed with the slider
+    Components.Icon {
+        anchors { top: parent.top; topMargin: 10; right: parent.right; rightMargin: 10 }
+        color: colors.red
+        icon: "uc:link-slash"
+        size: ui.unavailableMarkSize
+        visible: sliderWidget.marked
     }
 }

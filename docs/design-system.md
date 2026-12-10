@@ -287,10 +287,10 @@ not used. Poppins and Space Mono both have the glyph.
 
 | Token | Value | Use |
 | ----- | ----- | --- |
-| `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`) before the label, or in the top right corner (`UnavailableMark.qml`) |
+| `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`): before the label of a select and number item, in the top right corner 10 px from the edges on every other page item |
 | `ui.unavailableOpacity`, `ui.unavailableLabelOpacity` | 0.15, 0.5 | Track, value, icons and buttons, and the label, of an unavailable entity |
 
-The sensor, select, slider, number and toggle items use these tokens. The text and icon command buttons, the media
+The sensor, select, slider, number and toggle items use these tokens. The sensor, slider and toggle items draw the mark in the top right corner, not dimmed, as the web configurator's page preview does; the select and number items keep it before the label. The text and icon command buttons, the media
 item and the web view item of an activity page only show the mark, in the top right corner 10 px from the edges, as
 the web configurator's page preview draws it (`UnavailableMark.qml`); their content is not dimmed. A command button is
 marked by the entity of its command.

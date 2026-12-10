@@ -31,6 +31,8 @@ _Changes in the next release_
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 
 ### Changed
+- The red unavailable mark of a sensor and a slider widget is in the top right corner, as in the web configurator's
+  page preview, instead of before the label.
 - The text and icon buttons, the media widget and the web view widget of an activity page show the red link-slash mark
   in their top right corner while their entity is unavailable, as the page preview of the web configurator does.
 - The icon of an activity tile is lit while the activity is running, failed or completed; it is only dimmed while the
