@@ -490,7 +490,9 @@ void EntityController::onCoreConnected() {
 }
 
 void EntityController::loadAllEntities(int page, quint64 generation,
-                                       const QSharedPointer<QSet<QString>>& loadedEntityIds) {
+                                       const QSharedPointer<QSet<QString>>& loadedEntityIds, int retries) {
+    // a failed page is requested again after this delay, see mayRetryEntityPage()
+    static constexpr int retryDelayMs = 2000;
     static constexpr int pageSize = 100;
     int                  id = m_core->getEntities(pageSize, page);
 
@@ -526,6 +528,17 @@ void EntityController::loadAllEntities(int page, quint64 generation,
         [=](int code, QString message) {
             if (generation != m_entityLoadGeneration) {
                 qCDebug(lcEntityController()) << "Ignoring stale bulk entity load failure:" << code << message;
+                return;
+            }
+
+            if (mayRetryEntityPage(code, retries)) {
+                qCWarning(lcEntityController())
+                    << "Failed to bulk load entities, page" << page << "is requested again:" << code << message;
+                QTimer::singleShot(retryDelayMs, this, [=]() {
+                    if (generation == m_entityLoadGeneration) {
+                        loadAllEntities(page, generation, loadedEntityIds, retries + 1);
+                    }
+                });
                 return;
             }
 

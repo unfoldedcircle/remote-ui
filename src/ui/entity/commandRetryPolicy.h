@@ -27,5 +27,13 @@ bool isRequestRejected(int code);
 /// true if a command that failed inside the resume window may be sent again
 bool mayResendAfterWakeup(const QString& command, const QVariantMap& params, int code);
 
+/// how often a page of the bulk entity load is requested again after it failed
+constexpr int kEntityPageRetries = 3;
+
+/// true if a page of the bulk entity load that failed with `code` may be requested again; `retries` is the number
+/// of times it was already requested again. A core that was just started can answer a page after the request
+/// timeout; without a repetition the entities of the remaining pages would never be loaded.
+bool mayRetryEntityPage(int code, int retries);
+
 }  // namespace ui
 }  // namespace uc

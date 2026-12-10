@@ -31,6 +31,10 @@ bool isRequestRejected(int code) {
     }
 }
 
+bool mayRetryEntityPage(int code, int retries) {
+    return retries < kEntityPageRetries && !isRequestRejected(code);
+}
+
 bool mayResendAfterWakeup(const QString& command, const QVariantMap& params, int code) {
     // a key repeat is stale the moment it fails: sending it again would replay a button press the user has
     // long released, and a held button would queue one repetition per repeat

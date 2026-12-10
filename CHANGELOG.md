@@ -42,6 +42,9 @@ _Changes in the next release_
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
 ### Fixed
+- Entities are loaded completely when the core answers slowly, e.g. right after it was started: a page of the entity
+  list that timed out is requested again, up to 3 times, instead of leaving all further entities without name and
+  state.
 - The media widget of an activity shows the shuffle and repeat buttons only if the media player supports them, as the
   media player screen does. The buttons were always shown, and a tap on a player without the feature failed with an
   error. A row without a button gives its space to the artwork
