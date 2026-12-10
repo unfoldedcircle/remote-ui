@@ -28,6 +28,8 @@ _Changes in the next release_
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 
 ### Changed
+- The icon of an activity tile is lit while the activity is running, failed or completed; it is only dimmed while the
+  activity is off or unavailable ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 - Climate and media player tile icons are dimmed while the entity is unavailable, like the icons of the other entities
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
 - The "Selection background" setting moved from Display & Brightness to the end of User interface.

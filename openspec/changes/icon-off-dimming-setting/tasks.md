@@ -7,7 +7,7 @@
 ## 2. Tile icon
 
 - [x] 2.1 `Base.qml`: `iconLit()`; every entity type passes its active and Unavailable states;
-      an activity is active while On.
+      an activity is active in every state but Off.
 
 ## 3. Docs
 

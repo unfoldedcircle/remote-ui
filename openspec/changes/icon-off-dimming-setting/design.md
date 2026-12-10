@@ -21,11 +21,12 @@ are off, the activity included.
 !Config.dimOffIcons)`. Every entity type keeps its own active states and passes its own
 Unavailable state; the setting is read in one place, so the bindings follow a change at once.
 
-### D2: The default restores the dimming of an activity that is off
+### D2: The default dims an activity only while it is Off
 
-With the switch on, an activity is active only while On, as before the change
-icon-and-page-background-dimming. The fixes of that change for unavailable climate and media
-player icons stay.
+With the switch on, an activity counts as active in every state but Off, like a climate or media
+player entity: a running, failed or completed activity is lit. Before the change
+icon-and-page-background-dimming it was lit only while On. The fixes of that change for
+unavailable climate and media player icons stay.
 
 ### D3: No unit test
 

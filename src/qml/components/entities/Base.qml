@@ -396,7 +396,8 @@ Rectangle {
 
         case EntityTypes.Activity:
             entityBaseContainer.iconOn = Qt.binding(function() {
-                return iconLit(currentEntityObj.state === ActivityStates.On, currentEntityObj.state === ActivityStates.Unavailable);
+                return iconLit(currentEntityObj.state !== ActivityStates.Off,
+                               currentEntityObj.state === ActivityStates.Unavailable);
             });
             entityBaseContainer.controlTrigger = function() {
                 entityBaseContainer.handleActivityOpen();
