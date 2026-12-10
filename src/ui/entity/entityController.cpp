@@ -1129,6 +1129,7 @@ void EntityController::retrySendAttempt(const QString& commandId) {
             removePendingCommand(commandId);
             if (entity::Base* e = m_entities.value(executed.entityId)) {
                 e->commandFinished(executed.command, executed.params, true);
+                emit e->commandResult(executed.command, true);
             }
         },
         // failure
@@ -1177,6 +1178,7 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
     // the command failed for good: the entity stops showing what it expected the command to do
     if (entity::Base* failed = m_entities.value(live.entityId)) {
         failed->commandFinished(live.command, live.params, false);
+        emit failed->commandResult(live.command, false);
     }
 
     // we ignore voice commands as they have their own error handling
