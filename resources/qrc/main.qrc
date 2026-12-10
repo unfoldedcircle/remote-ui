@@ -21,6 +21,7 @@
         <file alias="components/SliderWidget.qml">../../src/qml/components/SliderWidget.qml</file>
         <file alias="components/NumberWidget.qml">../../src/qml/components/NumberWidget.qml</file>
         <file alias="components/ToggleWidget.qml">../../src/qml/components/ToggleWidget.qml</file>
+        <file alias="components/UnavailableMark.qml">../../src/qml/components/UnavailableMark.qml</file>
         <file alias="components/Poweroff.qml">../../src/qml/components/Poweroff.qml</file>
         <file alias="components/ChargingScreen.qml">../../src/qml/components/ChargingScreen.qml</file>
         <file alias="components/RemoteOpen.qml">../../src/qml/components/RemoteOpen.qml</file>
