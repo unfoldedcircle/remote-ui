@@ -53,7 +53,9 @@ Item {
     readonly property bool unsupported: entityObj !== null && !supported
     readonly property bool marked: unavailable || unsupported
     readonly property string labelString: entityObj !== null && showName ? entityObj.name : customText
-    readonly property bool hasHead: labelString !== "" || icon !== "" || marked
+    // the mark sits in the head beside an icon or label; without them in the top right corner, so the switch stays
+    // centred
+    readonly property bool hasHead: labelString !== "" || icon !== ""
     readonly property bool labelOnTop: narrow || labelPosition === "top"
 
     // the state shown: the entity state, or the new state from a tap until the entity confirms it
@@ -198,6 +200,14 @@ Item {
                 horizontalAlignment: toggleWidget.labelOnTop ? Text.AlignHCenter : Text.AlignLeft
                 font: fonts.help()
             }
+        }
+
+        Components.Icon {
+            anchors { top: parent.top; right: parent.right }
+            color: colors.red
+            icon: "uc:link-slash"
+            size: ui.unavailableMarkSize
+            visible: toggleWidget.marked && !toggleWidget.hasHead
         }
 
         Components.Switch {
