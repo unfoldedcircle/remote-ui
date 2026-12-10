@@ -189,6 +189,8 @@ class Base : public QObject {
     void integrationIdChanged();
     void commandInProgressChanged();
     void featuresChanged();
+    // A command of this entity has been answered, see commandFinished(). For QML, which cannot override it.
+    void commandResult(QString command, bool success);
 
     void command(QString entityId, QString command, QVariantMap parmas);
 

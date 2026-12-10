@@ -135,6 +135,7 @@ HEADERS += \
     src/ui/entity/sequenceStep.h \
     src/ui/entity/sliderStyle.h \
     src/ui/entity/switch.h \
+    src/ui/entity/toggleFeature.h \
     src/ui/entity/entityController.h \
     src/ui/entity/valueFormat.h \
     src/ui/entity/voiceAssistant.h \
@@ -210,6 +211,7 @@ SOURCES += \
         src/ui/entity/sequenceReadinessReport.cpp \
         src/ui/entity/sliderStyle.cpp \
         src/ui/entity/switch.cpp \
+        src/ui/entity/toggleFeature.cpp \
         src/ui/entity/entityController.cpp \
         src/ui/entity/valueFormat.cpp \
         src/ui/entity/voiceAssistant.cpp \

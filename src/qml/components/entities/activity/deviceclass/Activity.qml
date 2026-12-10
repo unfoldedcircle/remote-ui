@@ -235,6 +235,27 @@ EntityComponents.BaseDetail {
                                                  "step": item.number.step > 0 ? item.number.step : 0
                                              });
                 break;
+            case "toggle":
+                if (!item.toggle || !item.toggle.entity_id) {
+                    console.warn("Ignoring a toggle item without toggle.entity_id");
+                    break;
+                }
+                let toggleComponent = Qt.createComponent("qrc:/components/ToggleWidget.qml");
+                toggleComponent.createObject(container, {
+                                                 "x": gridSizeW * item.location.x,
+                                                 "y": gridSizeH * item.location.y,
+                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                 // one cell wide: no room for the label next to the switch
+                                                 "narrow": (item.size && item.size.width ? item.size.width : 1) <= 1,
+                                                 "entityId": item.toggle.entity_id,
+                                                 "feature": item.toggle.feature ? item.toggle.feature : "",
+                                                 "customText": item.text ? item.text : "",
+                                                 "icon": item.icon ? item.icon : "",
+                                                 "showName": item.toggle.show_name === true,
+                                                 "labelPosition": item.toggle.label_position === "top" ? "top" : "left"
+                                             });
+                break;
             case "webview":
                 // at most one per activity, which the core checks: a second one would load a second page
                 if (activityBase.webViewWidgetCreated || !item.webview || !item.webview.webview_id) {

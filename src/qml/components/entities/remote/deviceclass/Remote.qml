@@ -66,6 +66,24 @@ EntityComponents.BaseDetail {
                                                  });
 
                 break;
+            case "toggle":
+                // the power switch of this remote: entity_id and feature of the item are not used, and the item
+                // may come without a toggle object
+                let toggleComponent = Qt.createComponent("qrc:/components/ToggleWidget.qml");
+                toggleComponent.createObject(container, {
+                                                 "x": gridSizeW * item.location.x,
+                                                 "y": gridSizeH * item.location.y,
+                                                 "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                 "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                 "narrow": (item.size && item.size.width ? item.size.width : 1) <= 1,
+                                                 "entityId": entityObj.id,
+                                                 "feature": "on_off",
+                                                 "customText": item.text ? item.text : "",
+                                                 "icon": item.icon ? item.icon : "",
+                                                 "showName": !!item.toggle && item.toggle.show_name === true,
+                                                 "labelPosition": item.toggle && item.toggle.label_position === "top" ? "top" : "left"
+                                             });
+                break;
             default:
                 console.log("Not implemented item type: " + item.type);
                 break;

@@ -262,6 +262,16 @@ the `ui` constants only, so a change is a one-place edit. The slider tokens are 
   a page background shows through as with the other buttons of a page; pressed, they invert (section 6).
 - **Unavailable entity and unsupported feature** follow "No value and unavailable" below.
 
+### Toggle items
+
+The toggle item of an activity or remote page (`ToggleWidget.qml`) is `Components.Switch`, the switch of the settings
+screens, with its check mark for every feature. The switch keeps its 90 x 60 and is only made smaller, in the same
+proportions, when the item is. The label is one line in the help role, the item icon in `ui.sliderIconSize`; with
+`label_position` `left` they are left aligned with the switch at the right edge, with `top` and on an item one cell
+wide they are centred above it. The whole item is the tap target; there is no pressed look and no busy indicator. A
+feature that is not supported is drawn at `ui.disabledOpacity` with the red mark; an unavailable entity has the look
+below, with the switch and the icon at `ui.unavailableOpacity`.
+
 ### No value and unavailable
 
 One placeholder stands for every value that is not known: "—" (em dash, U+2014), without a unit. "N/A" and "--" are
@@ -279,7 +289,7 @@ not used. Poppins and Space Mono both have the glyph.
 | `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`) before the label |
 | `ui.unavailableOpacity`, `ui.unavailableLabelOpacity` | 0.15, 0.5 | Track, value, icons and buttons, and the label, of an unavailable entity |
 
-The sensor, select, slider and number items use these tokens.
+The sensor, select, slider, number and toggle items use these tokens.
 
 ## 8. Checklist for a new screen
 

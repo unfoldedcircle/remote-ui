@@ -22,7 +22,10 @@ _Changes in the next release_
   player. The web configurator sets it per widget (`media_player.show_controls`); the activity bar on the pages follows
   the setting of the activity's media widget. Existing widgets keep the row
   ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
-
+- Toggle widget for activity pages and the pages of a remote entity: a switch that shows and changes a two-state
+  entity feature with one tap, the power of a switch, light, media player, climate device or remote, and mute and
+  shuffle of a media player. On a remote page it switches the remote itself. Requires a core with the `toggle` user
+  interface item (firmware 2.15.0) ([feature-and-bug-tracker#462](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/462)).
 - The background image of a profile page can be dimmed per page in the web configurator (`image_dim`, 0 - 80 %). A page
   without the setting keeps the dim of 70 %; the fade to black at the bottom of the page header is unchanged
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).

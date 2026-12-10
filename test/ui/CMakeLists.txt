@@ -757,3 +757,34 @@ target_link_libraries(testWebviewController
     Qt5::WebSockets
     Qt5::Test
     )
+
+add_executable (testToggleFeature
+    "test_toggle_feature.cpp"
+    "../../src/ui/entity/toggleFeature.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/climate.cpp"
+    "../../src/ui/entity/cover.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/remote.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testToggleFeature
+         COMMAND testToggleFeature)
+
+target_link_libraries(testToggleFeature
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )

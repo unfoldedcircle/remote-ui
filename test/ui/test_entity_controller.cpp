@@ -78,6 +78,7 @@ class testEntityController : public QObject {
     void mediaPlayer_deletedWhileArtworkIsDecoded_doesNotCrash();
 
     void number_failedSetValue_showsTheReportedValueAgain();
+    void failedCommand_isReportedToTheEntity();
 
     void entityChange_climateOptions_areApplied();
     void entityChange_mediaPlayerOptions_areApplied();
@@ -729,6 +730,31 @@ void testEntityController::number_failedSetValue_showsTheReportedValueAgain() {
     number->setValue(40);
 
     QCOMPARE(number->getValue(), 10.0);
+}
+
+/**
+ * A toggle item shows the new state at once. A command that failed is never confirmed: the entity reports the
+ * failure with its command, so the item shows the entity state again next to the error message.
+ */
+void testEntityController::failedCommand_isReportedToTheEntity() {
+    uc::core::Api            api(kTestUrl);
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+    uc::ui::Notification     notification;
+
+    uc::core::Entity entity = makeEntity(QStringLiteral("light-1"));
+    entity.attributes.insert(QStringLiteral("state"), QStringLiteral("OFF"));
+    controller.onEntityAdded(entity);
+
+    auto* light = qobject_cast<uc::ui::entity::Base*>(controller.get(entity.id));
+    QVERIFY(light);
+    QSignalSpy results(light, &uc::ui::entity::Base::commandResult);
+
+    // the core is not connected in a test: the command fails while it is being sent
+    controller.onEntityCommand(entity.id, QStringLiteral("light.on"), QVariantMap());
+
+    QCOMPARE(results.count(), 1);
+    QCOMPARE(results.at(0).at(0).toString(), QStringLiteral("light.on"));
+    QCOMPARE(results.at(0).at(1).toBool(), false);
 }
 
 /**
