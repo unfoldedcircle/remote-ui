@@ -488,6 +488,15 @@ void Config::setShrinkPausedArtwork(bool value) {
     emit shrinkPausedArtworkChanged();
 }
 
+bool Config::getDimOffIcons() {
+    return m_settings->value("ui/dimOffIcons", true).toBool();
+}
+
+void Config::setDimOffIcons(bool value) {
+    m_settings->setValue("ui/dimOffIcons", value);
+    emit dimOffIconsChanged();
+}
+
 int Config::getSelectionFillLevel() {
     return m_settings->value("ui/selectionFillLevel", ui::Colors::SELECTION_FILL_DEFAULT_LEVEL).toInt();
 }
