@@ -9,6 +9,7 @@ import Entity.Activity 1.0
 import Entity.MediaPlayer 1.0
 import Entity.Controller 1.0
 import Config 1.0
+import ColorWheel 1.0
 import Power 1.0
 import Power.Modes 1.0
 
@@ -256,6 +257,25 @@ EntityComponents.BaseDetail {
                                                  "showName": item.toggle.show_name === true,
                                                  "labelPosition": item.toggle.label_position === "top" ? "top" : "left"
                                              });
+                break;
+            case "color_wheel":
+                if (!item.color_wheel || !item.color_wheel.entity_id) {
+                    console.warn("Ignoring a color wheel item without color_wheel.entity_id");
+                    break;
+                }
+                const colorWheelConfig = ColorWheel.config(item.color_wheel);
+                let colorWheelComponent = Qt.createComponent("qrc:/components/ColorWheelWidget.qml");
+                colorWheelComponent.createObject(container, {
+                                                     "x": gridSizeW * item.location.x,
+                                                     "y": gridSizeH * item.location.y,
+                                                     "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                     "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                     "entityId": colorWheelConfig.entityId,
+                                                     "customText": item.text ? item.text : "",
+                                                     "showName": colorWheelConfig.showName,
+                                                     "labelPosition": colorWheelConfig.labelPosition,
+                                                     "updateMode": colorWheelConfig.updateMode
+                                                 });
                 break;
             case "webview":
                 // at most one per activity, which the core checks: a second one would load a second page

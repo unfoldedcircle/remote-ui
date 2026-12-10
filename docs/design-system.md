@@ -273,6 +273,18 @@ feature that is not supported is drawn at `ui.disabledOpacity`; an unavailable e
 icon at `ui.unavailableOpacity` and the switch drawn off but not dimmed, since its dark track would vanish on black.
 In both cases the red mark is in the top right corner and not dimmed.
 
+### Color wheel items
+
+The color wheel item of an activity page (`ColorWheelWidget.qml`) has one look: the hue and saturation wheel of the
+light colour page, always at full brightness. Its colours are the light's, not design colours. The label is one line in
+the help role and `textSecondary`, centred above the wheel or, with `label_position` `bottom`, below it, 6 px from the
+square. The wheel takes the largest square beside the label, inset by half the knob; spare room stays empty. The knob
+is filled with the light's colour and has a 4 px ring in `textPrimary`, `textDisabled` while the light is off; it is
+36 px on a square narrower than 280 px and 48 px otherwise, and 12 px larger while dragged. An off light draws the
+wheel at 35 %, an unknown colour draws no knob. A light without the `color` feature draws the wheel at
+`ui.disabledOpacity`; an unavailable light has the look below, with the wheel at `ui.unavailableOpacity`. In both
+cases there is no knob and the red mark is in the top right corner.
+
 ### No value and unavailable
 
 One placeholder stands for every value that is not known: "—" (em dash, U+2014), without a unit. "N/A" and "--" are
@@ -290,7 +302,7 @@ not used. Poppins and Space Mono both have the glyph.
 | `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`): before the label of a select and number item, in the top right corner 10 px from the edges on every other page item |
 | `ui.unavailableOpacity`, `ui.unavailableLabelOpacity` | 0.15, 0.5 | Track, value, icons and buttons, and the label, of an unavailable entity |
 
-The sensor, select, slider, number and toggle items use these tokens. The sensor, slider and toggle items draw the mark in the top right corner, not dimmed, as the web configurator's page preview does; the select and number items keep it before the label. The text and icon command buttons, the media
+The sensor, select, slider, number, toggle and color wheel items use these tokens. The sensor, slider, toggle and color wheel items draw the mark in the top right corner, not dimmed, as the web configurator's page preview does; the select and number items keep it before the label. The text and icon command buttons, the media
 item and the web view item of an activity page only show the mark, in the top right corner 10 px from the edges, as
 the web configurator's page preview draws it (`UnavailableMark.qml`); their content is not dimmed. A command button is
 marked by the entity of its command.
