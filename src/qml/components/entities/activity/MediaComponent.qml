@@ -489,6 +489,10 @@ Rectangle {
         }
     }
 
+    Components.UnavailableMark {
+        entityId: mediaComponent.entityId
+    }
+
     MediaPlayerComponents.MediaBrowser {
         id: mediaBrowser
         entityObj: mediaComponent.entityObj

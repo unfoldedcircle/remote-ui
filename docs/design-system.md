@@ -269,8 +269,9 @@ screens, with its check mark for every feature. The switch keeps its 90 x 60 and
 proportions, when the item is. The label is one line in the help role, the item icon in `ui.sliderIconSize`; with
 `label_position` `left` they are left aligned with the switch at the right edge, with `top` and on an item one cell
 wide they are centred above it. The whole item is the tap target; there is no pressed look and no busy indicator. A
-feature that is not supported is drawn at `ui.disabledOpacity` with the red mark; an unavailable entity has the look
-below, with the switch and the icon at `ui.unavailableOpacity`.
+feature that is not supported is drawn at `ui.disabledOpacity`; an unavailable entity has the look below, with the
+icon at `ui.unavailableOpacity` and the switch drawn off but not dimmed, since its dark track would vanish on black.
+In both cases the red mark is in the top right corner and not dimmed.
 
 ### No value and unavailable
 
@@ -286,10 +287,13 @@ not used. Poppins and Space Mono both have the glyph.
 
 | Token | Value | Use |
 | ----- | ----- | --- |
-| `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`) before the label |
+| `ui.unavailableMarkSize` | 30 | The red link-slash mark (`uc:link-slash` in `red`) before the label, or in the top right corner (`UnavailableMark.qml`) |
 | `ui.unavailableOpacity`, `ui.unavailableLabelOpacity` | 0.15, 0.5 | Track, value, icons and buttons, and the label, of an unavailable entity |
 
-The sensor, select, slider, number and toggle items use these tokens.
+The sensor, select, slider, number and toggle items use these tokens. The text and icon command buttons, the media
+item and the web view item of an activity page only show the mark, in the top right corner 10 px from the edges, as
+the web configurator's page preview draws it (`UnavailableMark.qml`); their content is not dimmed. A command button is
+marked by the entity of its command.
 
 ## 8. Checklist for a new screen
 

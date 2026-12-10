@@ -97,4 +97,8 @@ Item {
         visible: enabled
         onClicked: openWebView(webViewWidget.entityId)
     }
+
+    Components.UnavailableMark {
+        entityId: webViewWidget.entityId
+    }
 }

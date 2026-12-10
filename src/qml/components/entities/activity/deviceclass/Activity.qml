@@ -139,6 +139,7 @@ EntityComponents.BaseDetail {
                                            "holdCmdId": holdEntity ? String(item.command.cmd_id) : "",
                                            "holdParams": holdEntity && item.command.params ? item.command.params : {},
                                            "holdSendPress": false,
+                                           "markEntityId": item.command && item.command.entity_id ? item.command.entity_id : "",
                                            "x": gridSizeW * item.location.x,
                                            "y": gridSizeH * item.location.y,
                                            "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),

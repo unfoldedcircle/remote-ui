@@ -16,6 +16,8 @@
  - trigger
  - holdEntity, holdId, holdCmdId, holdParams, holdSendPress: optional, a page button of a remote. While the finger
    stays on it, the remote entity repeats the command like a held physical button; a tap still calls trigger.
+ - markEntityId: optional, the entity of the button's command: the red unavailable mark is shown while it is
+   unavailable
 **/
 
 import QtQuick 2.15
@@ -35,6 +37,7 @@ Rectangle {
     property alias text: title.text
     property alias textColor: title.color
     property var trigger
+    property string markEntityId: ""
 
     // the remote entity that repeats the command while the button is held; without it the button only taps
     property QtObject holdEntity: null
@@ -138,6 +141,10 @@ Rectangle {
                 mouseArea.preventStealing = true;
             }
         }
+    }
+
+    Components.UnavailableMark {
+        entityId: buttonIcon.markEntityId
     }
 
     // the screen closes or its pages are rebuilt while the button is touched
