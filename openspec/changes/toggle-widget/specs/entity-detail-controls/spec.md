@@ -81,11 +81,11 @@ The label of a toggle item SHALL follow the label rules of the select widget, on
 - **THEN** the label is left of the switch
 
 ### Requirement: Toggle widget states
-A toggle item SHALL be drawn off at 0.4 opacity with the red mark and send nothing when its entity type or feature is not toggle-capable or the entity's `features` lack what the feature needs: `on_off` for a media player, climate or remote, `mute_toggle` or `mute` with `unmute` for mute, `shuffle` for shuffle. Features not loaded yet SHALL be loaded once first. An unavailable entity SHALL show the red mark, its switch off and not dimmed, and refuse the tap.
+A toggle item SHALL be drawn off at 0.4 opacity with the red mark top right and send nothing when its entity type or feature is not toggle-capable or the entity's `features` lack what the feature needs: `on_off` for a media player, climate or remote, `mute_toggle` or `mute` with `unmute` for mute, `shuffle` for shuffle. Features not loaded yet SHALL be loaded once first. An unavailable entity SHALL show the red mark, its switch off and not dimmed, and refuse the tap.
 
 #### Scenario: Cover
 - **WHEN** a toggle item is bound to a cover
-- **THEN** it shows the red mark at 0.4 opacity and a tap sends nothing
+- **THEN** it is drawn at 0.4 opacity with the red mark, not dimmed, in the top right corner, and a tap sends nothing
 
 #### Scenario: Media player without mute
 - **WHEN** a toggle item with the feature `mute` is bound to a media player with `mute` but without `unmute` and `mute_toggle`

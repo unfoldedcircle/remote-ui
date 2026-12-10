@@ -53,8 +53,6 @@ Item {
     readonly property bool unsupported: entityObj !== null && !supported
     readonly property bool marked: unavailable || unsupported
     readonly property string labelString: entityObj !== null && showName ? entityObj.name : customText
-    // the mark sits in the head beside an icon or label; without them in the top right corner, so the switch stays
-    // centred
     readonly property bool hasHead: labelString !== "" || icon !== ""
     readonly property bool labelOnTop: narrow || labelPosition === "top"
 
@@ -174,13 +172,6 @@ Item {
             width: toggleWidget.labelOnTop ? Math.min(implicitWidth, content.width) : Math.max(0, control.x - 12 - x)
 
             Components.Icon {
-                color: colors.red
-                icon: "uc:link-slash"
-                size: ui.unavailableMarkSize
-                visible: toggleWidget.marked
-            }
-
-            Components.Icon {
                 color: colors.textPrimary
                 icon: toggleWidget.icon
                 size: ui.sliderIconSize
@@ -202,14 +193,6 @@ Item {
             }
         }
 
-        Components.Icon {
-            anchors { top: parent.top; right: parent.right }
-            color: colors.red
-            icon: "uc:link-slash"
-            size: ui.unavailableMarkSize
-            visible: toggleWidget.marked && !toggleWidget.hasHead
-        }
-
         Components.Switch {
             id: control
 
@@ -226,6 +209,16 @@ Item {
             // show the state
             checked: toggleWidget.shownOn
         }
+    }
+
+    // the mark of an unavailable entity or a missing feature: in the top right corner, 10 px from the edges as in the
+    // web configurator, above the switch and not dimmed with it
+    Components.Icon {
+        anchors { top: parent.top; topMargin: 10; right: parent.right; rightMargin: 10 }
+        color: colors.red
+        icon: "uc:link-slash"
+        size: ui.unavailableMarkSize
+        visible: toggleWidget.marked
     }
 
     MouseArea {
