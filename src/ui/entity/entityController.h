@@ -320,7 +320,8 @@ class EntityController : public QObject {
      */
     void addEntityObject(core::Entity entity);
     void connectLazySignals(entity::Base* obj);
-    void loadAllEntities(int page, quint64 generation, const QSharedPointer<QSet<QString>>& loadedEntityIds);
+    void loadAllEntities(int page, quint64 generation, const QSharedPointer<QSet<QString>>& loadedEntityIds,
+                         int retries = 0);
     void removeMissingEntities(const QSet<QString>& loadedEntityIds);
 
     /**

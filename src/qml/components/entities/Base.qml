@@ -46,6 +46,7 @@ Rectangle {
         property int state
         property int type
         property string mediaImage
+        property bool commandInProgress
     }
     property QtObject entityObj: entityObjDummy
     property QtObject currentEntityObj: entityObj ? entityObj : entityObjDummy

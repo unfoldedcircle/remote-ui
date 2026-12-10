@@ -7,7 +7,9 @@
 
 using uc::ui::isRepeatingCommand;
 using uc::ui::isRequestRejected;
+using uc::ui::kEntityPageRetries;
 using uc::ui::mayResendAfterWakeup;
+using uc::ui::mayRetryEntityPage;
 
 // The resume window after a wakeup sends a failed entity command again every 500 ms. These tests cover which
 // command and which failure code is allowed into that repetition, see src/ui/entity/commandRetryPolicy.cpp.
@@ -22,7 +24,24 @@ class testCommandRetryPolicy : public QObject {
     void voiceStart_followsTheSamePolicy();
     void keyRepeat_isNotResentOnAnyCode();
     void keyRepeat_isOnlyTheRemoteSendWithRepeatCount();
+    void entityPage_timeoutIsRetriedAFewTimes();
+    void entityPage_rejectedIsNotRetried();
 };
+
+// A core that was just started answers a page of the bulk entity load after the request timeout (408): the page is
+// requested again a few times, or the entities of the remaining pages would never be loaded.
+void testCommandRetryPolicy::entityPage_timeoutIsRetriedAFewTimes() {
+    for (int retries = 0; retries < kEntityPageRetries; retries++) {
+        QVERIFY(mayRetryEntityPage(408, retries));
+        QVERIFY(mayRetryEntityPage(503, retries));
+    }
+    QVERIFY(!mayRetryEntityPage(408, kEntityPageRetries));
+}
+
+void testCommandRetryPolicy::entityPage_rejectedIsNotRetried() {
+    QVERIFY(!mayRetryEntityPage(400, 0));
+    QVERIFY(!mayRetryEntityPage(403, 0));
+}
 
 void testCommandRetryPolicy::rejected_isNotResent_data() {
     QTest::addColumn<int>("code");
