@@ -788,3 +788,30 @@ target_link_libraries(testToggleFeature
     Qt5::WebSockets
     Qt5::Test
     )
+
+add_executable (testColorWheel
+    "test_color_wheel.cpp"
+    "../../src/ui/entity/colorWheel.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testColorWheel
+         COMMAND testColorWheel)
+
+target_link_libraries(testColorWheel
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )

@@ -26,6 +26,10 @@ _Changes in the next release_
   entity feature with one tap, the power of a switch, light, media player, climate device or remote, and mute and
   shuffle of a media player. On a remote page it switches the remote itself. Requires a core with the `toggle` user
   interface item (firmware 2.15.0) ([feature-and-bug-tracker#462](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/462)).
+- Color wheel widget for activity pages: the hue and saturation wheel of the light detail screen for one light. A
+  touch or drag picks the colour, which is sent on release or, in live mode, also while dragging; the brightness is
+  kept and a light that is off is switched on. The knob follows the light's colour. Requires a core with the
+  `color_wheel` user interface item.
 - The background image of a profile page can be dimmed per page in the web configurator (`image_dim`, 0 - 80 %). A page
   without the setting keeps the dim of 70 %; the fade to black at the bottom of the page header is unchanged
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).

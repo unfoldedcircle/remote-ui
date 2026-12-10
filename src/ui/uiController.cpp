@@ -7,6 +7,7 @@
 #include <QPalette>
 
 #include "../logging.h"
+#include "entity/colorWheel.h"
 #include "entity/sliderStyle.h"
 #include "entity/toggleFeature.h"
 #include "iconFont.h"
@@ -121,6 +122,9 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
     qmlRegisterSingletonType<entity::ToggleFeature>(
         "ToggleFeature", 1, 0, "ToggleFeature",
         [](QQmlEngine*, QJSEngine*) -> QObject* { return new entity::ToggleFeature(); });
+    qmlRegisterSingletonType<entity::ColorWheel>(
+        "ColorWheel", 1, 0, "ColorWheel", [](QQmlEngine*, QJSEngine*) -> QObject* { return new entity::ColorWheel(); });
+    qmlRegisterType<entity::ColorWheelDisc>("ColorWheel", 1, 0, "ColorWheelDisc");
 
     m_groupController = new GroupController(m_core, this);
     qmlRegisterSingletonType<GroupController>("Group.Controller", 1, 0, "GroupController",
