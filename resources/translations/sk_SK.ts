@@ -4376,6 +4376,41 @@ Vyberte QR kód a zobrazíte si ich na displeji.</translation>
             <translation>Pri otvorení prehliadača médií používať predvolene prehliadanie obalov.</translation>
         </message>
         <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="184"/>
+            <source>Selection background</source>
+            <extracomment>Title of the setting for the background of the selected tile or menu row</extracomment>
+            <translation>Pozadie výberu</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="186"/>
+            <source>Background of the selected tile or menu entry when using the buttons.</source>
+            <extracomment>Help text of the "Selection background" setting</extracomment>
+            <translation>Pozadie vybranej dlaždice alebo položky ponuky pri ovládaní tlačidlami.</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="205"/>
+            <source>Off</source>
+            <extracomment>No background for the selected tile or menu row</extracomment>
+            <translation>Vypnuté</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="230"/>
+            <source>Selected entry</source>
+            <extracomment>Example text in the preview of the selection background</extracomment>
+            <translation>Vybraná položka</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="241"/>
+            <source>Shrink paused artwork</source>
+            <extracomment>Switch in the user interface settings: show the media artwork smaller while the player is not playing.</extracomment>
+            <translation>Zmenšiť obal pri pozastavení</translation>
+        </message>
+        <message>
+            <location filename="../../src/qml/settings/settings/Ui.qml" line="242"/>
+            <source>Show media artwork smaller while the media player is not playing.</source>
+            <translation>Zobraziť obal médií zmenšený, keď prehrávač médií neprehráva.</translation>
+        </message>
+        <message>
             <location filename="../../src/qml/settings/settings/Ui.qml" line="263"/>
             <source>Dim icons when off</source>
             <extracomment>Switch in the user interface settings: show the icons on the main screen dimmed while they are off.</extracomment>
@@ -4632,8 +4667,9 @@ Vyberte QR kód a zobrazíte si ich na displeji.</translation>
             <translation>Tmavá</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WebView.qml" line="307"/>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="70"/>
             <source>Clear cache</source>
+            <comment>website data on close</comment>
             <extracomment>Web view settings: the cached files of the web pages are deleted whenever a web page is closed (a setting, not the button that clears them now)</extracomment>
             <translation>Vymazať vyrovnávaciu pamäť</translation>
         </message>
@@ -4816,9 +4852,9 @@ Web view settings: button that deletes the cookies, cache and stored data of all
     <context>
         <name>WebViewButtons</name>
         <message>
-            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="120"/>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="53"/>
             <source>Back</source>
-            <comment>web page</comment>
+            <comment>remote button</comment>
             <extracomment>Web view settings, Buttons: the BACK button of the remote</extracomment>
             <translation>Späť</translation>
         </message>

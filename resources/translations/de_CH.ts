@@ -4666,8 +4666,9 @@ Tippe uf e QR-Code, zum ne uf em Bildschirm z zeige.</translation>
             <translation>Dunkel</translation>
         </message>
         <message>
-            <location filename="../../src/qml/settings/settings/WebView.qml" line="307"/>
+            <location filename="../../src/qml/settings/settings/WebView.qml" line="70"/>
             <source>Clear cache</source>
+            <comment>website data on close</comment>
             <extracomment>Web view settings: the cached files of the web pages are deleted whenever a web page is closed (a setting, not the button that clears them now)</extracomment>
             <translation>Cache leere</translation>
         </message>
@@ -4850,9 +4851,9 @@ Web view settings: button that deletes the cookies, cache and stored data of all
     <context>
         <name>WebViewButtons</name>
         <message>
-            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="120"/>
+            <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="53"/>
             <source>Back</source>
-            <comment>web page</comment>
+            <comment>remote button</comment>
             <extracomment>Web view settings, Buttons: the BACK button of the remote</extracomment>
             <translation>Zrügg</translation>
         </message>
