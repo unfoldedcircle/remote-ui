@@ -40,6 +40,9 @@
         <file alias="/keyboard/layouts/pt_PT/main.qml">../../src/qml/keyboard/layouts/pt_PT/main.qml</file>
         <file alias="/keyboard/layouts/pt_PT/handwriting.fallback">../../src/qml/keyboard/layouts/pt_PT/handwriting.fallback</file>
         <file alias="/keyboard/layouts/pt_PT/symbols.fallback">../../src/qml/keyboard/layouts/pt_PT/symbols.fallback</file>
+        <file alias="/keyboard/layouts/sk_SK/main.qml">../../src/qml/keyboard/layouts/sk_SK/main.qml</file>
+        <file alias="/keyboard/layouts/sk_SK/handwriting.fallback">../../src/qml/keyboard/layouts/sk_SK/handwriting.fallback</file>
+        <file alias="/keyboard/layouts/sk_SK/symbols.fallback">../../src/qml/keyboard/layouts/sk_SK/symbols.fallback</file>
         <file alias="/keyboard/layouts/sv_SE/main.qml">../../src/qml/keyboard/layouts/sv_SE/main.qml</file>
         <file alias="/keyboard/layouts/sv_SE/handwriting.fallback">../../src/qml/keyboard/layouts/sv_SE/handwriting.fallback</file>
         <file alias="/keyboard/layouts/sv_SE/symbols.fallback">../../src/qml/keyboard/layouts/sv_SE/symbols.fallback</file>

@@ -315,7 +315,8 @@ TRANSLATIONS += resources/translations/da_DK.ts \
                resources/translations/no_NO.ts \
                resources/translations/pl_PL.ts \
                resources/translations/sv_SE.ts \
-               resources/translations/pt_PT.ts
+               resources/translations/pt_PT.ts \
+               resources/translations/sk_SK.ts
 
 # -----------------------------------------------------------------------------
 # Qt Linguist tools

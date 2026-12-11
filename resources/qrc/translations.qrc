@@ -14,5 +14,6 @@
         <file alias="pl_PL.qm">../translations/pl_PL.qm</file>
         <file alias="sv_SE.qm">../translations/sv_SE.qm</file>
         <file alias="pt_PT.qm">../translations/pt_PT.qm</file>
+        <file alias="sk_SK.qm">../translations/sk_SK.qm</file>
     </qresource>
 </RCC>
