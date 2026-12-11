@@ -942,7 +942,7 @@ Climate fan</extracomment>
         <location filename="../../src/qml/components/ColorWheelWidget.qml" line="134"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a color wheel was touched but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
-        <translation type="unfinished">%1 is unavailable</translation>
+        <translation>%1 is unavailable</translation>
     </message>
 </context>
 <context>
@@ -3951,7 +3951,7 @@ Select the QR code to read them on the screen.</translation>
         <location filename="../../src/qml/components/ToggleWidget.qml" line="128"/>
         <source>%1 is unavailable</source>
         <extracomment>Notification when a toggle was tapped but the command was not sent because the device is unavailable. %1 is the entity name</extracomment>
-        <translation type="unfinished">%1 is unavailable</translation>
+        <translation>%1 is unavailable</translation>
     </message>
 </context>
 <context>
@@ -4255,12 +4255,12 @@ Select the QR code to read them on the screen.</translation>
         <location filename="../../src/qml/settings/settings/Ui.qml" line="263"/>
         <source>Dim icons when off</source>
         <extracomment>Switch in the user interface settings: show the icons on the main screen dimmed while they are off.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Dim icons when off</translation>
     </message>
     <message>
         <location filename="../../src/qml/settings/settings/Ui.qml" line="264"/>
         <source>Show the icons on the main screen dimmed while they are off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the icons on the main screen dimmed while they are off.</translation>
     </message>
 </context>
 <context>
@@ -6194,69 +6194,69 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Controller</name>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="339"/>
+        <location filename="../../src/ui/uiController.cpp" line="338"/>
         <source>Error adding profile: %1</source>
         <extracomment>Notification: a profile could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="358"/>
+        <location filename="../../src/ui/uiController.cpp" line="357"/>
         <source>Error</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="359"/>
+        <location filename="../../src/ui/uiController.cpp" line="358"/>
         <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
         <translation>Deleting a current profile is not permitted. Please switch to another profile and try again.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="376"/>
+        <location filename="../../src/ui/uiController.cpp" line="375"/>
         <source>Error deleting profile: %1</source>
         <extracomment>Notification: a profile could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="396"/>
+        <location filename="../../src/ui/uiController.cpp" line="395"/>
         <source>Error adding page: %1</source>
         <extracomment>Notification: a page could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="419"/>
+        <location filename="../../src/ui/uiController.cpp" line="418"/>
         <source>Error renaming page: %1</source>
         <extracomment>Notification: a page could not be renamed. %1 is the core&apos;s error message</extracomment>
         <translation>Error renaming page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="438"/>
+        <location filename="../../src/ui/uiController.cpp" line="437"/>
         <source>Error deleting page: %1</source>
         <extracomment>Notification: a page could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="537"/>
+        <location filename="../../src/ui/uiController.cpp" line="536"/>
         <source>Error during factory reset: %1</source>
         <extracomment>Notification: the factory reset failed. %1 is the core&apos;s error message</extracomment>
         <translation>Error during factory reset: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="682"/>
+        <location filename="../../src/ui/uiController.cpp" line="681"/>
         <source>Profile update error</source>
         <translation>Profile update error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="744"/>
+        <location filename="../../src/ui/uiController.cpp" line="743"/>
         <source>Error updating page: %1</source>
         <extracomment>Notification: a change to a page could not be saved. %1 is the core&apos;s error message</extracomment>
         <translation>Error updating page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="818"/>
+        <location filename="../../src/ui/uiController.cpp" line="817"/>
         <source>%1 error</source>
         <translation>%1 error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="818"/>
+        <location filename="../../src/ui/uiController.cpp" line="817"/>
         <source>Error while connecting to %1, with id %2</source>
         <translation>Error while connecting to %1, with id %2</translation>
     </message>

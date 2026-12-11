@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Slovak user interface translation and on-screen keyboard layout.
 - Settings > User interface has a "Dim icons when off" switch. When turned off, the icons on the main screen are no
   longer dimmed while they are off, only while they are unavailable. It is on by default and stored on the remote
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
