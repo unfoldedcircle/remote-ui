@@ -7,11 +7,11 @@ How the UI is localized: embedded translations and language discovery, runtime l
 ## Requirements
 
 ### Requirement: Available languages are the embedded translations
-The set of selectable languages SHALL be discovered at start from the translations compiled into the binary; a language not embedded cannot be selected or loaded. The embedded set is: `da_DK`, `de_CH`, `de_DE`, `en_US`, `es_ES`, `fi_FI`, `fr_FR`, `hu_HU`, `it_IT`, `nl_NL`, `no_NO`, `pl_PL`, `pt_PT`, `sv_SE`. Each language SHALL be displayed by its native name with the first letter upper-cased (e.g. "Deutsch", "Português"), and `de_CH` as "Schwitzertüütsch". A language code without a known native name, such as the empty language before the first configuration arrived, SHALL yield an empty name.
+The set of selectable languages SHALL be discovered at start from the translations compiled into the binary; a language not embedded cannot be selected or loaded. The embedded set is: `da_DK`, `de_CH`, `de_DE`, `en_US`, `es_ES`, `fi_FI`, `fr_FR`, `hu_HU`, `it_IT`, `nl_NL`, `no_NO`, `pl_PL`, `pt_PT`, `sk_SK`, `sv_SE`. Each language SHALL be displayed by its native name with the first letter upper-cased (e.g. "Deutsch", "Português"), and `de_CH` as "Schwitzertüütsch". A language code without a known native name, such as the empty language before the first configuration arrived, SHALL yield an empty name. The languages SHALL be listed alphabetically by their native name, ignoring case and independent of the system locale.
 
 #### Scenario: Language list
 - **WHEN** the user opens "Select language"
-- **THEN** exactly the embedded languages are listed by native name, with the current language preselected
+- **THEN** exactly the embedded languages are listed by native name in alphabetical order, with the current language preselected
 
 #### Scenario: No native name
 - **WHEN** the native name of the empty language code, or of a code the locale data does not know, is asked for
@@ -92,11 +92,11 @@ A localization configuration from the core (initial load or `configuration_chang
 - **THEN** language, country and unit are applied and the timezone stays as before
 
 ### Requirement: Language list reported to the core
-The UI SHALL answer the core's `get_localization_languages` request with its build version and one `{name, code}` entry per embedded translation, name being the native language name.
+The UI SHALL answer the core's `get_localization_languages` request with its build version and one `{name, code}` entry per embedded translation, name being the native language name, in the order of the language list.
 
 #### Scenario: Core queries languages
 - **WHEN** the request arrives
-- **THEN** the response lists 14 entries including `{"name":"Schwitzertüütsch","code":"de_CH"}`
+- **THEN** the response lists 15 entries including `{"name":"Schwitzertüütsch","code":"de_CH"}`
 
 ### Requirement: Selection lists
 Localization selection lists (language, country, timezone, unit) SHALL open as a popup: DPAD_UP / DPAD_DOWN move the selection (holding repeats), DPAD_MIDDLE selects, BACK, HOME or the close icon close without a selection, and a list closed without a selection SHALL leave no handler armed so the next selection in another list cannot write into the wrong setting. While a list is open the page underneath SHALL NOT react to the d-pad. Section headers are shown upper-cased. Closing a list returns the focus to the row it was opened from.

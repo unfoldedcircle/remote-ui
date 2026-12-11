@@ -48,6 +48,7 @@ _Changes in the next release_
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
 ### Fixed
+- The language list in the settings and in the setup is sorted alphabetically by language name. The order looked random.
 - Entities are loaded completely when the core answers slowly, e.g. right after it was started: a page of the entity
   list that timed out is requested again, up to 3 times, instead of leaving all further entities without name and
   state.

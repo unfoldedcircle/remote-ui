@@ -28,6 +28,8 @@ class testI18n : public QObject {
 
     void getNativeLanguageName_data();
     void getNativeLanguageName();
+
+    void sortByNativeName();
 };
 
 // regression test: the timezone list used to be widened to every world zone sharing the
@@ -173,6 +175,14 @@ void testI18n::getNativeLanguageName() {
     } else {
         QCOMPARE(name, expected);
     }
+}
+
+// the language list was in the order of the resource system, which looks random
+void testI18n::sortByNativeName() {
+    const QStringList sorted = Translation::sortByNativeName({"sk_SK", "fi_FI", "sv_SE", "de_CH", "da_DK", "de_DE"});
+
+    // by the displayed name: Suomi (fi_FI) sorts between Slovenčina and Svenska, not by its code
+    QCOMPARE(sorted, QStringList({"da_DK", "de_DE", "de_CH", "sk_SK", "fi_FI", "sv_SE"}));
 }
 
 void testI18n::getAllTimeZoneInfos() {

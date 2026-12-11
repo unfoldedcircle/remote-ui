@@ -43,6 +43,13 @@ class Translation : public QObject {
     static QStringList getTranslations() { return m_translations; }
 
     /**
+     * @brief sorts language codes alphabetically by their native language name, as the language lists show them
+     * @param codes: for example de_DE and en_US
+     * @return the sorted codes
+     */
+    static QStringList sortByNativeName(QStringList codes);
+
+    /**
      * @brief gets the language name in English
      * @param countryCode: en_US for example, available from m_translations
      * @return language name in English

@@ -72,7 +72,21 @@ bool Translation::loadTranslations() {
         qCDebug(lcI18n()) << "Country code added:" << m_translations.last();
     }
 
+    // the resource system iterates in the order of the file name hashes
+    m_translations = sortByNativeName(m_translations);
+
     return true;
+}
+
+QStringList Translation::sortByNativeName(QStringList codes) {
+    // Not locale aware on purpose: the order must not depend on the system locale. Decomposing the names sorts an
+    // accented letter next to its base letter.
+    std::sort(codes.begin(), codes.end(), [](const QString& a, const QString& b) {
+        return getNativeLanguageName(a)
+                   .normalized(QString::NormalizationForm_D)
+                   .compare(getNativeLanguageName(b).normalized(QString::NormalizationForm_D), Qt::CaseInsensitive) < 0;
+    });
+    return codes;
 }
 
 QString Translation::getLanguageName(const QString& countryCode) {
