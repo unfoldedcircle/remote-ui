@@ -273,6 +273,7 @@ class testWebViewSettings : public QObject {
     void buttonsPageListsTheButtonsOfTheModel_data();
     void buttonsPageListsTheButtonsOfTheModel();
     void anActionIsPickedFromItsListAndAKeyFromTheKeyList();
+    void homeHasNoNormalFunctionAndItsLongPressIsExplained();
     void buttonsPageShowsAChangeMadeElsewhereAndCutsNoText();
 
  private:
@@ -774,7 +775,7 @@ void testWebViewSettings::buttonsOpensItsPageOverThePageAndBackClosesIt() {
 
     // the d-pad walks the rows
     QTest::keyClick(view, Qt::Key_Down);
-    QTRY_VERIFY(itemNamed(page, QStringLiteral("buttonRow_DPAD_UP"))->hasActiveFocus());
+    QTRY_VERIFY(itemNamed(page, QStringLiteral("buttonRow_HOME"))->hasActiveFocus());
     QTest::keyClick(view, Qt::Key_Up);
     QTRY_VERIFY(backRow->hasActiveFocus());
 
@@ -798,9 +799,9 @@ void testWebViewSettings::buttonsPageListsTheButtonsOfTheModel_data() {
     QTest::addColumn<int>("model");
     QTest::addColumn<QStringList>("buttons");
 
-    const QStringList common{"BACK",        "DPAD_UP",   "DPAD_DOWN",   "DPAD_LEFT",  "DPAD_RIGHT",
-                             "DPAD_MIDDLE", "VOLUME_UP", "VOLUME_DOWN", "CHANNEL_UP", "CHANNEL_DOWN",
-                             "MUTE",        "PREV",      "PLAY",        "NEXT"};
+    const QStringList common{"BACK",         "HOME",        "DPAD_UP",   "DPAD_DOWN",   "DPAD_LEFT",
+                             "DPAD_RIGHT",   "DPAD_MIDDLE", "VOLUME_UP", "VOLUME_DOWN", "CHANNEL_UP",
+                             "CHANNEL_DOWN", "MUTE",        "PREV",      "PLAY",        "NEXT"};
     QTest::newRow("Remote 3") << static_cast<int>(uc::hw::HardwareModel::UCR3)
                               << common + QStringList{"STOP", "RECORD", "MENU"};
     QTest::newRow("Remote Two") << static_cast<int>(uc::hw::HardwareModel::UCR2)
@@ -808,8 +809,8 @@ void testWebViewSettings::buttonsPageListsTheButtonsOfTheModel_data() {
 }
 
 void testWebViewSettings::buttonsPageListsTheButtonsOfTheModel() {
-    // the buttons of the remote model, in order, each with its action under its name; HOME, POWER and VOICE are not
-    // listed, neither are the buttons of the other model
+    // the buttons of the remote model, in order, each with its action under its name; POWER and VOICE are not listed,
+    // neither are the buttons of the other model
     QFETCH(int, model);
     QFETCH(QStringList, buttons);
     createController(static_cast<uc::hw::HardwareModel::Enum>(model));
@@ -838,6 +839,7 @@ void testWebViewSettings::buttonsPageListsTheButtonsOfTheModel() {
     QCOMPARE(itemNamed(page, QStringLiteral("buttonRow_VOLUME_UP"))->property("text").toString(),
              QStringLiteral("Volume up"));
     QCOMPARE(description("BACK"), QStringLiteral("Close"));
+    QCOMPARE(description("HOME"), QStringLiteral("Go to the home screen"));
     QCOMPARE(description("DPAD_UP"), QStringLiteral("Sends ArrowUp"));
     QCOMPARE(description("DPAD_MIDDLE"), QStringLiteral("Sends Enter"));
     QCOMPARE(description("VOLUME_UP"), QStringLiteral("Zoom in"));
@@ -879,11 +881,12 @@ void testWebViewSettings::anActionIsPickedFromItsListAndAKeyFromTheKeyList() {
     QCOMPARE(popupList()->property("title").toString(), QStringLiteral("Volume up"));
     QCOMPARE(popupList()->property("currentValue").toString(), QStringLiteral("function:zoom_in"));
     const QStringList actions = listRows(popupList());
-    QCOMPARE(actions.size(), 21);
+    QCOMPARE(actions.size(), 22);
     QCOMPARE(actions.first(), QStringLiteral("Normal function|pass|"));
     QCOMPARE(actions.at(1), QStringLiteral("Zoom in|function:zoom_in|Default"));
-    QCOMPARE(actions.at(16), QStringLiteral("Show or hide navigation|function:toggle_navigation|"));
-    QCOMPARE(actions.at(19), QStringLiteral("Nothing|function:none|"));
+    QCOMPARE(actions.at(16), QStringLiteral("Go to the home screen|function:home|"));
+    QCOMPARE(actions.at(17), QStringLiteral("Show or hide navigation|function:toggle_navigation|"));
+    QCOMPARE(actions.at(20), QStringLiteral("Nothing|function:none|"));
     QCOMPARE(actions.last(), QStringLiteral("Send key to page|key|"));
 
     // a function: to the controller, which sends it to the core (not connected here: reported back as it is)
@@ -912,7 +915,8 @@ void testWebViewSettings::anActionIsPickedFromItsListAndAKeyFromTheKeyList() {
     QTRY_VERIFY(popupList() != nullptr && popupList()->property("title").toString() == QStringLiteral("Key for Up"));
     QCOMPARE(popupList()->property("currentValue").toString(), QStringLiteral("ArrowUp"));
     const QStringList keys = listRows(popupList());
-    QCOMPARE(keys.size(), 36);
+    QCOMPARE(keys.size(), 37);
+    QVERIFY(keys.contains(QStringLiteral("BrowserHome|BrowserHome|")));
     QCOMPARE(keys.first(), QStringLiteral("ArrowUp|ArrowUp|Default"));
     QVERIFY(keys.contains(QStringLiteral("ChannelUp|ChannelUp|")));
     QCOMPARE(keys.last(), QStringLiteral("ColorF3Blue|ColorF3Blue|"));
@@ -933,6 +937,42 @@ void testWebViewSettings::anActionIsPickedFromItsListAndAKeyFromTheKeyList() {
     QTRY_VERIFY(popupList() != nullptr && popupList()->property("currentValue").toString() == "PageUp");
     QVERIFY(QMetaObject::invokeMethod(popupList(), "itemSelected", Q_ARG(QVariant, QStringLiteral("PageUp"))));
     QCOMPARE(changed.count(), 0);
+}
+
+void testWebViewSettings::homeHasNoNormalFunctionAndItsLongPressIsExplained() {
+    // HOME has nothing to pass on: its list starts with the functions, its default `home` marked; a text below the rows
+    // says that a long press of HOME always goes home
+    showPage();
+    QVERIFY(openButtonsPage());
+    QQuickItem *home = itemNamed(page, QStringLiteral("buttonRow_HOME"));
+    QVERIFY(home);
+    QCOMPARE(home->property("text").toString(), QStringLiteral("Home"));
+    home->forceActiveFocus();
+    QTRY_VERIFY(home->hasActiveFocus());
+    QTest::keyClick(view, Qt::Key_Return);
+    QTRY_VERIFY(popupList() != nullptr);
+    QCOMPARE(popupList()->property("title").toString(), QStringLiteral("Home"));
+    QCOMPARE(popupList()->property("currentValue").toString(), QStringLiteral("function:home"));
+    const QStringList actions = listRows(popupList());
+    QCOMPARE(actions.size(), 21);
+    QCOMPARE(actions.first(), QStringLiteral("Zoom in|function:zoom_in|"));
+    QVERIFY(actions.contains(QStringLiteral("Go to the home screen|function:home|Default")));
+    QVERIFY(!actions.contains(QStringLiteral("Normal function|pass|")));
+    QCOMPARE(actions.last(), QStringLiteral("Send key to page|key|"));
+    QVERIFY(QMetaObject::invokeMethod(popupList(), "done"));
+    QTRY_VERIFY(popupList() == nullptr);
+
+    // a key for a page that handles HOME itself
+    reportSettings(R"({"buttons": {"HOME": {"action": "key", "key": "BrowserHome"}}})");
+    QCOMPARE(home->property("description").toString(), QStringLiteral("Sends BrowserHome"));
+
+    bool hint = false;
+    for (QQuickItem *item : allItems(page)) {
+        if (item->inherits("QQuickText") && item->property("text").toString().startsWith("Press and hold Home")) {
+            hint = item->isVisible();
+        }
+    }
+    QVERIFY(hint);
 }
 
 void testWebViewSettings::buttonsPageShowsAChangeMadeElsewhereAndCutsNoText() {

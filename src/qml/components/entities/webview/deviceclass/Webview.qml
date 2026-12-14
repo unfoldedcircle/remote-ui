@@ -13,14 +13,16 @@
 // - `key`: the key goes to the page (WebView.sendKey()), pressed, repeated while held, released. By default the d-pad
 //   sends the arrow keys, OK Enter and MENU ContextMenu;
 // - `function`: a function of the web view (runFunction()). The scroll and page functions repeat while held, the others
-//   act once per press. By default BACK closes, VOLUME zooms and CHANNEL scrolls a screen;
+//   act once per press. By default BACK closes, HOME goes home (`home`), VOLUME zooms and CHANNEL scrolls a screen;
 // - `pass`: the button keeps its function in the layer below: on top of an activity its button mapping, opened from a
 //   profile page what the page header's activity or media player does with it (Page.qml headerButtonConfig(), looked
 //   up at every press), else nothing; BACK without such a function closes the web view. The main screen's own d-pad
 //   and CHANNEL (between its tiles and groups) are not passed on: the tiles are hidden behind the web view.
 // A change of an action applies at once, also while the web view is open: keyConfig() is a binding.
-// Fixed: HOME closes the web view and, when it was opened on top of another screen, that screen too; POWER, VOICE and
-// every other button the mapping does not name keep the button mapping of the screen below. Opened from a profile page,
+// HOME has no `pass`. Its default `home` closes the web view and, when it was opened on top of another screen, that
+// screen too. With another action, a page that takes HOME can't lock the user in: a long press of HOME always goes
+// home, and the short press then acts at the release (ButtonNavigation), its key pressed and released at once.
+// Fixed: POWER, VOICE and every other button the mapping does not name keep the button mapping of the screen below. Opened from a profile page,
 // POWER opens the "Turn off" menu of the page header's activities, like on the main screen, and VOICE starts the voice
 // assistant (main.qml).
 // While the on-screen keyboard is up the d-pad and OK go to the text field of the page whatever their action: the
@@ -178,6 +180,9 @@ EntityComponents.BaseDetail {
         case "close":
             webviewScreen.closeScreen();
             break;
+        case "home":
+            if (webviewScreen.state == "open") webviewScreen.goHome();
+            break;
         case "toggle_navigation":
             webviewScreen.navigationByButton = !webviewScreen.navigationShown;
             break;
@@ -299,8 +304,8 @@ EntityComponents.BaseDetail {
         return guarded;
     }
 
-    // The key configuration of the screen: the buttons of the mapping with their actions, HOME, and the other buttons of
-    // the screen below (POWER, VOICE, ...). A binding: a new action, of the web view or of the global setting, applies
+    // The key configuration of the screen: the buttons of the mapping with their actions, HOME with its long press, and
+    // the other buttons of the screen below (POWER, VOICE, ...). A binding: a new action, of the web view or of the global setting, applies
     // at the next press.
     function keyConfig() {
         const config = {};
@@ -342,11 +347,14 @@ EntityComponents.BaseDetail {
                 "pressed_repeat": function() { webviewScreen.repeatButton(button); },
                 "released": function() { webviewScreen.releaseButton(button); }
             };
+            // HOME with another action than `home`: the long press goes home, whatever the page does with HOME. Only
+            // then: a long press makes ButtonNavigation act at the release, and the default HOME acts at the press.
+            if (button === "HOME" && !(action.action === "function" && action["function"] === "home")) {
+                config[button]["long_press"] = function() {
+                    if (webviewScreen.state == "open") webviewScreen.goHome();
+                };
+            }
         }
-        config["HOME"] = {
-            "pressed": function() { if (webviewScreen.state == "open") webviewScreen.goHome(); },
-            "long_press": function() { if (webviewScreen.state == "open") webviewScreen.goHome(); }
-        };
         return config;
     }
 
@@ -356,11 +364,14 @@ EntityComponents.BaseDetail {
         // the bar has its own close button, the page covers the whole screen
         iconClose.visible = false;
         WebViewController.fullscreenEntityId = webviewScreen.entityId;
-        // BACK closes the screen at the press, without the long press of BaseDetail's default: with one, every mapped
-        // BACK would act at its release only, and a held one close the web view after 800 ms. Only the default while
-        // the entity is unavailable, else the button mapping's BACK.
+        // BACK and HOME close the screen at the press, without the long press of BaseDetail's default: with one, every
+        // mapped BACK or HOME would act at its release only, and a held one close the web view after 800 ms. Only the
+        // default while the entity is unavailable, else the button mapping's BACK and HOME.
         webviewScreen.buttonNavigation.extendDefaultConfig({
             "BACK": {
+                "pressed": function() { webviewScreen.closeScreen(); }
+            },
+            "HOME": {
                 "pressed": function() { webviewScreen.closeScreen(); }
             }
         });

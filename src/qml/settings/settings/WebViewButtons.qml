@@ -3,11 +3,12 @@
 
 // Settings > Web view > Buttons: what the remote's buttons do in a full-screen web page, for all web views (core-api
 // entity_webview.md "Button settings"). One row per button of this remote model (WebViewController.buttonIds) with
-// its action under its name; OK or a tap opens the list of the actions: Normal function (`pass`), the functions of the
-// web view, and Send key to page, which opens the list of the keys. Each list marks the default. A choice goes to the
-// core (WebViewController.setButtonAction(), set_webview_cfg with that button only), and the row shows the core's
-// answer; a change made in the web configurator shows at once. HOME, POWER and VOICE have a fixed function and are not
-// listed. A web view can bring its own buttons (its `buttons` option), which go before these.
+// its action under its name; OK or a tap opens the list of the actions: Normal function (`pass`, not for HOME), the
+// functions of the web view, and Send key to page, which opens the list of the keys. Each list marks the default. A
+// choice goes to the core (WebViewController.setButtonAction(), set_webview_cfg with that button only), and the row
+// shows the core's answer; a change made in the web configurator shows at once. POWER and VOICE have a fixed function
+// and are not listed; a long press of HOME always goes home, which the text below the list says. A web view can bring
+// its own buttons (its `buttons` option), which go before these.
 //
 // Opened by WebView.qml over the whole screen, like the web view test page: opaque, and it takes the touches its rows
 // leave. BACK and the arrow of its title bar close it (done()). The page uses the QML focus chain (ADR 0007): the d-pad
@@ -51,6 +52,8 @@ Settings.Page {
         switch (button) {
         //: Web view settings, Buttons: the BACK button of the remote
         case "BACK": return qsTr("Back", "remote button");
+        //: Web view settings, Buttons: the HOME button of the remote
+        case "HOME": return qsTr("Home", "remote button");
         //: Web view settings, Buttons: the up button of the remote's d-pad
         case "DPAD_UP": return qsTr("Up", "remote button");
         //: Web view settings, Buttons: the down button of the remote's d-pad
@@ -128,6 +131,8 @@ Settings.Page {
         case "stop": return qsTr("Stop loading");
         //: Web view settings, Buttons: the button closes the web view
         case "close": return qsTr("Close", "web page");
+        //: Web view settings, Buttons: the button closes the web view, and the activity or other screen below it, and shows the home screen
+        case "home": return qsTr("Go to the home screen");
         //: Web view settings, Buttons: the button shows or hides the bar with Back, Forward, Reload and Close
         case "toggle_navigation": return qsTr("Show or hide navigation");
         //: Web view settings, Buttons: the button moves the focus to the next element of the web page, like the Tab key
@@ -171,8 +176,11 @@ Settings.Page {
         //: Web view settings, Buttons: second line of the default action in the list of actions of a button
         const defaultText = qsTr("Default");
         listModel.clear();
-        listModel.append({ "name": buttonsPage.actionName({ "action": "pass" }), "value": "pass",
-                           "secondary": defaultValue === "pass" ? defaultText : "" });
+        // HOME has no function without the web page to keep
+        if (button !== "HOME") {
+            listModel.append({ "name": buttonsPage.actionName({ "action": "pass" }), "value": "pass",
+                               "secondary": defaultValue === "pass" ? defaultText : "" });
+        }
         const functions = WebViewController.buttonFunctions;
         for (let i = 0; i < functions.length; i++) {
             const value = "function:" + functions[i];
@@ -325,6 +333,18 @@ Settings.Page {
                         visible: index < buttonRows.count - 1
                     }
                 }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
+                Layout.topMargin: 10
+                wrapMode: Text.WordWrap
+                color: colors.textSecondary
+                font: fonts.help()
+                //: Web view settings, Buttons: the text below the list of the remote's buttons
+                text: qsTr("Press and hold Home to always close the web page and go to the home screen, also when Home is sent to the page.")
             }
 
             Item {

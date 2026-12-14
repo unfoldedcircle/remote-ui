@@ -4700,285 +4700,298 @@ Web view settings: button that deletes the cookies, cache and stored data of all
 <context>
     <name>WebViewButtons</name>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="53"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="54"/>
         <source>Back</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the BACK button of the remote</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="55"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="56"/>
+        <source>Home</source>
+        <comment>remote button</comment>
+        <extracomment>Web view settings, Buttons: the HOME button of the remote</extracomment>
+        <translation type="unfinished">Home</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="58"/>
         <source>Up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the up button of the remote&apos;s d-pad</extracomment>
         <translation>Up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="57"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="60"/>
         <source>Down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the down button of the remote&apos;s d-pad</extracomment>
         <translation>Down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="59"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="62"/>
         <source>Left</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the left button of the remote&apos;s d-pad</extracomment>
         <translation>Left</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="61"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="64"/>
         <source>Right</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the right button of the remote&apos;s d-pad</extracomment>
         <translation>Right</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="63"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="66"/>
         <source>OK</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the middle button of the remote&apos;s d-pad</extracomment>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="65"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="68"/>
         <source>Volume up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the VOLUME + button of the remote</extracomment>
         <translation>Volume up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="67"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="70"/>
         <source>Volume down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the VOLUME - button of the remote</extracomment>
         <translation>Volume down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="69"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="72"/>
         <source>Channel up</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the CHANNEL + button of the remote</extracomment>
         <translation>Channel up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="71"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="74"/>
         <source>Channel down</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the CHANNEL - button of the remote</extracomment>
         <translation>Channel down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="73"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="76"/>
         <source>Mute</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the MUTE button of the remote</extracomment>
         <translation>Mute</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="75"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="78"/>
         <source>Previous</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the PREV (previous track) button of the remote</extracomment>
         <translation>Previous</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="77"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="80"/>
         <source>Play</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the PLAY / pause button of the remote</extracomment>
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="79"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="82"/>
         <source>Next</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the NEXT (next track) button of the remote</extracomment>
         <translation>Next</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="81"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="84"/>
         <source>Stop</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the STOP button of the Remote 3</extracomment>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="83"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="86"/>
         <source>Record</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the RECORD button of the Remote 3</extracomment>
         <translation>Record</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="85"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="88"/>
         <source>Menu</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the MENU button of the Remote 3</extracomment>
         <translation>Menu</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="87"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="90"/>
         <source>Red</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the red colour button of the Remote Two</extracomment>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="89"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="92"/>
         <source>Green</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the green colour button of the Remote Two</extracomment>
         <translation>Green</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="91"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="94"/>
         <source>Yellow</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the yellow colour button of the Remote Two</extracomment>
         <translation>Yellow</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="93"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="96"/>
         <source>Blue</source>
         <comment>remote button</comment>
         <extracomment>Web view settings, Buttons: the blue colour button of the Remote Two</extracomment>
         <translation>Blue</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="102"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="105"/>
         <source>Zoom in</source>
         <extracomment>Web view settings, Buttons: the button zooms the web page in one step</extracomment>
         <translation>Zoom in</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="104"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="107"/>
         <source>Zoom out</source>
         <extracomment>Web view settings, Buttons: the button zooms the web page out one step</extracomment>
         <translation>Zoom out</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="106"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="109"/>
         <source>Reset zoom</source>
         <extracomment>Web view settings, Buttons: the button sets the zoom of the web page back to the web view&apos;s zoom</extracomment>
         <translation>Reset zoom</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="108"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="111"/>
         <source>Scroll up</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page up a little</extracomment>
         <translation>Scroll up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="110"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="113"/>
         <source>Scroll down</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page down a little</extracomment>
         <translation>Scroll down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="112"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="115"/>
         <source>Page up</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page up by one screen</extracomment>
         <translation>Page up</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="114"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="117"/>
         <source>Page down</source>
         <extracomment>Web view settings, Buttons: the button scrolls the web page down by one screen</extracomment>
         <translation>Page down</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="116"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="119"/>
         <source>Top of the page</source>
         <extracomment>Web view settings, Buttons: the button scrolls to the top of the web page</extracomment>
         <translation>Top of the page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="118"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="121"/>
         <source>Bottom of the page</source>
         <extracomment>Web view settings, Buttons: the button scrolls to the bottom of the web page</extracomment>
         <translation>Bottom of the page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="120"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="123"/>
         <source>Back</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button goes back to the previous web page</extracomment>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="122"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="125"/>
         <source>Forward</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button goes forward to the next web page in the history</extracomment>
         <translation>Forward</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="124"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="127"/>
         <source>Back or close</source>
         <extracomment>Web view settings, Buttons: the button goes back to the previous web page, or closes the web view on the first page</extracomment>
         <translation>Back or close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="126"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="129"/>
         <source>Reload</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button loads the web page again</extracomment>
         <translation>Reload</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="128"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="131"/>
         <source>Stop loading</source>
         <extracomment>Web view settings, Buttons: the button stops loading the web page</extracomment>
         <translation>Stop loading</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="130"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="133"/>
         <source>Close</source>
         <comment>web page</comment>
         <extracomment>Web view settings, Buttons: the button closes the web view</extracomment>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="132"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="135"/>
+        <source>Go to the home screen</source>
+        <extracomment>Web view settings, Buttons: the button closes the web view, and the activity or other screen below it, and shows the home screen</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="137"/>
         <source>Show or hide navigation</source>
         <extracomment>Web view settings, Buttons: the button shows or hides the bar with Back, Forward, Reload and Close</extracomment>
         <translation>Show or hide navigation</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="134"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="139"/>
         <source>Next element</source>
         <extracomment>Web view settings, Buttons: the button moves the focus to the next element of the web page, like the Tab key</extracomment>
         <translation>Next element</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="136"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="141"/>
         <source>Previous element</source>
         <extracomment>Web view settings, Buttons: the button moves the focus to the previous element of the web page, like Shift+Tab</extracomment>
         <translation>Previous element</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="138"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="143"/>
         <source>Nothing</source>
         <extracomment>Web view settings, Buttons: the button does nothing in a full-screen web page</extracomment>
         <translation>Nothing</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="153"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="158"/>
         <source>Sends %1</source>
         <extracomment>Web view settings, Buttons: the button sends this key to the web page; %1 is the name of the key a web page receives (for example ArrowUp or ChannelUp), not translated</extracomment>
         <translation>Sends %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="156"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="161"/>
         <source>Normal function</source>
         <extracomment>Web view settings, Buttons: the button keeps its function without the web page, e.g. the button mapping of the activity</extracomment>
         <translation>Normal function</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="172"/>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="214"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="177"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="222"/>
         <source>Default</source>
         <extracomment>Web view settings, Buttons: second line of the default action in the list of actions of a button
 ----------
@@ -4986,22 +4999,28 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Default</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="184"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="192"/>
         <source>Send key to page</source>
         <extracomment>Web view settings, Buttons: the last entry of the list of actions of a button: opens the list of the keys the button can send to the web page</extracomment>
         <translation>Send key to page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="221"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="229"/>
         <source>Key for %1</source>
         <extracomment>Web view settings, Buttons: title of the list of keys a button can send to the web page; %1 is the name of the button</extracomment>
         <translation>Key for %1</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="298"/>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="306"/>
         <source>What the buttons do in a full-screen web page, for all web views. A web view can change single buttons.</source>
         <extracomment>Web view settings, Buttons: the text above the list of the remote&apos;s buttons</extracomment>
         <translation>What the buttons do in a full-screen web page, for all web views. A web view can change single buttons.</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebViewButtons.qml" line="347"/>
+        <source>Press and hold Home to always close the web page and go to the home screen, also when Home is sent to the page.</source>
+        <extracomment>Web view settings, Buttons: the text below the list of the remote&apos;s buttons</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5287,19 +5306,19 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>Webview</name>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="409"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="420"/>
         <source>The web page closed itself</source>
         <extracomment>Notification when the web page shown in the user interface closed itself (window.close())</extracomment>
         <translation>The web page closed itself</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="433"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="444"/>
         <source>This remote cannot show web pages</source>
         <extracomment>Fullscreen web view of a web view entity, on a remote whose firmware cannot show web pages</extracomment>
         <translation>This remote cannot show web pages</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="435"/>
+        <location filename="../../src/qml/components/entities/webview/deviceclass/Webview.qml" line="446"/>
         <source>The web page has no valid address</source>
         <extracomment>Fullscreen web view of a web view entity whose web address is missing or invalid</extracomment>
         <translation>The web page has no valid address</translation>

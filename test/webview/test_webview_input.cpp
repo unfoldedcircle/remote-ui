@@ -410,6 +410,7 @@ void testWebViewInput::pageKeysByName_data() {
     QTest::newRow("BrowserForward") << QStringLiteral("BrowserForward") << 0x1008ff27u << 167u;
     QTest::newRow("BrowserRefresh") << QStringLiteral("BrowserRefresh") << 0x1008ff29u << 181u;
     QTest::newRow("BrowserStop") << QStringLiteral("BrowserStop") << 0x1008ff28u << 136u;
+    QTest::newRow("BrowserHome") << QStringLiteral("BrowserHome") << 0x1008ff18u << 180u;
     // XF86Close is also KEY_CLOSE's keysym: Exit needs KEY_EXIT's keycode
     QTest::newRow("Exit") << QStringLiteral("Exit") << 0x1008ff56u << 182u;
     QTest::newRow("AudioVolumeUp") << QStringLiteral("AudioVolumeUp") << 0x1008ff13u << 123u;
