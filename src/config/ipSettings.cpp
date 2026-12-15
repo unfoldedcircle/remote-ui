@@ -885,8 +885,9 @@ void IpSettings::setActiveField(const QString& field) {
 
 QVariantList IpSettings::getQuickPicks() const {
     QVariantList picks;
-    auto         pick = [&picks](const QString& label, const QString& value) {
-        picks.append(QVariantMap{{"label", label}, {"value", value}});
+    // emptyOnly: offered while the field is empty ("Use gateway" for a DNS server)
+    auto pick = [&picks](const QString& label, const QString& value, bool emptyOnly = false) {
+        picks.append(QVariantMap{{"label", label}, {"value", value}, {"emptyOnly", emptyOnly}});
     };
 
     if (m_activeField == QLatin1String("netmask")) {
@@ -905,13 +906,13 @@ QVariantList IpSettings::getQuickPicks() const {
     } else if (m_activeField.startsWith(QLatin1String("formDns."))) {
         if (ipv4::checkGateway(m_gateway.trimmed(), m_address.trimmed(), m_netmask.trimmed()) == ipv4::Error::None) {
             //: IP settings, numeric keypad: quick pick that fills in the gateway as the DNS server
-            pick(tr("Use gateway"), m_gateway.trimmed());
+            pick(tr("Use gateway"), m_gateway.trimmed(), true);
         }
     } else if (m_activeField.startsWith(QLatin1String("dns."))) {
         quint32 gateway = 0;
         if (ipv4::parse(m_inEffect.gateway, &gateway)) {
             //: IP settings, numeric keypad: quick pick that fills in the gateway as the DNS server
-            pick(tr("Use gateway"), m_inEffect.gateway);
+            pick(tr("Use gateway"), m_inEffect.gateway, true);
         }
     }
 

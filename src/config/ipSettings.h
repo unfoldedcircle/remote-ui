@@ -74,7 +74,7 @@ class IpSettings : public QObject {
     Q_PROPERTY(QString changeGateway READ getChangeGateway NOTIFY changed)
     Q_PROPERTY(QString previousAddress READ getPreviousAddress NOTIFY changed)
 
-    // the field the numeric keypad edits, and its quick picks: a list of maps with `label` and `value`
+    // the field the numeric keypad edits, and its quick picks: a list of maps with `label`, `value` and `emptyOnly`
     Q_PROPERTY(QString activeField READ getActiveField WRITE setActiveField NOTIFY changed)
     Q_PROPERTY(QVariantList quickPicks READ getQuickPicks NOTIFY changed)
 
