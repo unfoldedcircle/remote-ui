@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QMetaEnum>
 #include <QObject>
+#include <QSet>
 #include <QSharedPointer>
 #include <QTimer>
 #include <QWebSocket>
@@ -95,6 +96,21 @@ class Api : public QObject {
     static Profile parseProfileChange(const QVariantMap &msgData);
 
     /**
+     * @brief Parse a network configuration: the `network` object of the `get_config` answer and of a
+     * `configuration_change` event, and the `msg_data` of a `network_cfg` answer.
+     *
+     * Fields are read as they are present: a missing capability list (`ipv4_types`, `ipv6_types`) and a missing
+     * `ipv4_apply` stay empty, so the receiver can keep its value; a missing server list is empty, which is automatic.
+     */
+    static cfgNetwork parseNetworkCfg(const QVariantMap& network);
+
+    /**
+     * @brief Parse the IPv4 configuration in effect, the `ipv4` object of the WiFi status and of a `network_change`
+     * event. An object without an address is not valid.
+     */
+    static Ipv4Status parseIpv4Status(const QVariantMap& ipv4);
+
+    /**
      * @brief Whether a `power_mode_change` event reports a resume from a suspend: its `wakeup` flag, which the core
      * only ever sends as true, together with mode NORMAL (core-api PowerModeChangeEvent).
      */
@@ -180,8 +196,16 @@ class Api : public QObject {
     int getLocalizationCountries();
     int getLocalizationLanguages();
     void setLocalizationLanguages(int reqId, QString version, QVariantList languages);
+    // answered with respNetworkCfg()
     int getNetworkCfg();
     int setNetworkCfg(bool bluetoothEnabled, bool wifiEnabled, bool wowlanEnabled, QString band, int scanIntervalSec);
+    /**
+     * @brief Change the IP settings of the WiFi interface: `set_network_cfg` with the given fields of `wifi` only.
+     *
+     * Answered with respNetworkCfg(), never with a success of onResult(): a change of the address is accepted with
+     * 202 and applied afterwards.
+     */
+    int setNetworkIpCfg(const QVariantMap& wifi);
     int getPowerSavingCfg();
     int setPowerSavingCfg(int wakeupSensitivity, int displayOffSec, int standbySec);
     int getProfileCfg();
@@ -519,6 +543,14 @@ class Api : public QObject {
 
     void respWebviewCfg(int reqId, int code, core::cfgWebview config);
 
+    /**
+     * @brief The answer of getNetworkCfg() and setNetworkIpCfg(), once per request: the configuration for 200 and 202,
+     * otherwise the error name of the core (`msg_data.code`), its message and its `errors[]` as a list of maps with
+     * `field` and `message`. A request without an answer ends with 408.
+     */
+    void respNetworkCfg(int reqId, int code, QString errorName, QString message, QVariantList errors,
+                        core::cfgNetwork config);
+
     // event signals
  signals:
     void connected();
@@ -594,6 +626,8 @@ class Api : public QObject {
     void resumedFromSuspend();
     void batteryStatusChanged(int capacitiy, bool powerSupply, PowerEnums::PowerStatus powerStatus);
     void wifiEventChanged(WifiEvent::Enum event);
+    // the network_change event: online with the IPv4 configuration in effect, or offline with none
+    void networkChanged(bool online, core::Ipv4Status ipv4);
 
     void assistantEventReady(QString entityId, int sessionId);
     void assistantEventSttResponse(QString entityId, int sessionId, QString text);
@@ -648,6 +682,8 @@ class Api : public QObject {
     void                 removeRequestTimer(int requestId);
     int                  m_requestTimeout;
     QHash<int, QTimer *> m_timeoutTimers;
+    // requests answered with respNetworkCfg(), until their answer or time-out
+    QSet<int> m_networkCfgRequests;
 
     // processing response
  private:
@@ -678,6 +714,7 @@ class Api : public QObject {
     void processResponseGroups(int reqId, int code, QVariant msgData);
 
     void processResponseConfig(int reqId, int code, QVariant msgData);
+    void processResponseNetworkCfg(int reqId, int code, QVariant msgData);
     void processResponseVoiceAssistants(int reqId, int code, QVariant msgData);
     void processResponseTimeZoneNames(int reqId, int code, QVariant msgData);
     void processResponseLocalizationCountires(int reqId, int code, QVariant msgData);
@@ -717,6 +754,7 @@ class Api : public QObject {
     void processWarning(QVariant msgData);
     void processEntityChange(QVariant msgData);
     void processWifiChange(QVariant msgData);
+    void processNetworkChange(QVariant msgData);
     void processConfigChange(QVariant msgData);
 
     void processProfileChange(QVariant msgData);

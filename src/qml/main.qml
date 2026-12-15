@@ -870,6 +870,8 @@ ApplicationWindow {
                     keyboardInput.inputValue = obj.inputValue;
                     keyboardInput.inputField.placeholderText = obj.inputField.placeholderText;
                     keyboardInput.inputField.inputMethodHints = obj.inputField.inputMethodHints;
+                    // the limits of the field (an IPv4 address) hold while typing in the overlay as well
+                    keyboardInput.inputField.validator = obj.inputField.validator;
                     keyboardInput.errorMsg = obj.errorMsg;
                     keyboardInput.password = obj.password;
 
@@ -888,10 +890,31 @@ ApplicationWindow {
                 }
             }
 
+            // OK, or "Next" of the numeric keypad: a field with a next field of its form (InputField.nextField)
+            // continues there, any other field closes the keyboard as before
+            function next() {
+                const target = keyboardInputField.originObj ? keyboardInputField.originObj.nextField : null;
+                if (!target) {
+                    keyboard.hide();
+                    return;
+                }
+                keyboardInputField.hide();
+                // deferred: the key press is still on its way to the focused field (docs/key-navigation.md, section 1).
+                // A field of a page that manages its focus opens the overlay itself (openKeyboard()).
+                Qt.callLater(function() {
+                    if (typeof target.openKeyboard === "function") {
+                        target.openKeyboard();
+                    } else {
+                        target.focus();
+                    }
+                });
+            }
+
             function hide() {
                 if (keyboardInputField.state === "visible") {
                     console.debug("Hide input");
                     keyboardInputField.originObj.inputValue = keyboardInput.inputValue;
+                    keyboardInputField.originObj.edited();
 
                     keyboardInputField.state = "hidden";
                     keyboardInputLabel.visible = false;
@@ -923,8 +946,12 @@ ApplicationWindow {
                     to: "visible"
                     SequentialAnimation {
                         PropertyAnimation { target: keyboardInputField; properties: "visible"; duration: 0 }
-                        PropertyAnimation { target: keyboardInputField; properties: "anchors.topMargin, opacity"; easing.type: Easing.OutExpo; duration: 300 }
+                        // The input as soon as the overlay is visible (the input controller skips hidden owners), before
+                        // its field takes the focus: a settings page that manages its focus (ButtonNavigation.manageFocus)
+                        // would take the focus back while it still owns the input, and park it when it loses the input
+                        // later, which hides the input method and closes this overlay again.
                         ScriptAction { script: buttonNavigation.takeControl() }
+                        PropertyAnimation { target: keyboardInputField; properties: "anchors.topMargin, opacity"; easing.type: Easing.OutExpo; duration: 300 }
                     }
                 }
             ]
@@ -944,7 +971,7 @@ ApplicationWindow {
                     },
                     "DPAD_MIDDLE": {
                         "pressed": function() {
-                            keyboard.hide();
+                            keyboardInputField.next();
                         }
                     }
                 }

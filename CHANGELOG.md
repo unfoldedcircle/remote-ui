@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Settings > Wifi & Bluetooth has an "IP settings" page: the remote can use a static IPv4 address instead of DHCP,
+  manual DNS servers, time servers and a search domain, and IPv6 can be switched off. The page shows the address the
+  remote uses, takes it over as the static address with one press, and checks every value at its field. Address
+  fields get a numeric keypad with quick picks for the subnet mask, the gateway and the DNS server. A new address is
+  applied after "Save"; the remote checks that the gateway answers and goes back to the previous settings when it
+  does not. Requires a core with the IP settings (firmware 2.16.0 at the earliest).
 - Slovak user interface translation and on-screen keyboard layout.
 - Settings > User interface has a "Dim icons when off" switch. When turned off, the icons on the main screen are no
   longer dimmed while they are off, only while they are unavailable. It is on by default and stored on the remote

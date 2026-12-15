@@ -92,7 +92,9 @@ settings would hide the common one.
 `uc::IpSettings` (`src/config/ipSettings.h/.cpp`), a QML singleton: the stored configuration,
 the edited values of the three pages, a `dirty` and a `valid` flag, the error of each field, the
 request built from the difference, and the state of a change (`Idle`, `Saving`, `Applying`,
-`Applied`, `Failed`, `Busy`). The rules are free functions in `src/config/ipValidation.h/.cpp`
+`Applied`, `Failed`). A change that is pending elsewhere (`BUSY`, or `PENDING` in a configuration
+change) is a `blocked` flag next to the state, not a state: it can begin and end in any state of
+this UI's own change. The rules are free functions in `src/config/ipValidation.h/.cpp`
 (parse an address, mask to prefix length, usable range of a subnet, host name) without Qt Quick,
 so they are tested alone (ADR 0009, ADR 0012). QML binds to the singleton and holds no rule.
 Alternative: validation in QML next to the fields; rejected by ADR 0012.
@@ -106,10 +108,15 @@ Alternative: validation in QML next to the fields; rejected by ADR 0012.
 - Its answer is delivered with a new signal that carries the request id, `code`, the error name
   (`msg_data.code`), the message, `errors[]` and, for `200` and `202`, the parsed configuration.
   `onResult` is not changed: `202` stays a failure for every other request.
-- `Config` adopts the IP fields from every network configuration it receives, so the entry row
-  and the pages follow a change made in the web configurator. A field missing from a
-  `configuration_change` keeps its value: the core-simulator sends each change twice, first
-  without `ipv4_apply` and the capability lists, then complete (task 1.2).
+- `IpSettings` adopts the IP fields from every network configuration it receives (the
+  configuration of `Api`, `configuration_change` and the `network_cfg` answers), so the entry
+  row and the pages follow a change made in the web configurator. `Config` is not changed: the
+  IP state stays in one place, and nothing else reads it (implementation, task 3.5).
+- Missing fields: `ipv4_apply`, `ipv4_types`, `ipv6_types`, `ipv4_type` and `ipv6_type` keep
+  their value when a `configuration_change` lacks them: the core-simulator sends each change
+  twice, first without `ipv4_apply` and the capability lists, then complete (task 1.2). The
+  server lists and `ipv4` do not: the Core-API schema says that an empty or missing list means
+  automatic, and a missing `ipv4` means no stored static configuration (implementation).
 
 Unknown values of `ipv4_type`, `ipv6_type`, `ipv4_apply.state` and `ipv4_apply.error` are kept
 as strings and shown by a fallback (ADR 0018): an unknown mode is shown as its name with both
@@ -117,7 +124,10 @@ options unselected, an unknown error like `OS_ERROR`.
 
 ### D5: The values in effect come from the WiFi status and from network_change
 
-`WifiStatus` gets an optional `ipv4`; `Wifi` exposes it as one `Q_GADGET` property. A handler
+`WifiStatus` gets an optional `ipv4`; `Wifi` exposes it as one property, a `QVariantMap` with
+`source`, `address`, `netmask`, `gateway` and the three lists, empty while there is no address
+(implementation: a map instead of a `Q_GADGET`, since `structs.h` is not run through moc and
+the tests would need it in their build). A handler
 for `network_change` takes `ipv4` of an `ONLINE` event and clears it otherwise. `Wifi` also
 requests the status when `IpSettings` reports an outcome. The existing `ipAddress` property is
 not changed. Alternative: poll the status while the page is open; rejected, the event exists and
@@ -149,7 +159,9 @@ configuration whose `ipv4_apply.state` is present and not `PENDING` is the outco
 `ipv4_apply` is not, see D4); the UI does not compare
 time stamps, because the core refuses every other change while one is pending. A single-shot
 timer of 20 s sends `get_network_cfg` once when no event arrived; when that answer is still
-`PENDING` or fails, the wait ends with the "Not applied" warning of an unknown reason. The
+`PENDING` or fails, the wait ends with the "Not applied" warning of an unknown reason. An
+unknown `ipv4_apply.state` is not an outcome either: it is waited out like `PENDING`, and the
+20 s read decides (implementation). The
 applying screen is `LoadingScreen` with a title and a message, which it gets as optional
 properties; it has no cancel action because the core cannot abort a change.
 
@@ -161,9 +173,16 @@ configuration and no dialog (the state is `FAILED` or `APPLIED` without a reques
 `Failed` shows the warning with the reason (spec). "Edit" restores the kept request into the
 form. "Apply anyway" and "Use it anyway…" open the same confirmation; confirming sends the kept
 request plus `ipv4_force: true`, which the core answers `202` and applies without check and
-rollback. The warning needs two actions where the notification component has one: the
-component is extended, or the warning becomes a dialog of the IP settings page; the task
-decides after reading the component.
+rollback. The warning needs two actions where the notification component has one.
+
+Decided (task 4.4): a dialog of the IP settings pages, `IpSettingsDialog.qml`, on
+`FormDialog`: title, message, an optional value in the value role, and up to two buttons
+(secondary left, primary right). It serves "Not applied", "Apply without checking?" (starts
+on Cancel, the confirming button is destructive), "Reconnect WiFi?" and the applied screen,
+which has no button and closes after 3 s or on any key. The actionable notification is not
+extended: it is shared by every notification, and the IP settings are its only user of a
+second action. The applied screen follows the address in effect while it is open: with DHCP
+the address arrives with `network_change` about 0.5 s after the outcome.
 
 ### D9: Refusals are mapped by error name
 
@@ -183,7 +202,22 @@ where the core is stricter than the UI.
 A `numbers` layout in the fallback layout folder (0–9, ".", backspace, "Next", hide) in the
 existing style, selected by `Qt.ImhFormattedNumbersOnly` on address fields, registered in
 `keyboard.qrc`. The quick picks are a row of the layout that the focused field fills through
-`IpSettings`. The limits (three dots, 255) are an input validator on the field, so they hold
+`IpSettings`; a pick replaces the text of the overlay's field (`InputContext.inputItem`), and
+"Use gateway" is shown for an empty field only. "Next" is a plain `Key` with `Qt.Key_Return`
+and the label "Next" (implementation, instead of the `EnterKey` of the prototype, which needs
+an `EnterKeyAction` on every field); the overlay passes Return on as OK, which moves to the
+field's `nextField`.
+
+Fields and the overlay (implementation): on the IP settings pages the d-pad stops on a field's
+frame and OK or a tap opens the overlay; the text input of the page's field never takes the
+focus. The overlay is used by no other field of the app (every other `InputField` sets
+`moveInput: false`), and on a page that manages its focus (`ButtonNavigation.manageFocus`) it
+closed itself again: the page took the focus back to the text input while it still owned the
+input, and parked the focus when the overlay took the input at the end of its animation, which
+hid the input method and closed the overlay. The overlay now takes the input as soon as it is
+visible, before its field takes the focus, and "Next" opens the overlay for the next field
+through the field (`openKeyboard()`). When the overlay closes, the field's frame takes the
+focus back, so the d-pad continues from there. The limits (three dots, 255) are an input validator on the field, so they hold
 for a pasted or programmatic value as well. Typing stays touch only, as the design system
 records for every text field; the d-pad moves between the fields. Alternative: the PIN key pad
 component; rejected, it is not an input method, so the field overlay, the focus handling and
@@ -216,7 +250,9 @@ on the device alike, so the desktop result holds for the device (maintainer, 202
 
 `InputField` gets a property for a persistent error next to `showError()`: border and caption
 stay while it is set, the 2 s reset applies to `showError()` only. The haptic error is played
-when the error appears, not on every validation.
+when the error appears, not on every validation. A persistent error may take three lines (the
+range of usable addresses does not fit in two); the host leaves room for it
+(`persistentErrorHeight`).
 
 ### D12: Texts
 

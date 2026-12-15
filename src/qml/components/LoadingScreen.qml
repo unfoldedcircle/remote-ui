@@ -24,6 +24,11 @@ Popup {
     property var failureCallback
     property int yOffset
 
+    // Optional texts under the animation: what is waited for and how long it takes. Set them before start(); they are
+    // cleared when the screen closes, so the next wait starts without them.
+    property string title: ""
+    property string message: ""
+
     /**
       CANCELLABLE WAIT
       A wait that may take as long as an external party needs (an integration driver working on a
@@ -330,6 +335,35 @@ Popup {
         }
     }
 
+    Column {
+        width: parent.width - 40
+        anchors { top: circleContainer.bottom; topMargin: 40; horizontalCenter: parent.horizontalCenter }
+        spacing: 20
+        opacity: gradient.opacity
+        visible: loadingScreenBase.title !== "" || loadingScreenBase.message !== ""
+
+        Text {
+            width: parent.width
+            visible: text !== ""
+            text: loadingScreenBase.title
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            color: colors.textPrimary
+            font: fonts.title()
+        }
+
+        Text {
+            width: parent.width
+            visible: text !== ""
+            text: loadingScreenBase.message
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            color: colors.textPrimary
+            font: fonts.prose()
+            lineHeight: fonts.proseLineHeight
+        }
+    }
+
     MouseArea {
         id: blockingMouseArea
         anchors.fill: parent
@@ -382,6 +416,8 @@ Popup {
         target: gradient; properties: "opacity"; to: 0; easing.type: Easing.OutExpo; duration: 300
         onFinished: {
             loadingScreenBase.close();
+            loadingScreenBase.title = "";
+            loadingScreenBase.message = "";
             if (stopCallback) {
                 stopCallback();
                 stopCallback = null;

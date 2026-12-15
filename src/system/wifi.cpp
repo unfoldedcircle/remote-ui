@@ -34,6 +34,8 @@ Wifi::Wifi(core::Api *core, QObject *parent) : QObject(parent), m_core(core) {
         getAllWifiNetworks();
     });
     QObject::connect(m_core, &core::Api::wifiEventChanged, this, &Wifi::onWifiEventChanged);
+    QObject::connect(m_core, &core::Api::networkChanged, this,
+                     [this](bool online, core::Ipv4Status ipv4) { setIpv4(online ? ipv4 : core::Ipv4Status()); });
 }
 
 Wifi::~Wifi() { s_instance = nullptr; }
@@ -115,6 +117,9 @@ void Wifi::getWifiStatus() {
             // success
             m_mac = wifiStatus.address;
             emit macAddressChanged();
+
+            // a status without ipv4 has no IPv4 configuration in effect
+            setIpv4(wifiStatus.ipv4);
 
             if (wifiStatus.wpaState == core::WifiEnums::WpaState::COMPLETED) {
                 const Security::Enum security = securityFromKeyManagement(wifiStatus.keyManagement);
@@ -508,6 +513,24 @@ void Wifi::wifiCommand(core::WifiEnums::WifiCmd command) {
             // fail
             qCWarning(lcHwWifi()) << "Error executing command:" << code << message;
         });
+}
+
+QVariantMap Wifi::getIpv4() const {
+    if (!m_ipv4.valid) {
+        return QVariantMap();
+    }
+    return QVariantMap{
+        {"source", m_ipv4.source},         {"address", m_ipv4.address},       {"netmask", m_ipv4.netmask},
+        {"gateway", m_ipv4.gateway},       {"dnsServers", m_ipv4.dnsServers}, {"searchDomains", m_ipv4.searchDomains},
+        {"ntpServers", m_ipv4.ntpServers},
+    };
+}
+
+void Wifi::setIpv4(const core::Ipv4Status& ipv4) {
+    if (m_ipv4 != ipv4) {
+        m_ipv4 = ipv4;
+        emit ipv4Changed();
+    }
 }
 
 QObject *Wifi::qmlInstance(QQmlEngine *engine, QJSEngine *scriptEngine) {

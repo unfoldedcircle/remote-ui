@@ -146,6 +146,9 @@ class Wifi : public QObject {
     Q_PROPERTY(bool isConnected READ getIsConnected NOTIFY isConnectedChanged)
     Q_PROPERTY(QObject *currentNetwork READ getCurrentNetwork NOTIFY currentNetworkChanged)
     Q_PROPERTY(QString ipAddress READ getIpAddress NOTIFY ipAddressChanged)
+    // the IPv4 configuration in effect: source, address, netmask, gateway, dnsServers, searchDomains, ntpServers;
+    // empty while the remote has no IPv4 address
+    Q_PROPERTY(QVariantMap ipv4 READ getIpv4 NOTIFY ipv4Changed)
     Q_PROPERTY(QString macAddress READ getMac NOTIFY macAddressChanged)
     Q_PROPERTY(QList<WifiNetwork *> networkList READ getNetworkList NOTIFY networkListChanged)
     Q_PROPERTY(QList<WifiNetwork *> knownNetworkList READ getKnownNetworkList NOTIFY knownNetworkListChanged)
@@ -160,6 +163,8 @@ class Wifi : public QObject {
     bool                 getIsConnected() { return m_isConnected; }
     QObject             *getCurrentNetwork() { return m_currentNetwork; }
     QString              getIpAddress() { return m_ipAddress; }
+    QVariantMap          getIpv4() const;
+    core::Ipv4Status     getIpv4Status() const { return m_ipv4; }
     QString              getMac() { return m_mac; }
     QList<WifiNetwork *> getNetworkList();
     QList<WifiNetwork *> getKnownNetworkList();
@@ -207,6 +212,7 @@ class Wifi : public QObject {
  signals:
     void isConnectedChanged();
     void ipAddressChanged();
+    void ipv4Changed();
     void macAddressChanged();
     void currentNetworkChanged();
     void networkListChanged();
@@ -226,6 +232,7 @@ class Wifi : public QObject {
     WifiNetwork *m_currentNetwork = nullptr;
     QString      m_ipAddress;
     QString      m_mac;
+    core::Ipv4Status m_ipv4;
 
     QHash<QString, WifiNetwork *> m_networkList;
     QHash<QString, WifiNetwork *> m_knownNetworkList;
@@ -238,6 +245,7 @@ class Wifi : public QObject {
 
  private slots:
     void onWifiEventChanged(core::WifiEvent::Enum wifiEvent);
+    void setIpv4(const core::Ipv4Status& ipv4);
 };
 
 }  // namespace hw
