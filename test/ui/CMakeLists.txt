@@ -155,6 +155,7 @@ add_executable (testMediaPlayerEntity
     "test_media_player_entity.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/entityScreens.cpp"
     "../../src/ui/entity/entity.cpp"
     "../../src/ui/imageDecoder.cpp"
@@ -246,6 +247,20 @@ target_link_libraries(testCommandRetryPolicy
     Qt5::Test
     )
 
+add_executable (testMediaPosition
+    "test_media_position.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
+    )
+
+add_test(NAME testMediaPosition
+         COMMAND testMediaPosition)
+
+target_link_libraries(testMediaPosition
+    PUBLIC
+    Qt5::Core
+    Qt5::Test
+    )
+
 # the entity classes are QML items: uc::ui::entity::Light derives from QQuickPaintedItem
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Quick REQUIRED)
 
@@ -286,6 +301,7 @@ add_executable (testEntityController
     "../../src/ui/entity/macro.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/select.cpp"
@@ -333,7 +349,12 @@ target_link_libraries(testEntityController
 add_executable (testUiEntities
     "test_entities.cpp"
     "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/select.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
     "../../src/util.cpp"
     "../../src/logging.cpp"
     "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
@@ -342,11 +363,14 @@ add_executable (testUiEntities
 add_test(NAME testUiEntities
          COMMAND testUiEntities)
 
+# the media player downloads its artwork (Network), the artwork cache is a QML image provider (Quick)
 target_link_libraries(testUiEntities
     PUBLIC
     Qt5::Core
     Qt5::Gui
+    Qt5::Network
     Qt5::Qml
+    Qt5::Quick
     Qt5::Test
     )
 
@@ -418,6 +442,7 @@ add_executable (testEntityScreens
     "../../src/ui/entity/macro.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/select.cpp"
@@ -585,6 +610,7 @@ add_executable (testScreenStack
     "../../src/ui/entity/activity.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/entityScreens.cpp"
     "../../src/ui/imageDecoder.cpp"
@@ -752,6 +778,7 @@ add_executable (testWebviewController
     "../../src/ui/entity/macro.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/select.cpp"
@@ -805,6 +832,7 @@ add_executable (testToggleFeature
     "../../src/ui/entity/light.cpp"
     "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/switch.cpp"
     "../../src/ui/entity/entityScreens.cpp"
