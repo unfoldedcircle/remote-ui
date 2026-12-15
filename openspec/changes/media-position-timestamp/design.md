@@ -21,6 +21,11 @@ Current State Analysis against commit `e833136` (`main`, 2026-12-15).
   (`entityController.cpp:213`) and for five answers that load entities (`:356`, `:515`, `:733`,
   `:853`, `:907`), without telling the entity which. The constructor applies the attributes in map
   order, state not last (`mediaPlayer.cpp:168-172`).
+- **Tests.** `testEntityController::mediaPlayer_positionTimer_onlyAnnouncesAChange`
+  (`test/ui/test_entity_controller.cpp:424-456`) sets the position with `updateAttribute` alone and
+  fires the timer for a player that is not Playing. Both stop meaning anything once the position
+  is committed per message and follows the time; the test is rewritten to send its changes through
+  `onEntityChanged` with the state Playing and test clocks.
 - **Readers.** `mediaPosition` is an `int` property (`mediaPlayer.h:270`) read by 7 QML files (39
   uses): the five device class screens, `activity/MediaComponent.qml` and `TouchSliderSeek.qml`.
   They need no change.
@@ -86,13 +91,20 @@ A new unit `MediaPosition` (`src/ui/entity/mediaPosition.{h,cpp}`, no `QObject`,
 in) holds per player: the reported position in milliseconds, its age on arrival, the arrival time
 on the boot clock and whether it advances. `shownSeconds(now, duration)` is
 `floor((reported + age + (now − arrival)) / 1000)` clamped to `0..duration` while advancing, the
-frozen value otherwise. `MediaPlayer` keeps its timer, and the timeout sets `m_mediaPosition` to
+frozen value otherwise. A player advances only while it is Playing and has a duration: with a
+duration of 0 (live content) it shows the reported position, without its age, as the spec's "No
+duration" scenario says; a plain clamp to `0..0` would show 0. `MediaPlayer` keeps its timer, and the timeout sets `m_mediaPosition` to
 that value instead of adding 1. A change of the state to or from Playing freezes or re-anchors at
 the shown value.
 
 The boot clock is `clock_gettime(CLOCK_BOOTTIME)` on Linux and a `QElapsedTimer` elsewhere
 (desktop simulator on macOS). `QElapsedTimer` alone is `CLOCK_MONOTONIC` on Linux, which stands
 still during suspend, while the media plays on.
+
+`MediaPlayer` reads both clocks through two static functions that a unit test replaces with
+`MediaPlayer::setClocksForTest(boot, wall)`, the pattern of `WebViewItem::set...ForTest`. A
+constructor parameter would not do: the constructor commits the first position and is called by
+`EntityController` with the core's data.
 
 Alternative: keep counting ticks and correct only at a report. Rejected: it keeps the drift and
 the standby gap, the two defects that need no timestamp to fix.
@@ -110,12 +122,18 @@ its own. There the anchor is set by this table:
 | new position without a valid timestamp | position, age 0 |
 | only a new valid timestamp | last *reported* position, age from the timestamp |
 | position and timestamp both as reported last | unchanged |
+| only the timestamp reported last | unchanged |
+| only a valid timestamp, no position reported yet | unchanged; the timestamp is remembered |
 | position without any timestamp, equal to the shown one | unchanged (as today) |
 
 "New" is judged against the values reported last, which are kept beside the shown position. The
 age is applied only when the player is Playing after the message. The fourth row is what makes a
 wakeup right: the core answers with the pair it holds, and the anchor's boot clock has counted
 the sleep.
+
+The state Off clears the anchor, the values reported last and the pending values of its own
+message. Today a position in the same message as `off` is cleared, because the state is applied
+last; committing the position after the state must not bring it back.
 
 Alternative: commit with a queued call from `updateAttribute`. Rejected: a synchronous commit
 keeps the unit tests free of an event loop.
@@ -132,8 +150,13 @@ Alternative: learn the clock difference in the UI. Rejected, see Context.
 ### D4: Parsing
 
 `QDateTime::fromString(value, Qt::ISODateWithMs)`; a result with `Qt::LocalTime` (no zone in the
-text) is reinterpreted as UTC. An invalid result is logged once per value in `lcMediaPlayer` and
-treated as missing. The position is read with `toDouble()` and kept in milliseconds; the property
+text) is reinterpreted as UTC. Verified with Qt 5.15.19 by `testMediaPosition`: Home Assistant's
+`2026-12-15T07:30:00.123456+00:00` reads as 07:30:00.123 UTC (Qt takes the first fraction
+digits), `Z`, other offsets and a value without a zone parse as intended. A JSON null (a null
+`QVariant`, as the Core-API client converts it) counts as missing without a log line: the core
+and Home Assistant send null for a player without a position. Any other invalid result is logged
+in `lcMediaPlayer` when it arrives and treated as missing. A `media_position` of null reads as 0,
+as `toInt()` did before. The position is read with `toDouble()` and kept in milliseconds; the property
 stays an `int` of whole seconds.
 
 ## Risks / Trade-offs
@@ -167,7 +190,10 @@ No stored data, no setting, no Core-API change; rollback is a revert.
 Verification target:
 
 - Unit tests (desktop) for `MediaPosition` with injected clocks: every row of D2, a timestamp in
-  the future, a set clock, standby, the clamp, the parser.
+  the future, a set clock, standby, the clamp, the parser (`testMediaPosition`); `MediaPlayer` with
+  test clocks (`testUiEntities`: created Playing with an old timestamp, null values, a malformed
+  timestamp, Off in the same message; `testEntityController`: the commit after the state through
+  `onEntityChanged`, the same pair loaded again, the 1 s refresh).
 - Simulator (`UC_MODEL=DEV` with the core-simulator and its Home Assistant media player template,
   which sets `media_position_updated_at`): start the UI in the middle of a track; reconnect.
 - A real device for what the simulator cannot do: standby and wakeup during playback on both
