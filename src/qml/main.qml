@@ -899,8 +899,15 @@ ApplicationWindow {
                     return;
                 }
                 keyboardInputField.hide();
-                // deferred: the key press is still on its way to the focused field (docs/key-navigation.md, section 1)
-                Qt.callLater(function() { target.focus(); });
+                // deferred: the key press is still on its way to the focused field (docs/key-navigation.md, section 1).
+                // A field of a page that manages its focus opens the overlay itself (openKeyboard()).
+                Qt.callLater(function() {
+                    if (typeof target.openKeyboard === "function") {
+                        target.openKeyboard();
+                    } else {
+                        target.focus();
+                    }
+                });
             }
 
             function hide() {
@@ -939,8 +946,12 @@ ApplicationWindow {
                     to: "visible"
                     SequentialAnimation {
                         PropertyAnimation { target: keyboardInputField; properties: "visible"; duration: 0 }
-                        PropertyAnimation { target: keyboardInputField; properties: "anchors.topMargin, opacity"; easing.type: Easing.OutExpo; duration: 300 }
+                        // The input as soon as the overlay is visible (the input controller skips hidden owners), before
+                        // its field takes the focus: a settings page that manages its focus (ButtonNavigation.manageFocus)
+                        // would take the focus back while it still owns the input, and park it when it loses the input
+                        // later, which hides the input method and closes this overlay again.
                         ScriptAction { script: buttonNavigation.takeControl() }
+                        PropertyAnimation { target: keyboardInputField; properties: "anchors.topMargin, opacity"; easing.type: Easing.OutExpo; duration: 300 }
                     }
                 }
             ]

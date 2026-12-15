@@ -39,7 +39,8 @@ KeyboardLayout {
                 Text {
                     anchors.fill: parent
                     anchors.margins: 4
-                    text: control ? control.displayText : ""
+                    // "255.255.255.0 · /24" breaks before the prefix length, not inside the address
+                    text: control ? control.displayText.replace(" · ", "\n") : ""
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
