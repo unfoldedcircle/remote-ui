@@ -194,12 +194,45 @@ struct cfgLocalization {
     QString measurementUnit;
 };
 
+// The static IPv4 configuration of the WiFi interface (`wifi.ipv4`): used while `ipv4_type` is STATIC and kept stored
+// while it is DHCP. All empty: none is stored.
+struct cfgIpv4 {
+    QString address;
+    QString netmask;
+    QString gateway;
+
+    bool isEmpty() const { return address.isEmpty() && netmask.isEmpty() && gateway.isEmpty(); }
+    bool operator==(const cfgIpv4& other) const {
+        return address == other.address && netmask == other.netmask && gateway == other.gateway;
+    }
+    bool operator!=(const cfgIpv4& other) const { return !(*this == other); }
+};
+
+// The outcome of the last change of the IPv4 configuration (`wifi.ipv4_apply`): PENDING, APPLIED or FAILED with an
+// error. The names are kept as the core sends them (ADR 0018). An empty state: the message did not carry the field.
+struct cfgIpv4Apply {
+    QString state;
+    QString error;
+    QString updatedAt;
+};
+
 struct cfgWifi {
     bool wowlan = false;
     QStringList bands;
     QString band;
     QString ipv4Type;
     int scanIntervalSec = 0;
+
+    // IP settings. The capability lists and ipv4Apply are empty when the message did not carry them; the server
+    // lists are empty for automatic (core-api: "an empty or missing list means automatic").
+    QStringList  ipv4Types;
+    cfgIpv4      ipv4;
+    cfgIpv4Apply ipv4Apply;
+    QStringList  ipv6Types;
+    QString      ipv6Type;
+    QStringList  dnsServers;
+    QStringList  ntpServers;
+    QStringList  searchDomains;
 };
 
 struct cfgNetwork {
@@ -315,6 +348,26 @@ struct SavedNetwork {
     int                     signalLevel = 0;
 };
 
+// The IPv4 configuration in effect on the WiFi interface (`ipv4` of the WiFi status and of the network_change event),
+// whatever its source. Not valid: the interface has no IPv4 address.
+struct Ipv4Status {
+    bool        valid = false;
+    QString     source;  // "DHCP" or "STATIC"
+    QString     address;
+    QString     netmask;
+    QString     gateway;
+    QStringList dnsServers;
+    QStringList searchDomains;
+    QStringList ntpServers;
+
+    bool operator==(const Ipv4Status& other) const {
+        return valid == other.valid && source == other.source && address == other.address && netmask == other.netmask &&
+               gateway == other.gateway && dnsServers == other.dnsServers && searchDomains == other.searchDomains &&
+               ntpServers == other.ntpServers;
+    }
+    bool operator!=(const Ipv4Status& other) const { return !(*this == other); }
+};
+
 struct WifiStatus {
     WifiEnums::WpaState wpaState = {};
     int                 id = 0;
@@ -333,6 +386,7 @@ struct WifiStatus {
     int                 estimatedThroughput = 0;
     int                 snr = 0;
     int                 linkSpeed = 0;
+    Ipv4Status          ipv4;
 };
 
 struct DockConfiguration {
