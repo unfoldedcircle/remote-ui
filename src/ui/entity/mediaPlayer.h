@@ -16,9 +16,12 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <atomic>
+#include <functional>
+#include <optional>
 
 #include "../../core/structs.h"
 #include "entity.h"
+#include "mediaPosition.h"
 
 namespace uc {
 namespace ui {
@@ -90,6 +93,7 @@ class MediaPlayerAttributes : public QObject {
         Muted,
         Media_duration,
         Media_position,
+        Media_position_updated_at,
         Media_type,
         Media_image_url,
         Media_title,
@@ -394,6 +398,10 @@ class MediaPlayer : public Base {
     void sendSimpleCommand(QString command);
     bool updateAttribute(const QString &attribute, QVariant data) override;
     bool updateOptions(QVariant data) override;
+    void attributesApplied() override;
+
+    /// Replaces the boot clock and the wall clock (milliseconds) of all media players; empty functions restore them.
+    static void setClocksForTest(std::function<qint64()> bootClock, std::function<qint64()> wallClock);
 
     void onLanguageChangedTypeSpecific() override;
 
@@ -452,7 +460,12 @@ class MediaPlayer : public Base {
     int                         m_volume;
     bool                        m_muted;
     int                         m_mediaDuration;
+    // the shown position in whole seconds, from m_position
     int                         m_mediaPosition;
+    MediaPosition               m_position;
+    // position and timestamp of the change being applied, committed together in attributesApplied()
+    std::optional<qint64>       m_pendingPositionMs;
+    std::optional<qint64>       m_pendingTimestampMs;
     QString                     m_mediaType;
     QString                     m_mediaImageUrl;
     QString                     m_mediaImage;
@@ -485,6 +498,11 @@ class MediaPlayer : public Base {
 
  private:
     QTimer m_positionTimer;
+
+    static qint64 bootClockMs();
+    static qint64 wallClockMs();
+    // sets m_mediaPosition to the position to show now and announces a change
+    void showPosition();
 
     QNetworkAccessManager m_nam;
     void                  getMediaImageColor(QString imageUrl, quint64 requestId);
