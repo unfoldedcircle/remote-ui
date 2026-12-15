@@ -6,12 +6,15 @@ new fields is fixed: at the earliest firmware 2.16.0 (design.md, Open Questions 
 
 ## 1. Prototypes and answers
 
-- [ ] 1.1 Check whether an existing numeric keypad (a Qt Virtual Keyboard layout, or a keypad
-      of this code base) can serve address fields. If none fits, prototype a `numbers` layout in
-      the fallback layout folder, selected by `Qt.ImhFormattedNumbersOnly`, on the desktop and
-      on a device; other fields keep their layout. Record the result in design.md D10.
-- [ ] 1.2 Check whether the UI's connection receives `network_change`; record it in design.md
-      D5 and Open Questions 2.
+- [x] 1.1 Check whether an existing numeric keypad (a Qt Virtual Keyboard layout, or a keypad
+      of this code base) can serve address fields: none fits. Prototype a `numbers` layout in
+      the fallback layout folder, selected by `Qt.ImhFormattedNumbersOnly`, on the desktop;
+      other fields keep their layout. Recorded in design.md D10.
+- [x] 1.2 Check whether the UI's connection receives `network_change`: it does, without a
+      subscription request (core-simulator with the new fields); recorded in design.md D5 and
+      Open Questions 2.
+- [ ] 1.3 The prototype layout of 1.1 on a device (Remote Two or Remote 3): selected for the
+      address field, other fields keep their layout.
 
 ## 2. Core-API client
 
@@ -22,12 +25,12 @@ new fields is fixed: at the earliest firmware 2.16.0 (design.md, Open Questions 
       `dnsServers`, `ntpServers`, `searchDomains`; `WifiStatus` with the optional `ipv4`.
 - [ ] 2.3 `core.cpp`: one parser for the network configuration, used by `get_config`,
       `configuration_change` and the `network_cfg` response; tests for the new fields, missing
-      fields and unknown values.
+      fields (kept, design D4) and unknown values.
 - [ ] 2.4 `Api::setNetworkIpCfg` and the signal with `code`, error name, message, `errors[]` and
       the configuration; tests for `200`, `202`, `400` with `errors[]`, `409` and a time-out.
       `onResult` unchanged, its tests still pass.
-- [ ] 2.5 `processWifiStatus`: `ipv4`; the `network_change` event (enum, handler, signal) if
-      1.2 says it arrives; tests.
+- [ ] 2.5 `processWifiStatus`: `ipv4`; the `network_change` event (enum, handler, signal; it
+      arrives without a subscription, design D5); tests.
 
 ## 3. IP settings logic
 

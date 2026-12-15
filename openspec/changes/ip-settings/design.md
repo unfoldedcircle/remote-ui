@@ -107,7 +107,9 @@ Alternative: validation in QML next to the fields; rejected by ADR 0012.
   (`msg_data.code`), the message, `errors[]` and, for `200` and `202`, the parsed configuration.
   `onResult` is not changed: `202` stays a failure for every other request.
 - `Config` adopts the IP fields from every network configuration it receives, so the entry row
-  and the pages follow a change made in the web configurator.
+  and the pages follow a change made in the web configurator. A field missing from a
+  `configuration_change` keeps its value: the core-simulator sends each change twice, first
+  without `ipv4_apply` and the capability lists, then complete (task 1.2).
 
 Unknown values of `ipv4_type`, `ipv6_type`, `ipv4_apply.state` and `ipv4_apply.error` are kept
 as strings and shown by a fallback (ADR 0018): an unknown mode is shown as its name with both
@@ -120,6 +122,14 @@ for `network_change` takes `ipv4` of an `ONLINE` event and clears it otherwise. 
 requests the status when `IpSettings` reports an outcome. The existing `ipAddress` property is
 not changed. Alternative: poll the status while the page is open; rejected, the event exists and
 polling costs battery.
+
+Verified (task 1.2): the event reaches the UI's connection without a subscription request. The
+core subscribes a session that authenticates with the UI's API key (role `remote-ui`) to the
+`all` channel; other clients need `subscribe_events` with `network`. Against a core-simulator
+with the new fields, a client that authenticates like the UI (`auth` with the token, nothing
+else) reported `["all"]` from `get_event_subscriptions` and received `network_change` with
+`state: "ONLINE"` and `ipv4` (with `source`) about 0.5 s after each `set_network_cfg`: a DNS
+change (`200`), DHCP to Static and back (`202`). No subscription is added.
 
 ### D6: Save sends the difference
 
@@ -135,7 +145,8 @@ Whether the reconnect question is asked is decided from the same difference: `dn
 ### D7: The outcome is the next state that is not PENDING
 
 After a `202` the singleton keeps the request and goes to `Applying`. The first network
-configuration whose `ipv4_apply.state` is not `PENDING` is the outcome; the UI does not compare
+configuration whose `ipv4_apply.state` is present and not `PENDING` is the outcome (one without
+`ipv4_apply` is not, see D4); the UI does not compare
 time stamps, because the core refuses every other change while one is pending. A single-shot
 timer of 20 s sends `get_network_cfg` once when no event arrived; when that answer is still
 `PENDING` or fails, the wait ends with the "Not applied" warning of an unknown reason. The
@@ -178,8 +189,27 @@ records for every text field; the d-pad moves between the fields. Alternative: t
 component; rejected, it is not an input method, so the field overlay, the focus handling and
 "Next" would be written a second time.
 
-Whether Qt Virtual Keyboard 5.15 picks a custom `numbers` layout from the application's layout
-path for this hint is not verified (Open Questions).
+Checked (task 1.1), nothing existing fits:
+
+- Qt Virtual Keyboard 5.15 maps `Qt.ImhFormattedNumbersOnly` to the layout type `numbers`,
+  `Qt.ImhDigitsOnly` to `digits` and `Qt.ImhDialableCharactersOnly` to `dialpad`. It looks for
+  `<locale>/<type>.qml`, then, if `<locale>/<type>.fallback` exists, for `fallback/<type>.qml`,
+  and otherwise uses `main`, all in the one layout path. The app sets that path to
+  `qrc:/keyboard/layouts`, so the built-in layouts of the plugin are never used. They would not
+  fit either: `numbers` is a calculator pad (brackets, operators, space), and `digits` takes the
+  decimal separator of the locale, a comma in several languages.
+- The PIN `KeyPad` (`src/qml/keypad/KeyPad.qml`) is no input method: it builds its own 4-digit
+  string with fixed 140 px keys and has no ".", so the field overlay, focus handling and "Next"
+  would be written a second time.
+
+Prototype (desktop build, Qt 5.15.19, `en_US`): a `fallback/numbers.qml` registered in
+`keyboard.qrc` is selected for a field with `Qt.ImhFormattedNumbersOnly` through the existing
+field overlay, which copies the hints; text fields shown before and after keep `en_US/main.qml`.
+Findings for the implementation: every locale folder needs a `numbers.fallback` in
+`keyboard.qrc` (five folders have none, and the ten existing ones are not registered); the
+overlay copies `inputMethodHints` but no validator, so the validator is passed on as well; the
+enter key shows a text only with an `EnterKeyAction` on the field, otherwise the style asks for
+an icon it does not ship. On a device the layout is not checked yet (task 1.3).
 
 ### D11: A field error can stay
 
@@ -209,8 +239,9 @@ registration):
   `onResult` is untouched and tested.
 - [The parser refactoring changes the other network fields] → a unit test with the present
   payloads is written before the two copies are merged.
-- [The numeric layout is not selected, or steals the layout of other fields] → prototype first
-  (tasks 1.1); fallback: the main layout with the validator.
+- [The numeric layout is not selected, or steals the layout of other fields] → shown on the
+  desktop prototype (D10), the device check is task 1.3; fallback: the main layout with the
+  validator.
 - [The keyboard covers the field or the quick picks] → the existing field overlay shows the
   value above the keys; the picks are part of the layout.
 - [A new `.qml` or layout missing in a `.qrc`] → fails at runtime only; the tasks list each
@@ -260,13 +291,13 @@ Rollback: revert the pull requests; the core keeps working with the other client
 1. **Core release.** The Core-API fields are not in a released core (AGENTS.md, "Ask First").
    The firmware release is not decided: not 2.15.0, at the earliest 2.16.0 (maintainer,
    2026-12-15). The implementation is merged when the release is fixed.
-2. **`network_change` for the UI.** Answered (maintainer, 2026-12-15): the UI's WebSocket
-   connection is expected to receive the event. Task 1.2 confirms it against a core with the
-   new fields. If it does not arrive, D5 falls back to the WiFi status request after an outcome
-   and on `CONNECTED`.
-3. **Numeric layout.** Task 1.1 first checks whether a numeric keypad that already exists (in
-   Qt Virtual Keyboard or in this code base) can be used for address fields; the layout of D10
-   is built only if none fits (maintainer, 2026-12-15).
+2. **`network_change` for the UI.** Answered (maintainer, 2026-12-15) and verified against a
+   core-simulator with the new fields (task 1.2): the UI's connection receives the event without
+   a subscription request (D5).
+3. **Numeric layout.** Answered (task 1.1): no existing keypad fits, neither a Qt Virtual
+   Keyboard layout nor the PIN key pad; the layout of D10 is built. The desktop prototype
+   selects it for `Qt.ImhFormattedNumbersOnly` and leaves other fields alone; the device check
+   is open (task 1.3).
 4. **`device-configuration`, "Settings are written through the core and applied on success".**
    Decided (maintainer, 2026-12-15): this change splits the requirement. The list of settings
    that share a command moves into two requirements of its own ("… are sent with their
