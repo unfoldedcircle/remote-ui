@@ -2,57 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QJsonDocument>
-#include <QPointer>
 #include <QTemporaryFile>
-#include <QWebSocket>
-#include <QWebSocketServer>
 #include <QtTest>
 
 #include "core/core.h"
+#include "test/common/fakeCore.h"
 
 using uc::core::Api;
 using uc::core::cfgNetwork;
-
-/**
- * A core on a local WebSocket: asks the UI to authenticate, accepts it and records every request. The test sends the
- * responses and events itself, so the parsing is tested from the message the core sends to the signal the UI gets.
- */
-class FakeCore {
- public:
-    FakeCore() {
-        QObject::connect(&m_server, &QWebSocketServer::newConnection, [this] {
-            QWebSocket* socket = m_server.nextPendingConnection();
-            m_socket = socket;
-            QObject::connect(socket, &QWebSocket::textMessageReceived, [this, socket](const QString& message) {
-                const QVariantMap request = QJsonDocument::fromJson(message.toUtf8()).toVariant().toMap();
-                if (request.value("msg").toString() == QLatin1String("auth")) {
-                    socket->sendTextMessage(
-                        QStringLiteral(R"({"kind": "resp", "req_id": %1, "code": 200, "msg": "authentication"})")
-                            .arg(request.value("id").toInt()));
-                    return;
-                }
-                requests.append(request);
-            });
-            socket->sendTextMessage(QStringLiteral(R"({"kind": "event", "msg": "auth_required", "msg_data": {}})"));
-        });
-        m_server.listen(QHostAddress::LocalHost);
-    }
-
-    QString url() const { return QStringLiteral("ws://127.0.0.1:%1/ws").arg(m_server.serverPort()); }
-
-    void send(const QString& json) {
-        if (m_socket) {
-            m_socket->sendTextMessage(json);
-        }
-    }
-
-    // every request except the authentication, in order
-    QList<QVariantMap> requests;
-
- private:
-    QWebSocketServer     m_server{QStringLiteral("core"), QWebSocketServer::NonSecureMode};
-    QPointer<QWebSocket> m_socket;
-};
 
 /**
  * The network configuration of the `get_config` response and of the `configuration_change` event: what the core

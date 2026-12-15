@@ -85,6 +85,8 @@ QMAKE_SUBSTITUTES += version.txt.in version.h.in
 
 HEADERS += \
     src/config/config.h \
+    src/config/ipSettings.h \
+    src/config/ipValidation.h \
     src/core/core.h \
     src/core/enums.h \
     src/core/structs.h \
@@ -168,6 +170,8 @@ HEADERS += \
 
 SOURCES += \
         src/config/config.cpp \
+        src/config/ipSettings.cpp \
+        src/config/ipValidation.cpp \
         src/core/core.cpp \
         src/dock/configuredDocks.cpp \
         src/dock/discoveredDocks.cpp \

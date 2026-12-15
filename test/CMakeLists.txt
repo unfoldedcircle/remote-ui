@@ -15,6 +15,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/generated/version.h" "#pragma once\n#define APP_
 include_directories("${CMAKE_BINARY_DIR}/generated")
 
 add_subdirectory(common)
+add_subdirectory(config)
 add_subdirectory(core)
 add_subdirectory(hardware)
 add_subdirectory(i18n)
