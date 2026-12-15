@@ -789,7 +789,22 @@ void Api::setLocalizationLanguages(int reqId, QString verison, QVariantList lang
 }
 
 int Api::getNetworkCfg() {
-    return sendRequest(RequestTypes::get_network_cfg);
+    int id = sendRequest(RequestTypes::get_network_cfg);
+    if (id >= 0) {
+        m_networkCfgRequests.insert(id);
+    }
+    return id;
+}
+
+int Api::setNetworkIpCfg(const QVariantMap& wifi) {
+    QVariantMap msgData;
+    msgData.insert("wifi", wifi);
+
+    int id = sendRequest(RequestTypes::set_network_cfg, msgData);
+    if (id >= 0) {
+        m_networkCfgRequests.insert(id);
+    }
+    return id;
 }
 
 int Api::setNetworkCfg(bool bluetoothEnabled, bool wifiEnabled, bool wowlanEnabled, QString band, int scanIntervalSec) {
@@ -1591,6 +1606,10 @@ void Api::processEventMessage(QVariantMap map) {
             processWifiChange(msgData);
             break;
         }
+        case MsgEvent::network_change: {
+            processNetworkChange(msgData);
+            break;
+        }
         case MsgEvent::integration_driver_change: {
             processIntegrationDriverChange(msgData);
             break;
@@ -1682,6 +1701,11 @@ void Api::processResponseMessage(QVariantMap map) {
 
     qCDebug(lcCore()) << "We got a response"
                       << "id:" << reqId << "code:" << code << resp;
+
+    // answered once: a late answer after the time-out is not delivered again
+    if (m_networkCfgRequests.remove(reqId)) {
+        processResponseNetworkCfg(reqId, code, msgData);
+    }
 
     switch (resp) {
         case MsgResponse::authentication: {
@@ -1913,6 +1937,9 @@ void Api::setupTimerForRequest(int requestId) {
 
     QObject::connect(timer, &QTimer::timeout, this, [=] {
         qCDebug(lcCore()) << "Request timeout:" << requestId;
+        if (m_networkCfgRequests.remove(requestId)) {
+            emit respNetworkCfg(requestId, 408, QString(), "Request timed out", QVariantList(), cfgNetwork());
+        }
         emit respResult(requestId, 408, "Request timed out");
         removeRequestTimer(requestId);
     });
@@ -1957,6 +1984,75 @@ void Api::processResponseResult(int reqId, int code, QVariant msgData) {
     QVariantMap result = msgData.toMap();
 
     emit respResult(reqId, code, result.value("message").toString());
+}
+
+void Api::processResponseNetworkCfg(int reqId, int code, QVariant msgData) {
+    QVariantMap map = msgData.toMap();
+
+    if (code == 200 || code == 201 || code == 202) {
+        emit respNetworkCfg(reqId, code, QString(), QString(), QVariantList(), parseNetworkCfg(map));
+        return;
+    }
+
+    // errors[] of a VALIDATION_ERROR: the field relative to `wifi` and the first message the core gave for it
+    QVariantList errors;
+    for (const QVariant& item : map.value("errors").toList()) {
+        const QVariantMap  error = item.toMap();
+        const QVariantList fieldErrors = error.value("field_errors").toList();
+        errors.append(QVariantMap{
+            {"field", error.value("field").toString()},
+            {"message", fieldErrors.isEmpty() ? QString() : fieldErrors.first().toMap().value("message").toString()}});
+    }
+
+    emit respNetworkCfg(reqId, code, map.value("code").toString(), map.value("message").toString(), errors,
+                        cfgNetwork());
+}
+
+cfgNetwork Api::parseNetworkCfg(const QVariantMap& data) {
+    cfgNetwork network;
+    network.bluetoothEnabled = data.value("bt_enabled").toBool();
+    network.wifiEnabled = data.value("wifi_enabled").toBool();
+    network.bluetoothMac = data.value("bt").toMap().value("address").toString();
+
+    const QVariantMap wifiMap = data.value("wifi").toMap();
+    cfgWifi&          wifi = network.wifi;
+    wifi.wowlan = wifiMap.value("wake_on_wlan").toMap().value("enabled").toBool();
+    if (wifiMap.contains("band")) {
+        wifi.bands = wifiMap.value("bands").toStringList();
+        wifi.band = wifiMap.value("band").toString();
+    }
+    wifi.ipv4Type = wifiMap.value("ipv4_type").toString();
+    wifi.scanIntervalSec = wifiMap.value("scan_interval_sec").toInt();
+
+    wifi.ipv4Types = wifiMap.value("ipv4_types").toStringList();
+    const QVariantMap ipv4 = wifiMap.value("ipv4").toMap();
+    wifi.ipv4.address = ipv4.value("address").toString();
+    wifi.ipv4.netmask = ipv4.value("netmask").toString();
+    wifi.ipv4.gateway = ipv4.value("gateway").toString();
+    const QVariantMap apply = wifiMap.value("ipv4_apply").toMap();
+    wifi.ipv4Apply.state = apply.value("state").toString();
+    wifi.ipv4Apply.error = apply.value("error").toString();
+    wifi.ipv4Apply.updatedAt = apply.value("updated_at").toString();
+    wifi.ipv6Types = wifiMap.value("ipv6_types").toStringList();
+    wifi.ipv6Type = wifiMap.value("ipv6_type").toString();
+    wifi.dnsServers = wifiMap.value("dns_servers").toStringList();
+    wifi.ntpServers = wifiMap.value("ntp_servers").toStringList();
+    wifi.searchDomains = wifiMap.value("search_domains").toStringList();
+
+    return network;
+}
+
+Ipv4Status Api::parseIpv4Status(const QVariantMap& map) {
+    Ipv4Status ipv4;
+    ipv4.source = map.value("source").toString();
+    ipv4.address = map.value("address").toString();
+    ipv4.netmask = map.value("netmask").toString();
+    ipv4.gateway = map.value("gateway").toString();
+    ipv4.dnsServers = map.value("dns_servers").toStringList();
+    ipv4.searchDomains = map.value("search_domains").toStringList();
+    ipv4.ntpServers = map.value("ntp_servers").toStringList();
+    ipv4.valid = !ipv4.address.isEmpty();
+    return ipv4;
 }
 
 void Api::processResponseVersionInfo(int reqId, int code, QVariant msgData) {
@@ -2314,6 +2410,13 @@ void Api::processEntityChange(QVariant msgData) {
     }
 }
 
+void Api::processNetworkChange(QVariant msgData) {
+    QVariantMap map = msgData.toMap();
+    const bool  online = map.value("state").toString() == QLatin1String("ONLINE");
+
+    emit networkChanged(online, online ? parseIpv4Status(map.value("ipv4").toMap()) : Ipv4Status());
+}
+
 void Api::processWifiChange(QVariant msgData) {
     QVariantMap     msgDataMap = msgData.toMap();
     WifiEvent::Enum wifiEvent = Util::convertStringToEnum<WifiEvent::Enum>(msgDataMap.value("event").toString());
@@ -2595,21 +2698,7 @@ void Api::processResponseConfig(int reqId, int code, QVariant msgData) {
     localization.measurementUnit = msgData.toMap().value("localization").toMap().value("measurement_unit").toString();
     config.localizationCfg = localization;
 
-    struct cfgWifi wifi;
-    wifi.wowlan = msgData.toMap().value("network").toMap().value("wifi").toMap().value("wake_on_wlan").toMap().value("enabled").toBool();
-    if (msgData.toMap().value("network").toMap().value("wifi").toMap().contains("band")) {
-        wifi.bands = msgData.toMap().value("network").toMap().value("wifi").toMap().value("bands").toStringList();
-        wifi.band = msgData.toMap().value("network").toMap().value("wifi").toMap().value("band").toString();
-    }
-    wifi.ipv4Type = msgData.toMap().value("network").toMap().value("wifi").toMap().value("ipv4_type").toString();
-    wifi.scanIntervalSec = msgData.toMap().value("network").toMap().value("wifi").toMap().value("scan_interval_sec").toInt();
-
-    struct cfgNetwork network;
-    network.bluetoothEnabled = msgData.toMap().value("network").toMap().value("bt_enabled").toBool();
-    network.wifiEnabled = msgData.toMap().value("network").toMap().value("wifi_enabled").toBool();
-    network.bluetoothMac = msgData.toMap().value("network").toMap().value("bt").toMap().value("address").toString();
-    network.wifi = wifi;
-    config.networkCfg = network;
+    config.networkCfg = parseNetworkCfg(msgData.toMap().value("network").toMap());
 
     struct cfgPowerSaving powerSaving;
     powerSaving.displayOffSec = msgData.toMap().value("power_saving").toMap().value("display_off_sec").toInt();
@@ -2759,24 +2848,7 @@ void Api::processConfigChange(QVariant msgData) {
     }
 
     if (newState.contains("network")) {
-        auto data = newState.value("network").toMap();
-
-        struct cfgWifi wifi;
-        wifi.wowlan = data.value("wifi").toMap().value("wake_on_wlan").toMap().value("enabled").toBool();
-        if (data.value("wifi").toMap().contains("band")) {
-            wifi.bands = data.value("wifi").toMap().value("bands").toStringList();
-            wifi.band = data.value("wifi").toMap().value("band").toString();
-        }
-        wifi.ipv4Type = data.value("wifi").toMap().value("ipv4_type").toString();
-        wifi.scanIntervalSec = data.value("wifi").toMap().value("scan_interval_sec").toInt();
-
-        struct cfgNetwork network;
-        network.bluetoothEnabled = data.value("bt_enabled").toBool();
-        network.wifiEnabled = data.value("wifi_enabled").toBool();
-        network.bluetoothMac = data.value("bt").toMap().value("address").toString();
-        network.wifi = wifi;
-
-        emit cfgNetworkChanged(network);
+        emit cfgNetworkChanged(parseNetworkCfg(newState.value("network").toMap()));
     }
 
     if (newState.contains("software_update")) {
@@ -3065,6 +3137,7 @@ void Api::processWifiStatus(int reqId, int code, QVariant msgData) {
     wifiStatus.estimatedThroughput = map.value("est_throughput").toInt();
     wifiStatus.snr = map.value("snr").toInt();
     wifiStatus.linkSpeed = map.value("linkspeed").toInt();
+    wifiStatus.ipv4 = parseIpv4Status(map.value("ipv4").toMap());
 
     emit wifiStatusChanged(reqId, code, wifiStatus);
 }

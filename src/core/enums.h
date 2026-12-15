@@ -45,6 +45,8 @@ class MsgEvent {
         battery_status,
 
         assistant_event,
+
+        network_change,
     };
     Q_ENUM(Enum)
 
