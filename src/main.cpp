@@ -5,13 +5,13 @@
 #include <QMetaObject>
 #include <QQmlApplicationEngine>
 #include <QQmlProperty>
-#include <QScreen>
 #include <QQuickWindow>
+#include <QScreen>
 #include <QTimer>
-
 #include <memory>
 
 #include "config/config.h"
+#include "config/ipSettings.h"
 #include "core/core.h"
 #include "dock/dockController.h"
 #include "hardware/hardwareController.h"
@@ -178,6 +178,15 @@ int main(int argc, char *argv[]) {
     uc::dock::DockController               dockController(&core, &app);
     uc::ui::Translation                    translation(engine.get(), &core, &app);
     uc::Voice                              voice(&core, &app);
+    uc::IpSettings                         ipSettings(&core, &app);
+
+    // the IP settings show the IPv4 configuration in effect, which the WiFi status is asked for again when the core
+    // reports the outcome of a change of the address
+    QObject::connect(hwController.getWifi(), &uc::hw::Wifi::ipv4Changed, &ipSettings, [&ipSettings, &hwController] {
+        ipSettings.setIpv4InEffect(hwController.getWifi()->getIpv4Status());
+    });
+    QObject::connect(&ipSettings, &uc::IpSettings::outcomeReported, hwController.getWifi(),
+                     &uc::hw::Wifi::getWifiStatus);
 
     QObject::connect(&integrationController, &uc::integration::IntegrationController::integrationIsConnecting,
                      &uiController, &uc::ui::Controller::onIntegrationIsConnecting);
