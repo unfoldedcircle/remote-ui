@@ -199,7 +199,8 @@ Rectangle {
         id: errorText
         width: inputField.width
         wrapMode: Text.WordWrap
-        maximumLineCount: 2
+        // a persistent error states what to enter instead (an address range), which takes a third line
+        maximumLineCount: inputFieldContainer.persistentError !== "" ? 3 : 2
         elide: Text.ElideRight
         color: colors.red
         opacity: 0
