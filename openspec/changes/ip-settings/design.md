@@ -209,7 +209,8 @@ Findings for the implementation: every locale folder needs a `numbers.fallback` 
 `keyboard.qrc` (five folders have none, and the ten existing ones are not registered); the
 overlay copies `inputMethodHints` but no validator, so the validator is passed on as well; the
 enter key shows a text only with an `EnterKeyAction` on the field, otherwise the style asks for
-an icon it does not ship. On a device the layout is not checked yet (task 1.3).
+an icon it does not ship. The layout comes from the application's resources on the desktop and
+on the device alike, so the desktop result holds for the device (maintainer, 2026-12-15).
 
 ### D11: A field error can stay
 
@@ -240,8 +241,7 @@ registration):
 - [The parser refactoring changes the other network fields] → a unit test with the present
   payloads is written before the two copies are merged.
 - [The numeric layout is not selected, or steals the layout of other fields] → shown on the
-  desktop prototype (D10), the device check is task 1.3; fallback: the main layout with the
-  validator.
+  desktop prototype (D10); fallback: the main layout with the validator.
 - [The keyboard covers the field or the quick picks] → the existing field overlay shows the
   value above the keys; the picks are part of the layout.
 - [A new `.qml` or layout missing in a `.qrc`] → fails at runtime only; the tasks list each
@@ -296,8 +296,8 @@ Rollback: revert the pull requests; the core keeps working with the other client
    a subscription request (D5).
 3. **Numeric layout.** Answered (task 1.1): no existing keypad fits, neither a Qt Virtual
    Keyboard layout nor the PIN key pad; the layout of D10 is built. The desktop prototype
-   selects it for `Qt.ImhFormattedNumbersOnly` and leaves other fields alone; the device check
-   is open (task 1.3).
+   selects it for `Qt.ImhFormattedNumbersOnly` and leaves other fields alone. No separate
+   device check: the layout is compiled into the application on both.
 4. **`device-configuration`, "Settings are written through the core and applied on success".**
    Decided (maintainer, 2026-12-15): this change splits the requirement. The list of settings
    that share a command moves into two requirements of its own ("… are sent with their

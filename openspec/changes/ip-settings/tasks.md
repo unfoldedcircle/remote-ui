@@ -13,8 +13,6 @@ new fields is fixed: at the earliest firmware 2.16.0 (design.md, Open Questions 
 - [x] 1.2 Check whether the UI's connection receives `network_change`: it does, without a
       subscription request (core-simulator with the new fields); recorded in design.md D5 and
       Open Questions 2.
-- [ ] 1.3 The prototype layout of 1.1 on a device (Remote Two or Remote 3): selected for the
-      address field, other fields keep their layout.
 
 ## 2. Core-API client
 
