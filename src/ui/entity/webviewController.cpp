@@ -314,7 +314,7 @@ void WebViewController::setWebsiteData(const QString &websiteData) {
 
 void WebViewController::setButtonAction(const QString &button, const QVariantMap &action) {
     const QVariantMap valid = entity::WebviewButtons::validAction(action);
-    if (!m_buttonIds.contains(button) || valid.isEmpty()) {
+    if (!m_buttonIds.contains(button) || valid.isEmpty() || !entity::WebviewButtons::allows(button, valid)) {
         qCWarning(lcWebViewEntity()) << "Ignoring the web view button setting of" << button << "with the action"
                                      << action.value(QStringLiteral("action")).toString()
                                      << action.value(QStringLiteral("function")).toString()

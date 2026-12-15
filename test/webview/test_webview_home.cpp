@@ -409,6 +409,8 @@ class testWebViewHome : public QObject {
     bool        thirdActive() const { return thirdLoader()->property("active").toBool(); }
     QObject    *owner() const { return ui->input()->activeItem(); }
     void        pressButton(Qt::Key key);
+    // the web view of the test, with these options
+    void        createWebview(const QVariantMap &options);
     bool        call(const QString &expression, const QVariantMap &arguments);
 
     QQmlApplicationEngine *engine = nullptr;
@@ -433,12 +435,7 @@ void testWebViewHome::cleanupTestCase() {
 void testWebViewHome::init() {
     warnings.clear();
     ui = new UiStub(this);
-    webview = new Webview(
-        QStringLiteral("web.main.1"), QVariantMap{{QStringLiteral("en"), QStringLiteral("Dashboard")}},
-        QStringLiteral("en"), QString(), QString(), true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
-        QVariantMap{{QStringLiteral("url"), QStringLiteral("https://example.com/")}}, QStringLiteral("web.main"), this);
-    QQmlEngine::setObjectOwnership(webview, QQmlEngine::CppOwnership);
-    EntityControllerStub::s_entities.insert(webview->getId(), webview);
+    createWebview(QVariantMap{{QStringLiteral("url"), QStringLiteral("https://example.com/")}});
 
     engine = new QQmlApplicationEngine;
     engine->rootContext()->setContextProperty("ui", ui);
@@ -495,6 +492,16 @@ QQuickItem *testWebViewHome::thirdScreen() const {
     return qobject_cast<QQuickItem *>(thirdLoader()->property("item").value<QObject *>());
 }
 
+void testWebViewHome::createWebview(const QVariantMap &options) {
+    delete webview;
+    webview = new Webview(QStringLiteral("web.main.1"),
+                          QVariantMap{{QStringLiteral("en"), QStringLiteral("Dashboard")}}, QStringLiteral("en"),
+                          QString(), QString(), true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
+                          options, QStringLiteral("web.main"), this);
+    QQmlEngine::setObjectOwnership(webview, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(webview->getId(), webview);
+}
+
 // A button of the remote as the device delivers it to the window: no text, a press and a release.
 void testWebViewHome::pressButton(Qt::Key key) {
     QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier);
@@ -520,21 +527,37 @@ bool testWebViewHome::call(const QString &expression, const QVariantMap &argumen
 }
 
 // The screen below the web view: one without a close() of its own (the rename dialog of an entity, opened from the
-// page menu) and one with it (the profile page).
+// page menu) and one with it (the profile page). HOME is pressed with its default action, or held while the web view
+// sends HOME to its page: the long press goes home all the same.
 void testWebViewHome::homeClosesTheWebViewAndTheScreenBelow_data() {
     QTest::addColumn<QString>("source");
     QTest::addColumn<QVariantMap>("parameters");
+    QTest::addColumn<bool>("homeToPage");
 
+    const QVariantMap rename{{QStringLiteral("entityId"), QStringLiteral("web.main.1")},
+                             {QStringLiteral("entityName"), QStringLiteral("Dashboard")}};
     QTest::newRow("rename dialog, no close()")
-        << QStringLiteral("qrc:/components/entities/EntityRename.qml")
-        << QVariantMap{{QStringLiteral("entityId"), QStringLiteral("web.main.1")},
-                       {QStringLiteral("entityName"), QStringLiteral("Dashboard")}};
-    QTest::newRow("profile page") << QStringLiteral("qrc:/components/Profile.qml") << QVariantMap();
+        << QStringLiteral("qrc:/components/entities/EntityRename.qml") << rename << false;
+    QTest::newRow("profile page") << QStringLiteral("qrc:/components/Profile.qml") << QVariantMap() << false;
+    QTest::newRow("rename dialog, HOME held, sent to the page")
+        << QStringLiteral("qrc:/components/entities/EntityRename.qml") << rename << true;
+    QTest::newRow("profile page, HOME held, sent to the page")
+        << QStringLiteral("qrc:/components/Profile.qml") << QVariantMap() << true;
 }
 
 void testWebViewHome::homeClosesTheWebViewAndTheScreenBelow() {
     QFETCH(QString, source);
     QFETCH(QVariantMap, parameters);
+    QFETCH(bool, homeToPage);
+
+    if (homeToPage) {
+        createWebview(
+            QVariantMap{{QStringLiteral("url"), QStringLiteral("https://example.com/")},
+                        {QStringLiteral("buttons"),
+                         QVariantMap{{QStringLiteral("HOME"),
+                                      QVariantMap{{QStringLiteral("action"), QStringLiteral("key")},
+                                                  {QStringLiteral("key"), QStringLiteral("BrowserHome")}}}}}});
+    }
 
     QVERIFY(call(QStringLiteral("loadSecondContainer(testSource, testParameters)"),
                  {{QStringLiteral("testSource"), QUrl(source)}, {QStringLiteral("testParameters"), parameters}}));
@@ -548,7 +571,21 @@ void testWebViewHome::homeClosesTheWebViewAndTheScreenBelow() {
     QTRY_COMPARE(thirdScreen()->property("state").toString(), QStringLiteral("open"));
     QTest::qWait(600);
 
-    pressButton(Qt::Key_Home);
+    if (homeToPage) {
+        // a short press goes to the page: the web view stays
+        pressButton(Qt::Key_Home);
+        QTest::qWait(600);
+        QVERIFY(thirdActive());
+        QCOMPARE(owner(), static_cast<QObject *>(thirdScreen()));
+        // held: the long press
+        QKeyEvent press(QEvent::KeyPress, Qt::Key_Home, Qt::NoModifier);
+        QCoreApplication::sendEvent(window, &press);
+        QTest::qWait(900);
+        QKeyEvent release(QEvent::KeyRelease, Qt::Key_Home, Qt::NoModifier);
+        QCoreApplication::sendEvent(window, &release);
+    } else {
+        pressButton(Qt::Key_Home);
+    }
     QTRY_VERIFY(!thirdActive());
     QTRY_VERIFY(!secondActive());
     QTRY_COMPARE(owner(), static_cast<QObject *>(mainScreen()));

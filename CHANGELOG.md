@@ -34,6 +34,11 @@ _Changes in the next release_
 - The background image of a profile page can be dimmed per page in the web configurator (`image_dim`, 0 - 80 %). A page
   without the setting keeps the dim of 70 %; the fade to black at the bottom of the page header is unchanged
   ([feature-and-bug-tracker#557](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/557)).
+- The HOME button can be given to a full-screen web page, for web apps that handle HOME themselves: it can send a key,
+  such as the new `BrowserHome`, or run a web view function, in Settings > Web view > Buttons and in the web
+  configurator. Press and hold HOME to always close the web page and go to the home screen. By default HOME goes home
+  as before. The new web view function "Go to the home screen" can be given to any button. Requires a core with the
+  HOME button in the web view button mapping.
 
 ### Changed
 - The red unavailable mark of a sensor and a slider widget is in the top right corner, as in the web configurator's

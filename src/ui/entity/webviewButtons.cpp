@@ -13,15 +13,16 @@ const QString kAction = QStringLiteral("action");
 const QString kFunction = QStringLiteral("function");
 const QString kKey = QStringLiteral("key");
 const QString kPass = QStringLiteral("pass");
+const QString kHome = QStringLiteral("HOME");
 
 // the buttons of both models, in the order of the settings page
 const QStringList &commonButtons() {
     static const QStringList buttons{
-        QStringLiteral("BACK"),         QStringLiteral("DPAD_UP"),     QStringLiteral("DPAD_DOWN"),
-        QStringLiteral("DPAD_LEFT"),    QStringLiteral("DPAD_RIGHT"),  QStringLiteral("DPAD_MIDDLE"),
-        QStringLiteral("VOLUME_UP"),    QStringLiteral("VOLUME_DOWN"), QStringLiteral("CHANNEL_UP"),
-        QStringLiteral("CHANNEL_DOWN"), QStringLiteral("MUTE"),        QStringLiteral("PREV"),
-        QStringLiteral("PLAY"),         QStringLiteral("NEXT")};
+        QStringLiteral("BACK"),        QStringLiteral("HOME"),         QStringLiteral("DPAD_UP"),
+        QStringLiteral("DPAD_DOWN"),   QStringLiteral("DPAD_LEFT"),    QStringLiteral("DPAD_RIGHT"),
+        QStringLiteral("DPAD_MIDDLE"), QStringLiteral("VOLUME_UP"),    QStringLiteral("VOLUME_DOWN"),
+        QStringLiteral("CHANNEL_UP"),  QStringLiteral("CHANNEL_DOWN"), QStringLiteral("MUTE"),
+        QStringLiteral("PREV"),        QStringLiteral("PLAY"),         QStringLiteral("NEXT")};
     return buttons;
 }
 
@@ -55,15 +56,25 @@ QStringList WebviewButtons::all() {
 }
 
 QStringList WebviewButtons::functions() {
-    static const QStringList functions{QStringLiteral("zoom_in"),     QStringLiteral("zoom_out"),
-                                       QStringLiteral("zoom_reset"),  QStringLiteral("scroll_up"),
-                                       QStringLiteral("scroll_down"), QStringLiteral("page_up"),
-                                       QStringLiteral("page_down"),   QStringLiteral("top"),
-                                       QStringLiteral("bottom"),      QStringLiteral("back"),
-                                       QStringLiteral("forward"),     QStringLiteral("back_or_close"),
-                                       QStringLiteral("reload"),      QStringLiteral("stop"),
-                                       QStringLiteral("close"),       QStringLiteral("toggle_navigation"),
-                                       QStringLiteral("focus_next"),  QStringLiteral("focus_previous"),
+    static const QStringList functions{QStringLiteral("zoom_in"),
+                                       QStringLiteral("zoom_out"),
+                                       QStringLiteral("zoom_reset"),
+                                       QStringLiteral("scroll_up"),
+                                       QStringLiteral("scroll_down"),
+                                       QStringLiteral("page_up"),
+                                       QStringLiteral("page_down"),
+                                       QStringLiteral("top"),
+                                       QStringLiteral("bottom"),
+                                       QStringLiteral("back"),
+                                       QStringLiteral("forward"),
+                                       QStringLiteral("back_or_close"),
+                                       QStringLiteral("reload"),
+                                       QStringLiteral("stop"),
+                                       QStringLiteral("close"),
+                                       QStringLiteral("home"),
+                                       QStringLiteral("toggle_navigation"),
+                                       QStringLiteral("focus_next"),
+                                       QStringLiteral("focus_previous"),
                                        QStringLiteral("none")};
     return functions;
 }
@@ -86,6 +97,7 @@ QStringList WebviewButtons::keys() {
                                   QStringLiteral("BrowserForward"),
                                   QStringLiteral("BrowserRefresh"),
                                   QStringLiteral("BrowserStop"),
+                                  QStringLiteral("BrowserHome"),
                                   QStringLiteral("Exit"),
                                   QStringLiteral("AudioVolumeUp"),
                                   QStringLiteral("AudioVolumeDown"),
@@ -126,6 +138,9 @@ QVariantMap WebviewButtons::defaultAction(const QString &button) {
     }
     if (button == QLatin1String("BACK")) {
         return functionAction("close");
+    }
+    if (button == kHome) {
+        return functionAction("home");
     }
     if (button == QLatin1String("VOLUME_UP")) {
         return functionAction("zoom_in");
@@ -172,7 +187,7 @@ QVariantMap WebviewButtons::parse(const QVariant &buttons) {
             continue;
         }
         const QVariantMap action = validAction(it.value());
-        if (!action.isEmpty()) {
+        if (!action.isEmpty() && allows(it.key(), action)) {
             result.insert(it.key(), action);
         }
     }
@@ -183,9 +198,13 @@ QVariantMap WebviewButtons::withDefaults(const QStringList &buttons, const QVari
     QVariantMap result;
     for (const QString &button : buttons) {
         const QVariantMap action = validAction(configured.value(button));
-        result.insert(button, action.isEmpty() ? defaultAction(button) : action);
+        result.insert(button, action.isEmpty() || !allows(button, action) ? defaultAction(button) : action);
     }
     return result;
+}
+
+bool WebviewButtons::allows(const QString &button, const QVariantMap &action) {
+    return !(button == kHome && action.value(kAction).toString() == kPass);
 }
 
 bool WebviewButtons::repeats(const QVariantMap &action) {

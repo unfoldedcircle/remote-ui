@@ -459,6 +459,7 @@ class testWebViewEntityScreen : public QObject {
     void functionsZoomScrollAndGoThroughTheHistory();
     void functionsCloseToggleTheNavigationMoveTheFocusOrDoNothing();
     void backWithAnotherActionKeepsTheWebViewOpen();
+    void homeWithAnotherActionGoesToThePageAndItsLongPressGoesHome();
     void deletedEntityClosesTheScreenWithoutErrors();
     void buttonsOfTheModel_data();
     void buttonsOfTheModel();
@@ -1406,6 +1407,66 @@ void testWebViewEntityScreen::backWithAnotherActionKeepsTheWebViewOpen() {
     QCOMPARE(presses("activityPresses", "BACK"), 1);
     QTest::qWait(400);
     QCOMPARE(screen->property("state").toString(), QStringLiteral("open"));
+}
+
+void testWebViewEntityScreen::homeWithAnotherActionGoesToThePageAndItsLongPressGoesHome() {
+    entity = createEntity(QVariantMap{{"url", "https://a.example/"}});
+    QVERIFY(openScreen(true));
+    QTRY_VERIFY(webView() != nullptr);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("open"));
+
+    // by default (`home`) HOME goes home at its press: the web view closes with the screen below
+    QKeyEvent homePress(QEvent::KeyPress, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &homePress);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("closed"));
+    QVERIFY(screen->property("closeToHome").toBool());
+    QKeyEvent homeRelease(QEvent::KeyRelease, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &homeRelease);
+    QVERIFY(takeKeyEvents().isEmpty());
+
+    // HOME sends BrowserHome: a short press goes to the page at the release, pressed and released at once; the web view
+    // stays open and nothing below gets HOME
+    QVERIFY(QMetaObject::invokeMethod(host, "closeScreen"));
+    QTRY_VERIFY(screen.isNull());
+    setButtons(R"({"HOME": {"action": "key", "key": "BrowserHome"}})");
+    QVERIFY(openScreen(true));
+    QTRY_VERIFY(webView() != nullptr);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("open"));
+    QKeyEvent press(QEvent::KeyPress, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &press);
+    QTest::qWait(100);
+    QVERIFY(takeKeyEvents().isEmpty());
+    QKeyEvent release(QEvent::KeyRelease, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &release);
+    QCOMPARE(takeKeyEvents(), (QStringList{"down 0x1008ff18 180 0", "up 0x1008ff18 180 0"}));
+    QCOMPARE(presses("activityPresses", "HOME"), 0);
+    QTest::qWait(400);
+    QCOMPARE(screen->property("state").toString(), QStringLiteral("open"));
+    QVERIFY(!screen->property("closeToHome").toBool());
+
+    // a long press goes home whatever HOME's action, and the page gets no key
+    QKeyEvent longPress(QEvent::KeyPress, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &longPress);
+    QTest::qWait(900);
+    QKeyEvent repeat(QEvent::KeyPress, Qt::Key_Home, Qt::NoModifier, QString(), true);
+    QCoreApplication::sendEvent(view, &repeat);
+    QKeyEvent longRelease(QEvent::KeyRelease, Qt::Key_Home, Qt::NoModifier);
+    QCoreApplication::sendEvent(view, &longRelease);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("closed"));
+    QVERIFY(screen->property("closeToHome").toBool());
+    QVERIFY(takeKeyEvents().isEmpty());
+
+    // the `home` function on another button goes home as well
+    QVERIFY(QMetaObject::invokeMethod(host, "closeScreen"));
+    QTRY_VERIFY(screen.isNull());
+    setButtons(R"({"MUTE": {"action": "function", "function": "home"}})");
+    QVERIFY(openScreen(true));
+    QTRY_VERIFY(webView() != nullptr);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("open"));
+    pressRemoteButton(Qt::Key_VolumeMute);
+    QTRY_COMPARE(screen->property("state").toString(), QStringLiteral("closed"));
+    QVERIFY(screen->property("closeToHome").toBool());
+    QCOMPARE(presses("activityPresses", "MUTE"), 0);
 }
 
 void testWebViewEntityScreen::buttonsOfTheModel_data() {

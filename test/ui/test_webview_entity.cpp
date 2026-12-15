@@ -423,16 +423,16 @@ void testWebviewEntity::requestOptions_nameWhatTheLibraryCannotApply() {
 
 void testWebviewEntity::buttons_ofEachModel() {
     // core-api "Buttons": the common buttons, the Remote 3 has STOP, RECORD and MENU, the Remote Two the colour buttons
-    const QStringList common{"BACK",        "DPAD_UP",   "DPAD_DOWN",   "DPAD_LEFT",  "DPAD_RIGHT",
-                             "DPAD_MIDDLE", "VOLUME_UP", "VOLUME_DOWN", "CHANNEL_UP", "CHANNEL_DOWN",
-                             "MUTE",        "PREV",      "PLAY",        "NEXT"};
+    const QStringList common{"BACK",         "HOME",        "DPAD_UP",   "DPAD_DOWN",   "DPAD_LEFT",
+                             "DPAD_RIGHT",   "DPAD_MIDDLE", "VOLUME_UP", "VOLUME_DOWN", "CHANNEL_UP",
+                             "CHANNEL_DOWN", "MUTE",        "PREV",      "PLAY",        "NEXT"};
     QCOMPARE(WebviewButtons::ofModel(HardwareModel::UCR3), (common + QStringList{"STOP", "RECORD", "MENU"}));
     QCOMPARE(WebviewButtons::ofModel(HardwareModel::UCR2), (common + QStringList{"RED", "GREEN", "YELLOW", "BLUE"}));
     // the desktop simulator's button window is the Remote Two's
     QCOMPARE(WebviewButtons::ofModel(HardwareModel::DEV), WebviewButtons::ofModel(HardwareModel::UCR2));
-    QCOMPARE(WebviewButtons::all().size(), 21);
+    QCOMPARE(WebviewButtons::all().size(), 22);
     // fixed functions: never a button of a mapping
-    for (const char *fixed : {"HOME", "POWER", "VOICE"}) {
+    for (const char *fixed : {"POWER", "VOICE"}) {
         QVERIFY(!WebviewButtons::all().contains(QString::fromLatin1(fixed)));
     }
 }
@@ -444,6 +444,7 @@ void testWebviewEntity::buttons_defaultActions() {
     QCOMPARE(WebviewButtons::defaultAction("DPAD_RIGHT"), fromJson(R"({"action": "key", "key": "ArrowRight"})"));
     QCOMPARE(WebviewButtons::defaultAction("DPAD_MIDDLE"), fromJson(R"({"action": "key", "key": "Enter"})"));
     QCOMPARE(WebviewButtons::defaultAction("BACK"), fromJson(R"({"action": "function", "function": "close"})"));
+    QCOMPARE(WebviewButtons::defaultAction("HOME"), fromJson(R"({"action": "function", "function": "home"})"));
     QCOMPARE(WebviewButtons::defaultAction("VOLUME_UP"), fromJson(R"({"action": "function", "function": "zoom_in"})"));
     QCOMPARE(WebviewButtons::defaultAction("VOLUME_DOWN"),
              fromJson(R"({"action": "function", "function": "zoom_out"})"));
@@ -492,14 +493,16 @@ void testWebviewEntity::buttons_validActions() {
     for (const QString &key : WebviewButtons::keys()) {
         QVERIFY(!WebviewButtons::validAction(QVariantMap{{"action", "key"}, {"key", key}}).isEmpty());
     }
-    QCOMPARE(WebviewButtons::functions().size(), 19);
-    QCOMPARE(WebviewButtons::keys().size(), 36);
+    QCOMPARE(WebviewButtons::functions().size(), 20);
+    QVERIFY(WebviewButtons::functions().contains("home"));
+    QCOMPARE(WebviewButtons::keys().size(), 37);
+    QVERIFY(WebviewButtons::keys().contains("BrowserHome"));
     QVERIFY(WebviewButtons::validAction(QVariant()).isEmpty());
 }
 
 void testWebviewEntity::buttons_parseKeepsOnlyValidEntries() {
-    // unknown buttons, fixed buttons, invalid actions and null (a removed override) are left out; buttons of the other
-    // model stay (a backup of another remote)
+    // unknown buttons, fixed buttons, invalid actions, `pass` for HOME and null (a removed override) are left out;
+    // buttons of the other model stay (a backup of another remote)
     const QVariantMap parsed = WebviewButtons::parse(fromJson(R"({
         "VOLUME_UP": {"action": "pass"}, "RED": {"action": "key", "key": "ColorF0Red"},
         "MENU": {"action": "function", "function": "reload"}, "HOME": {"action": "pass"}, "POWER": {"action": "pass"},
@@ -507,6 +510,13 @@ void testWebviewEntity::buttons_parseKeepsOnlyValidEntries() {
     })"));
     QCOMPARE(parsed, fromJson(R"({"VOLUME_UP": {"action": "pass"}, "RED": {"action": "key", "key": "ColorF0Red"},
                                    "MENU": {"action": "function", "function": "reload"}})"));
+    // HOME with a key or a function
+    QCOMPARE(WebviewButtons::parse(fromJson(R"({"HOME": {"action": "key", "key": "BrowserHome"}})")),
+             fromJson(R"({"HOME": {"action": "key", "key": "BrowserHome"}})"));
+    QCOMPARE(WebviewButtons::parse(fromJson(R"({"HOME": {"action": "function", "function": "close"}})")),
+             fromJson(R"({"HOME": {"action": "function", "function": "close"}})"));
+    QVERIFY(!WebviewButtons::allows("HOME", fromJson(R"({"action": "pass"})")));
+    QVERIFY(WebviewButtons::allows("BACK", fromJson(R"({"action": "pass"})")));
     QVERIFY(WebviewButtons::parse(QVariant()).isEmpty());
     QVERIFY(WebviewButtons::parse(QStringLiteral("pass")).isEmpty());
 }
@@ -515,11 +525,12 @@ void testWebviewEntity::buttons_withDefaultsHasEveryButton() {
     const QStringList buttons = WebviewButtons::ofModel(HardwareModel::UCR3);
     const QVariantMap actions = WebviewButtons::withDefaults(
         buttons, fromJson(R"({"VOLUME_UP": {"action": "pass"}, "BACK": {"action": "key", "key": "Nope"},
-                              "RED": {"action": "pass"}})"));
+                              "RED": {"action": "pass"}, "HOME": {"action": "pass"}})"));
     QCOMPARE(actions.keys().size(), buttons.size());
     QCOMPARE(actions.value("VOLUME_UP").toMap(), fromJson(R"({"action": "pass"})"));
-    // an invalid action is the default; a button of the other model is not listed
+    // an invalid action, and `pass` for HOME, is the default; a button of the other model is not listed
     QCOMPARE(actions.value("BACK").toMap(), WebviewButtons::defaultAction("BACK"));
+    QCOMPARE(actions.value("HOME").toMap(), fromJson(R"({"action": "function", "function": "home"})"));
     QCOMPARE(actions.value("MENU").toMap(), WebviewButtons::defaultAction("MENU"));
     QVERIFY(!actions.contains("RED"));
 }

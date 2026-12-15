@@ -61,7 +61,8 @@ struct NamedPageKey {
 // ChannelDown, Exit and MediaPlayPause arrive as these keys only with the firmware's WebKit patch (without it:
 // "Unidentified", "Unidentified", "Close", "MediaPlay"); Exit and MediaPlayPause depend on the keycode for it, as
 // xkeyboard-config gives KEY_EXIT and KEY_PLAYPAUSE the keysyms of KEY_CLOSE and KEY_PLAY. ContextMenu is the PC menu
-// key (KEY_COMPOSE), BrowserRefresh and BrowserStop the keysyms XF86Refresh and XF86Stop, which WebKit maps.
+// key (KEY_COMPOSE), BrowserRefresh, BrowserStop and BrowserHome the keysyms XF86Refresh, XF86Stop and XF86HomePage,
+// which WebKit maps.
 constexpr NamedPageKey kPageKeys[] = {
     {"ArrowUp", {0xff52, 111}},                 // Up, KEY_UP 103
     {"ArrowDown", {0xff54, 116}},               // Down, KEY_DOWN 108
@@ -80,6 +81,7 @@ constexpr NamedPageKey kPageKeys[] = {
     {"BrowserForward", {0x1008ff27, 167}},      // XF86Forward, KEY_FORWARD 159
     {"BrowserRefresh", {0x1008ff29, 181}},      // XF86Refresh, KEY_REFRESH 173
     {"BrowserStop", {0x1008ff28, 136}},         // XF86Stop, KEY_STOP 128
+    {"BrowserHome", {0x1008ff18, 180}},         // XF86HomePage, KEY_HOMEPAGE 172
     {"Exit", {0x1008ff56, 182}},                // XF86Close, KEY_EXIT 174 (the keycode is required)
     {"AudioVolumeUp", {0x1008ff13, 123}},       // XF86AudioRaiseVolume, KEY_VOLUMEUP 115
     {"AudioVolumeDown", {0x1008ff11, 122}},     // XF86AudioLowerVolume, KEY_VOLUMEDOWN 114

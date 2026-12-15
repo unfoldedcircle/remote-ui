@@ -651,7 +651,7 @@ void testWebviewController::buttons_areTheModelsWithTheCoresActionOrTheDefault()
     FakeCore core;
     core.settings.insert("buttons", fromJson(R"({"VOLUME_UP": {"action": "pass"}, "VOLUME_DOWN": {"action": "pass"},
         "BACK": {"action": "function", "function": "teleport"}, "RED": {"action": "key", "key": "ColorF0Red"},
-        "MENU": {"action": "function", "function": "reload"}})"));
+        "MENU": {"action": "function", "function": "reload"}, "HOME": {"action": "pass"}})"));
     Fixture f(core.url(), static_cast<HardwareModel::Enum>(model));
 
     // the defaults until the core answers
@@ -662,7 +662,8 @@ void testWebviewController::buttons_areTheModelsWithTheCoresActionOrTheDefault()
     for (const QString &button : ownButtons) {
         QVERIFY2(f.controller.buttonIds().contains(button), qPrintable(button));
     }
-    for (const QString &button : otherButtons + QStringList{"HOME", "POWER", "VOICE"}) {
+    QVERIFY(f.controller.buttonIds().contains("HOME"));
+    for (const QString &button : otherButtons + QStringList{"POWER", "VOICE"}) {
         QVERIFY2(!f.controller.buttonIds().contains(button), qPrintable(button));
     }
 
@@ -674,6 +675,8 @@ void testWebviewController::buttons_areTheModelsWithTheCoresActionOrTheDefault()
     }
     QCOMPARE(buttons.value("VOLUME_DOWN").toMap(), fromJson(R"({"action": "pass"})"));
     QCOMPARE(buttons.value("BACK").toMap(), fromJson(R"({"action": "function", "function": "close"})"));
+    // HOME has no `pass`: its default
+    QCOMPARE(buttons.value("HOME").toMap(), fromJson(R"({"action": "function", "function": "home"})"));
     QCOMPARE(buttons.value("DPAD_MIDDLE").toMap(), fromJson(R"({"action": "key", "key": "Enter"})"));
     QCOMPARE(buttons.value("CHANNEL_DOWN").toMap(), fromJson(R"({"action": "function", "function": "page_down"})"));
     if (model == HardwareModel::UCR3) {
@@ -711,13 +714,17 @@ void testWebviewController::buttons_aChangeSendsOnlyThatButtonAndFollowsTheAnswe
                                                        "key": "Escape"})"));
     QTRY_COMPARE(f.controller.buttons().value("BACK").toMap(),
                  fromJson(R"({"action": "function", "function": "back_or_close"})"));
+    // HOME to a page that handles it itself
+    f.controller.setButtonAction("HOME", fromJson(R"({"action": "key", "key": "BrowserHome"})"));
+    QTRY_COMPARE(f.controller.buttons().value("HOME").toMap(), fromJson(R"({"action": "key", "key": "BrowserHome"})"));
 
     // set_webview_cfg with that one button: the core merges it into its buttons
     QCOMPARE(core.settingsUpdates,
              (QList<QVariantMap>{fromJson(R"({"buttons": {"VOLUME_UP": {"action": "pass"}}})"),
                                  fromJson(R"({"buttons": {"CHANNEL_UP": {"action": "key", "key": "ChannelUp"}}})"),
                                  fromJson(R"({"buttons": {"BACK": {"action": "function",
-                                                                   "function": "back_or_close"}}})")}));
+                                                                   "function": "back_or_close"}}})"),
+                                 fromJson(R"({"buttons": {"HOME": {"action": "key", "key": "BrowserHome"}}})")}));
     // the other buttons keep theirs
     QCOMPARE(f.controller.buttons().value("VOLUME_DOWN").toMap(),
              fromJson(R"({"action": "function", "function": "zoom_out"})"));
@@ -741,7 +748,9 @@ void testWebviewController::buttons_invalidOrUnchangedSendNothing() {
     QTRY_COMPARE(core.declarations.size(), 1);
     QTRY_COMPARE(f.globalSettings.size(), 1);  // get_webview_cfg
 
-    // a fixed button, an unknown one, one of the other model, an invalid action, the action the button has
+    // a fixed button, `pass` for HOME, an unknown one, one of the other model, an invalid action, the action the button
+    // has
+    f.controller.setButtonAction("POWER", fromJson(R"({"action": "pass"})"));
     f.controller.setButtonAction("HOME", fromJson(R"({"action": "pass"})"));
     f.controller.setButtonAction("SHUFFLE", fromJson(R"({"action": "pass"})"));
     f.controller.setButtonAction("RED", fromJson(R"({"action": "pass"})"));
