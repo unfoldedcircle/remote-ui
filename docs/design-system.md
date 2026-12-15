@@ -246,7 +246,9 @@ it changes.
   field. A validator on the field refuses a fourth dot and a number above 255. "Next" (and OK) moves to the next field
   of the form (`InputField.nextField`). Above the keys a row of quick picks offers the values the form suggests for the
   field (common subnet masks, the usual gateway, "Use gateway" for an empty DNS server); a pick replaces the value. The
-  pick labels use the caption role on the key. Typing stays touch only, as for every text field.
+  pick labels use the caption role on the key. Typing stays touch only, as for every text field. The d-pad stops on
+  the field itself (its frame shows the selection) and OK or a tap opens the keypad in the field overlay; when the
+  overlay closes, the d-pad continues from the field.
 
 ### Slider items
 
