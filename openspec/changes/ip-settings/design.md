@@ -268,13 +268,11 @@ Rollback: revert the pull requests; the core keeps working with the other client
    Qt Virtual Keyboard or in this code base) can be used for address fields; the layout of D10
    is built only if none fits (maintainer, 2026-12-15).
 4. **`device-configuration`, "Settings are written through the core and applied on success".**
-   It says every core-backed setting is applied on `200` / `201` and a failure is a warning
-   notification. The IP settings differ (`202`, errors at the field). The requirement is far
-   longer than 500 characters, so a MODIFIED delta would fail the strict validation; this
-   change states the IP rules in `network-ip-settings` and leaves that requirement for the
-   change that splits it. Acceptable?
-5. **"Use it anyway…"** after `ADDRESS_IN_USE`: offer it, or only "choose another address"? It
-   helps where an access point answers for other addresses; it also lets a user create a
-   conflict.
-6. **Entry row on the Remote Two.** The band row is missing there, so the row follows "Active
-   WiFi scanning". Confirm the position with the designer.
+   Decided (maintainer, 2026-12-15): this change splits the requirement. The list of settings
+   that share a command moves into two requirements of its own ("… are sent with their
+   siblings"); the rest stays and names the IP settings with their `202` as the exception.
+5. **"Use it anyway…"** after `ADDRESS_IN_USE`. Decided (maintainer, 2026-12-15): it is
+   offered. It helps where an access point answers for other addresses, and it leads to the
+   same confirmation as "Apply anyway".
+6. **Entry row on the Remote Two.** Decided: the row follows "Active WiFi scanning", the
+   position it has on the Remote 3 without the band row.
