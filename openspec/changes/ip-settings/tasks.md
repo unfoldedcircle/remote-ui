@@ -12,7 +12,6 @@ new fields is fixed: at the earliest firmware 2.16.0 (design.md, Open Questions 
       on a device; other fields keep their layout. Record the result in design.md D10.
 - [ ] 1.2 Check whether the UI's connection receives `network_change`; record it in design.md
       D5 and Open Questions 2.
-- [ ] 1.3 Answers to Open Questions 4 to 6 recorded in design.md.
 
 ## 2. Core-API client
 

@@ -44,6 +44,10 @@ The settings apply to the remote on every saved WiFi network, not to a single ne
   status" is unchanged).
 - `settings-menu`: "Level navigation" (the IP settings page opens pages of its own) and
   "Immediate application of settings" (the IP settings pages are saved with "Save").
+- `device-configuration`: "Settings are written through the core and applied on success" names
+  the IP settings and their `202` answer as the exception. Its list of settings that share a
+  core command moves into two requirements of its own ("… are sent with their siblings"),
+  unchanged in content.
 
 ## Impact
 
