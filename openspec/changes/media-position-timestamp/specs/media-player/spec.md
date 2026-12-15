@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Position timestamp
-The media player SHALL read the optional attribute `media_position_updated_at` as an ISO 8601 date-time: the time at which the reported `media_position` was valid, on the remote's clock. A value without a time zone SHALL be read as UTC. A value that is not a date-time SHALL be ignored and logged, and the player SHALL behave as if the core had not reported it.
+The media player SHALL read the optional attribute `media_position_updated_at` as an ISO 8601 date-time: the time at which the reported `media_position` was valid, on the remote's clock. A value without a time zone SHALL be read as UTC. A null value SHALL count as no timestamp, without a log line. Any other value that is not a date-time SHALL be ignored and logged, and the player SHALL behave as if the core had not reported it.
 
 #### Scenario: Timestamp with microseconds and offset
 - **WHEN** the core reports `media_position_updated_at` = "2026-12-15T07:30:00.123456+00:00"
@@ -10,6 +10,10 @@ The media player SHALL read the optional attribute `media_position_updated_at` a
 #### Scenario: Malformed timestamp
 - **WHEN** the core reports `media_position_updated_at` = "yesterday"
 - **THEN** the value is logged and the position counts from the arrival of the report
+
+#### Scenario: Null timestamp
+- **WHEN** the core reports `media_position_updated_at` = null
+- **THEN** nothing is logged and the position counts from the arrival of the report
 
 ### Requirement: Shown position follows time
 While the player is Playing, the shown position SHALL be the reported position, plus its age on arrival (see "Age of a reported position"), plus the time passed on the remote since it arrived, in whole seconds and within 0 and the media duration. The time passed SHALL include the time the remote was in standby and SHALL NOT depend on how often or how punctually the UI refreshes. The same report received again SHALL NOT restart the count.
