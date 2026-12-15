@@ -258,11 +258,15 @@ Rollback: revert the pull requests; the core keeps working with the other client
 ## Open Questions
 
 1. **Core release.** The Core-API fields are not in a released core (AGENTS.md, "Ask First").
-   Which firmware release carries them decides when the implementation can be merged.
-2. **`network_change` for the UI.** Is the event delivered to the UI's connection without a
-   subscription? If not, D5 falls back to the WiFi status request after an outcome and on
-   `CONNECTED`, and a DHCP lease that arrives later is shown when the page is opened again.
-3. **Numeric layout.** D10 needs the prototype of task 1.1.
+   The firmware release is not decided: not 2.15.0, at the earliest 2.16.0 (maintainer,
+   2026-12-15). The implementation is merged when the release is fixed.
+2. **`network_change` for the UI.** Answered (maintainer, 2026-12-15): the UI's WebSocket
+   connection is expected to receive the event. Task 1.2 confirms it against a core with the
+   new fields. If it does not arrive, D5 falls back to the WiFi status request after an outcome
+   and on `CONNECTED`.
+3. **Numeric layout.** Task 1.1 first checks whether a numeric keypad that already exists (in
+   Qt Virtual Keyboard or in this code base) can be used for address fields; the layout of D10
+   is built only if none fits (maintainer, 2026-12-15).
 4. **`device-configuration`, "Settings are written through the core and applied on success".**
    It says every core-backed setting is applied on `200` / `201` and a failure is a warning
    notification. The IP settings differ (`202`, errors at the field). The requirement is far

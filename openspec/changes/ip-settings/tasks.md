@@ -2,13 +2,14 @@ Five phases, one pull request each. Phase 1 decides two open points before anyth
 them. Phases 2 and 3 are C++ only; phase 3 needs the structs and the request of phase 2. Phase 4
 (shared QML components and the keypad) is file-disjoint from 2 and 3 except `remote-ui.pro` and
 the `.qrc` files. Phase 5 needs all of them. Nothing is merged before the core release with the
-new fields is fixed (design.md, Open Questions 1).
+new fields is fixed: at the earliest firmware 2.16.0 (design.md, Open Questions 1).
 
 ## 1. Prototypes and answers
 
-- [ ] 1.1 Prototype: a `numbers` layout in the fallback layout folder, selected by
-      `Qt.ImhFormattedNumbersOnly`, on the desktop and on a device; other fields keep their
-      layout. Record the result in design.md D10.
+- [ ] 1.1 Check whether an existing numeric keypad (a Qt Virtual Keyboard layout, or a keypad
+      of this code base) can serve address fields. If none fits, prototype a `numbers` layout in
+      the fallback layout folder, selected by `Qt.ImhFormattedNumbersOnly`, on the desktop and
+      on a device; other fields keep their layout. Record the result in design.md D10.
 - [ ] 1.2 Check whether the UI's connection receives `network_change`; record it in design.md
       D5 and Open Questions 2.
 - [ ] 1.3 Answers to Open Questions 4 to 6 recorded in design.md.
