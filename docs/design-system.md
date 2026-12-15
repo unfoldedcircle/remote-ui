@@ -229,6 +229,25 @@ Use these; do not re-implement their look inline.
 | `Components.ScrollIndicator`  | `ScrollBar` and the "more below" arrows: the one indicator of a scrolling page or list      |
 | `Components.Prose`            | The scrolling bodies of ReleaseNotes and AboutPage. LicensePage and the UserAction body keep their own containers and use the prose role |
 
+### Forms saved with Save
+
+The IP settings pages are the one settings form that is saved as a whole (ADR 0024); every other setting applies when
+it changes.
+
+- **Form buttons.** "Cancel" (secondary) and "Save" (primary) are a pair of buttons after the last field of the page,
+  two equal columns inside the gutter, reached with DOWN and walked with LEFT / RIGHT. Save is disabled (0.4) while a
+  field has an error or nothing changed; Cancel and BACK discard the changes.
+- **Persistent field error.** A field checked at the field (`InputField.persistentError`) shows a 2 px `red` border and
+  its message below it in the caption role and `red`, from the moment the user leaves the field (or saves) until the
+  value is valid. The haptic error plays when the error appears, not on every check. The host leaves room for the
+  message (`persistentErrorHeight`). The 2 s error of `showError()` stays for the other forms.
+- **Numeric keypad.** A field for an IPv4 address (`Qt.ImhFormattedNumbersOnly`) gets the numeric layout of the
+  on-screen keyboard: the digits, ".", backspace, "Next" and hide, with the field shown above the keys as for every
+  field. A validator on the field refuses a fourth dot and a number above 255. "Next" (and OK) moves to the next field
+  of the form (`InputField.nextField`). Above the keys a row of quick picks offers the values the form suggests for the
+  field (common subnet masks, the usual gateway, "Use gateway" for an empty DNS server); a pick replaces the value. The
+  pick labels use the caption role on the key. Typing stays touch only, as for every text field.
+
 ### Slider items
 
 The slider item of an activity page (`SliderWidget.qml`) comes in three styles: `default`, a thin track with the label

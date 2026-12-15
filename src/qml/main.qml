@@ -870,6 +870,8 @@ ApplicationWindow {
                     keyboardInput.inputValue = obj.inputValue;
                     keyboardInput.inputField.placeholderText = obj.inputField.placeholderText;
                     keyboardInput.inputField.inputMethodHints = obj.inputField.inputMethodHints;
+                    // the limits of the field (an IPv4 address) hold while typing in the overlay as well
+                    keyboardInput.inputField.validator = obj.inputField.validator;
                     keyboardInput.errorMsg = obj.errorMsg;
                     keyboardInput.password = obj.password;
 
@@ -888,10 +890,24 @@ ApplicationWindow {
                 }
             }
 
+            // OK, or "Next" of the numeric keypad: a field with a next field of its form (InputField.nextField)
+            // continues there, any other field closes the keyboard as before
+            function next() {
+                const target = keyboardInputField.originObj ? keyboardInputField.originObj.nextField : null;
+                if (!target) {
+                    keyboard.hide();
+                    return;
+                }
+                keyboardInputField.hide();
+                // deferred: the key press is still on its way to the focused field (docs/key-navigation.md, section 1)
+                Qt.callLater(function() { target.focus(); });
+            }
+
             function hide() {
                 if (keyboardInputField.state === "visible") {
                     console.debug("Hide input");
                     keyboardInputField.originObj.inputValue = keyboardInput.inputValue;
+                    keyboardInputField.originObj.edited();
 
                     keyboardInputField.state = "hidden";
                     keyboardInputLabel.visible = false;
@@ -944,7 +960,7 @@ ApplicationWindow {
                     },
                     "DPAD_MIDDLE": {
                         "pressed": function() {
-                            keyboard.hide();
+                            keyboardInputField.next();
                         }
                     }
                 }

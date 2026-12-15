@@ -90,6 +90,7 @@
         <file alias="settings/settings/WifiInfo.qml">../../src/qml/settings/settings/WifiInfo.qml</file>
         <file alias="settings/settings/WifiJoin.qml">../../src/qml/settings/settings/WifiJoin.qml</file>
         <file alias="settings/settings/WifiPassword.qml">../../src/qml/settings/settings/WifiPassword.qml</file>
+        <file alias="settings/settings/IpSettingsDialog.qml">../../src/qml/settings/settings/IpSettingsDialog.qml</file>
         <file alias="settings/settings/Localisation.qml">../../src/qml/settings/settings/Localisation.qml</file>
         <file alias="settings/settings/Reset.qml">../../src/qml/settings/settings/Reset.qml</file>
         <file alias="settings/settings/AdminPin.qml">../../src/qml/settings/settings/AdminPin.qml</file>

@@ -618,6 +618,7 @@ void testIpSettings::quickPicks() {
     f.settings.setValue("gateway", "192.168.2.1");
     QCOMPARE(f.settings.getQuickPicks().size(), 1);
     QCOMPARE(f.settings.getQuickPicks().first().toMap().value("label").toString(), QStringLiteral("Use gateway"));
+    QVERIFY(f.settings.getQuickPicks().first().toMap().value("emptyOnly").toBool());
     QCOMPARE(f.settings.getQuickPicks().first().toMap().value("value").toString(), QStringLiteral("192.168.2.1"));
 
     f.settings.setActiveField("address");
