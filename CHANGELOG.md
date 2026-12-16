@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+---
+
+## v0.89.0 - 2026-12-16
 ### Added
 - Slovak user interface translation and on-screen keyboard layout.
 - Settings > User interface has a "Dim icons when off" switch. When turned off, the icons on the main screen are no
@@ -67,8 +70,6 @@ _Changes in the next release_
 - An activity without a touch slider configuration has the Remote 3 touch slider enabled with the default slider
   feature, for example the volume of the activity's media player, as the web configurator shows it. The slider did
   nothing on such an activity ([#103](https://github.com/unfoldedcircle/remote-ui/pull/103)).
-
----
 
 ## v0.88.0 - 2026-11-26
 ### Added
