@@ -128,6 +128,7 @@ HEADERS += \
     src/ui/entity/light.h \
     src/ui/entity/macro.h \
     src/ui/entity/mediaPlayer.h \
+    src/ui/entity/mediaPosition.h \
     src/ui/entity/number.h \
     src/ui/entity/remote.h \
     src/ui/entity/select.h \
@@ -206,6 +207,7 @@ SOURCES += \
         src/ui/entity/light.cpp \
         src/ui/entity/macro.cpp \
         src/ui/entity/mediaPlayer.cpp \
+        src/ui/entity/mediaPosition.cpp \
         src/ui/entity/number.cpp \
         src/ui/entity/remote.cpp \
         src/ui/entity/select.cpp \

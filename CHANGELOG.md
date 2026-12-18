@@ -57,6 +57,11 @@ _Changes in the next release_
   available ([#97](https://github.com/unfoldedcircle/remote-ui/pull/97)).
 
 ### Fixed
+- The playback position of a media player is right when the remote starts, reconnects, wakes up or loads the player
+  in the middle of a track: the position the player reported is advanced by the time since it was reported. Players
+  that report their position only at play, pause and seek, such as most Home Assistant players, are no longer behind,
+  and the position keeps up with the time during standby and when the remote is busy. The right position after a
+  start, reconnect or wakeup needs a core that reports the time of the position (`media_position_updated_at`).
 - The language list in the settings and in the setup is sorted alphabetically by language name. The order looked random.
 - Entities are loaded completely when the core answers slowly, e.g. right after it was started: a page of the entity
   list that timed out is requested again, up to 3 times, instead of leaving all further entities without name and
