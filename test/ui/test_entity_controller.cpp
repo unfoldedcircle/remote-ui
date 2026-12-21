@@ -982,7 +982,7 @@ void testEntityController::cancelTouchHolds_endsTheTouchHoldOfARemote() {
     QSignalSpy commands(remote, &uc::ui::entity::Base::command);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
-    remote->touchPressed(QStringLiteral("touch:0:0"), QStringLiteral("VOLUME_UP"), QVariantMap(), true);
+    remote->touchPressed(QStringLiteral("touch:0:0"), QStringLiteral("VOLUME_UP"), QVariantMap());
     QVERIFY(holds.wait(uc::ui::entity::Remote::kTouchHoldDelayMs + 1000));
 
     // touch input gets blocked: the page button never sees its release

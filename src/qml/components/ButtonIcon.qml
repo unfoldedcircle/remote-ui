@@ -14,7 +14,7 @@
  - text
  - textColor
  - trigger
- - holdEntity, holdId, holdCmdId, holdParams, holdSendPress: optional, a page button of a remote. While the finger
+ - holdEntity, holdId, holdCmdId, holdParams: optional, a page button of a remote. While the finger
    stays on it, the remote entity repeats the command like a held physical button; a tap still calls trigger.
  - markEntityId: optional, the entity of the button's command: the red unavailable mark is shown while it is
    unavailable
@@ -44,7 +44,6 @@ Rectangle {
     property string holdId: ""
     property string holdCmdId: ""
     property var holdParams: ({})
-    property bool holdSendPress: false
 
     // the finger is on this button and its entity follows the touch
     property bool touchActive: false
@@ -104,8 +103,7 @@ Rectangle {
             buttonIcon.endTouch();
             if (buttonIcon.holdEntity) {
                 buttonIcon.touchActive = true;
-                buttonIcon.holdEntity.touchPressed(buttonIcon.holdId, buttonIcon.holdCmdId, buttonIcon.holdParams,
-                                                   buttonIcon.holdSendPress);
+                buttonIcon.holdEntity.touchPressed(buttonIcon.holdId, buttonIcon.holdCmdId, buttonIcon.holdParams);
             }
         }
         // released comes before clicked, and also when the finger is lifted outside the button

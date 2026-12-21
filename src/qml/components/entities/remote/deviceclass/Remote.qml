@@ -38,7 +38,6 @@ EntityComponents.BaseDetail {
                                                      "holdId": "touch:" + entityObj.id + ":" + index + ":" + itemIndex,
                                                      "holdCmdId": item.command ? String(item.command.cmd_id) : "",
                                                      "holdParams": item.command && item.command.params ? item.command.params : {},
-                                                     "holdSendPress": true,
                                                      "x": gridSizeW * item.location.x,
                                                      "y": gridSizeH * item.location.y,
                                                      "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
@@ -110,7 +109,7 @@ EntityComponents.BaseDetail {
                                                 }
 
                                                 overrideConfig[buttonMap.button]["pressed_repeat"] = function() {
-                                                    entityObj.mappedButtonRepeated(buttonMap.button, cmdId, params, true);
+                                                    entityObj.mappedButtonRepeated(buttonMap.button, cmdId, params);
                                                 }
 
                                                 overrideConfig[buttonMap.button]["released"] = function() {

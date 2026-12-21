@@ -67,31 +67,30 @@ void Remote::toggle() {
 
 void Remote::mappedButtonPressed(const QString &button, const QString &cmdId, const QVariantMap &params,
                                  bool hasLongPress) {
-    if (isIrTapOrHold(cmdId, hasLongPress)) {
+    if (isTapOrHold(cmdId, params, hasLongPress)) {
         // also drops the held state a lost release left behind, so this press is a tap or a hold again
         m_heldButtons.remove(button);
-        qCDebug(lcRemote()) << "IR command waits for the release or the first auto-repeat:" << button << cmdId;
+        qCDebug(lcRemote()) << "Command waits for the release or the first auto-repeat:" << button << cmdId;
         return;
     }
 
     emit command(m_id, cmdId, params);
 }
 
-void Remote::mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params,
-                                  bool sendPress) {
-    if (!isSimpleCommand(cmdId)) {
+void Remote::mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params) {
+    const QString hold = holdCommand(cmdId, params);
+    if (hold.isEmpty()) {
         emit command(m_id, cmdId, params);
         return;
     }
 
     m_heldButtons.insert(button);
 
+    // `press` is sent for every remote: the core keeps it only for a remote that takes it
     QVariantMap repeatParams;
-    repeatParams.insert(QStringLiteral("command"), cmdId);
+    repeatParams.insert(QStringLiteral("command"), hold);
     repeatParams.insert(QStringLiteral("repeat"), kHoldRepeatCount);
-    if (sendPress) {
-        repeatParams.insert(QStringLiteral("press"), true);
-    }
+    repeatParams.insert(QStringLiteral("press"), true);
 
     emit command(m_id, QStringLiteral("remote.send"), repeatParams);
 }
@@ -100,18 +99,21 @@ void Remote::mappedButtonReleased(const QString &button, const QString &cmdId, c
                                   bool hasLongPress) {
     const bool held = m_heldButtons.remove(button);
 
-    if (isIrTapOrHold(cmdId, hasLongPress) && !held) {
+    if (isTapOrHold(cmdId, params, hasLongPress) && !held) {
         // released before the first auto-repeat: a tap
         emit command(m_id, cmdId, params);
         return;
     }
 
-    if (isSimpleCommand(cmdId)) {
-        emit command(m_id, QStringLiteral("remote.stop_send"), QVariantMap());
+    const QString hold = holdCommand(cmdId, params);
+    if (!hold.isEmpty()) {
+        QVariantMap stopParams;
+        stopParams.insert(QStringLiteral("command"), hold);
+        emit command(m_id, QStringLiteral("remote.stop_send"), stopParams);
     }
 }
 
-void Remote::touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params, bool sendPress) {
+void Remote::touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params) {
     // one finger at a time: a touch that is still running ends first
     endTouch();
     m_touchEndedHoldId.clear();
@@ -123,7 +125,6 @@ void Remote::touchPressed(const QString &touchId, const QString &cmdId, const QV
 
     m_touchId = touchId;
     m_touchCommand = command;
-    m_touchSendPress = sendPress;
     m_touchHeld = false;
     m_touchTimer.start(kTouchHoldDelayMs);
 }
@@ -163,14 +164,9 @@ QString Remote::touchHoldCommand(const QString &cmdId, const QVariantMap &params
 
     if (isSimpleCommand(cmdId)) {
         command = cmdId;
-    } else if ((cmdId.compare(QLatin1String("remote.send"), Qt::CaseInsensitive) == 0 ||
-                cmdId.compare(QLatin1String("remote.send_cmd"), Qt::CaseInsensitive) == 0) &&
-               params.size() == 1 && params.contains(QStringLiteral("command"))) {
-        // a single command with nothing else configured: held like the simple command it sends
-        command = params.value(QStringLiteral("command")).toString();
     } else {
         // any other command, a sequence or a command with its own repeat, delay or hold, only taps
-        return QString();
+        command = singleCommand(cmdId, params);
     }
 
     // power commands never repeat; command names of integration remotes are free text, so they are recognised by
@@ -202,7 +198,6 @@ void Remote::onTouchTimer() {
     // copies: a handler may end the touch and clear the members
     const QString touchId = m_touchId;
     const QString command = m_touchCommand;
-    const bool    sendPress = m_touchSendPress;
 
     const bool started = !m_touchHeld;
     if (started) {
@@ -213,7 +208,7 @@ void Remote::onTouchTimer() {
 
     // the first repeat goes out before the hold start is announced: a release in a handler of it ends a hold that
     // has really started
-    mappedButtonRepeated(touchId, command, QVariantMap(), sendPress);
+    mappedButtonRepeated(touchId, command, QVariantMap());
 
     if (started && m_touchId == touchId) {
         emit touchHoldStarted(touchId);
@@ -251,8 +246,30 @@ bool Remote::isSimpleCommand(const QString &cmdId) {
     return !cmdId.contains(QLatin1String("remote."));
 }
 
-bool Remote::isIrTapOrHold(const QString &cmdId, bool hasLongPress) const {
-    return isIrRemote() && isSimpleCommand(cmdId) && !hasLongPress;
+QString Remote::singleCommand(const QString &cmdId, const QVariantMap &params) {
+    if ((cmdId.compare(QLatin1String("remote.send"), Qt::CaseInsensitive) == 0 ||
+         cmdId.compare(QLatin1String("remote.send_cmd"), Qt::CaseInsensitive) == 0) &&
+        params.size() == 1 && params.contains(QStringLiteral("command"))) {
+        return params.value(QStringLiteral("command")).toString();
+    }
+    return QString();
+}
+
+QString Remote::holdCommand(const QString &cmdId, const QVariantMap &params) {
+    if (isSimpleCommand(cmdId)) {
+        return cmdId;
+    }
+    // an IR remote keeps its entity commands as configured
+    if (!hasFeature(RemoteFeatures::Stop_send)) {
+        return QString();
+    }
+    const QString command = singleCommand(cmdId, params);
+    return command.trimmed().isEmpty() ? QString() : command;
+}
+
+bool Remote::isTapOrHold(const QString &cmdId, const QVariantMap &params, bool hasLongPress) {
+    return (isIrRemote() || hasFeature(RemoteFeatures::Stop_send)) && !hasLongPress &&
+           !holdCommand(cmdId, params).isEmpty();
 }
 
 void Remote::sendCommand(RemoteCommands::Enum cmd, QVariantMap params) {
