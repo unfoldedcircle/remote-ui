@@ -21,8 +21,9 @@ and "Input-to-command latency".
 - [x] 2.1 `Activity.qml`: a media-player mapping calls the entity's `mappedButton*` methods in
       `pressed`, `pressed_repeat` and `released`; the volume overlay stays.
 - [x] 2.2 `Activity.qml`: a text or icon item of a media player gets the entity as `holdEntity`.
-- [x] 2.3 The five detail screens in `media_player/deviceclass/`: the buttons of a press-and-hold
-      media player call the `mappedButton*` methods (D5).
+- [x] 2.3 `media_player/PressAndHoldButtons.qml`, registered in `resources/qrc/main.qrc`: the
+      buttons of a press-and-hold media player call the `mappedButton*` methods (D5). The five
+      detail screens in `media_player/deviceclass/` call it after their own button setup.
 - [x] 2.4 `CHANGELOG.md`, "Unreleased", "Changed".
 
 ## 3. Verification

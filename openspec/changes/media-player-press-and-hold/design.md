@@ -70,10 +70,11 @@ that don't know them.
 ### D5 - The detail screen asks the entity for its button commands
 
 The five detail screens map the buttons by feature in QML and call a method per command
-(`cursorUp()`). For a media player with the feature they replace the handlers of the buttons that
-can be held with the `mappedButton*` calls; the `cmd_id` of a button comes from
-`MediaPlayer::screenButtonCommand(button)`, which repeats the feature rules of the screens in C++
-where they are tested.
+(`cursorUp()`). For a media player with the feature, the handlers of the buttons that can be
+held are replaced with the `mappedButton*` calls. This is done once, in the new component
+`media_player/PressAndHoldButtons.qml`, which every screen calls at the end of its own button
+setup. The `cmd_id` of a button comes from `MediaPlayer::screenButtonCommand(button)`, which
+repeats the feature rules of the screens in C++ where they are tested.
 
 - A media player without the feature keeps its handlers: one command per press, no auto-repeat.
 - DPAD_MIDDLE with `context_menu` has a long-press action, so it is passed as `hasLongPress` and

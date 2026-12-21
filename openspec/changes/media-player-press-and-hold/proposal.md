@@ -66,8 +66,9 @@ None.
   - `src/qml/components/entities/activity/deviceclass/Activity.qml`: forwards the press, the
     auto-repeats and the release of a media-player mapping to the entity, and gives a page item
     of a media player its hold entity.
-  - `src/qml/components/entities/media_player/deviceclass/*.qml`: the same forwarding for the
-    buttons of a press-and-hold media player.
+  - `src/qml/components/entities/media_player/PressAndHoldButtons.qml` (new, in `main.qrc`): the
+    same forwarding for the buttons of a press-and-hold media player, used by the five detail
+    screens in `media_player/deviceclass/`.
   - `src/ui/entity/entityController.cpp`: `cancelTouchHolds` also ends the hold of a media player.
   - `test/ui/test_media_player_entity.cpp` with the new target `testMediaPlayerEntity`.
 - **Latency:** the tap of a press-and-hold media player is sent at the release, not at the press.
