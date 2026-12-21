@@ -12,6 +12,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QPointer>
+#include <QSet>
 #include <QSharedPointer>
 #include <QThreadPool>
 #include <QTimer>
@@ -75,7 +76,8 @@ class MediaPlayerFeatures : public QObject {
         Search_media_filters,
         Play_media,
         Play_media_action,
-        Clear_playlist
+        Clear_playlist,
+        Press_and_hold
     };
     Q_ENUM(Enum)
 };
@@ -392,6 +394,35 @@ class MediaPlayer : public Base {
     void sendCommand(MediaPlayerCommands::Enum cmd, QVariantMap params);
     void sendCommand(MediaPlayerCommands::Enum cmd);
     void sendSimpleCommand(QString command);
+
+    /**
+     * @brief A physical button whose short press is mapped to a command of this media player in an activity. The
+     * screen forwards the press, the auto-repeats and the release of its ButtonNavigation handlers; the entity decides
+     * what is sent and emits it with command().
+     *
+     * A command that is held (isHoldCommand()), without a long-press mapping, sends nothing on the press: released
+     * before the first auto-repeat it is sent once (a tap), an auto-repeat starts the hold instead. Every other
+     * mapping sends its command on the press.
+     *
+     * @param button the physical button, e.g. "DPAD_UP"
+     * @param cmdId the short-press `cmd_id`
+     * @param params the short-press `params`
+     * @param hasLongPress the button also has a long-press mapping. ButtonNavigation then calls the press at the
+     * release and never an auto-repeat.
+     */
+    Q_INVOKABLE void mappedButtonPressed(const QString &button, const QString &cmdId, const QVariantMap &params,
+                                         bool hasLongPress);
+    /**
+     * @brief An auto-repeat of a held mapped button: a command that is held (isHoldCommand()) is sent with
+     * `press: true`, any other command is sent again as configured.
+     */
+    Q_INVOKABLE void mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params);
+    /**
+     * @brief The release of a mapped button: ends a held command with `media_player.stop_send` and its `command`, or
+     * sends the tap that waited for the release.
+     */
+    Q_INVOKABLE void mappedButtonReleased(const QString &button, const QString &cmdId, const QVariantMap &params,
+                                          bool hasLongPress);
     bool updateAttribute(const QString &attribute, QVariant data) override;
     bool updateOptions(QVariant data) override;
 
@@ -449,6 +480,13 @@ class MediaPlayer : public Base {
     void searchMediaError(int code, QString message);
 
  private:
+    // a command a held button sends in the press-and-hold mode: a command without params or a simple command of a
+    // media player with the feature `press_and_hold`, but not a power command
+    bool isHoldCommand(const QString &cmdId, const QVariantMap &params);
+
+    // the mapped buttons that are held: an auto-repeat was sent, the release has to stop it
+    QSet<QString> m_heldButtons;
+
     int                         m_volume;
     bool                        m_muted;
     int                         m_mediaDuration;

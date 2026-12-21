@@ -150,6 +150,30 @@ target_link_libraries(testRemoteEntity
     Qt5::Test
     )
 
+add_executable (testMediaPlayerEntity
+    "test_media_player_entity.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testMediaPlayerEntity
+         COMMAND testMediaPlayerEntity)
+
+target_link_libraries(testMediaPlayerEntity
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::Test
+    )
+
 add_executable (testUiModels
     "test_models.cpp"
     "../../src/ui/page/pages.cpp"

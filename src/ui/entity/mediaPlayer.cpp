@@ -779,6 +779,56 @@ void MediaPlayer::sendCommand(MediaPlayerCommands::Enum cmd) {
     sendCommand(cmd, QVariantMap());
 }
 
+void MediaPlayer::mappedButtonPressed(const QString &button, const QString &cmdId, const QVariantMap &params,
+                                      bool hasLongPress) {
+    if (isHoldCommand(cmdId, params) && !hasLongPress) {
+        // also drops the held state a lost release left behind, so this press is a tap or a hold again
+        m_heldButtons.remove(button);
+        qCDebug(lcMediaPlayer()) << "Command waits for the release or the first auto-repeat:" << button << cmdId;
+        return;
+    }
+
+    emit command(m_id, cmdId, params);
+}
+
+void MediaPlayer::mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params) {
+    if (!isHoldCommand(cmdId, params)) {
+        emit command(m_id, cmdId, params);
+        return;
+    }
+
+    m_heldButtons.insert(button);
+
+    QVariantMap pressParams;
+    pressParams.insert(QStringLiteral("press"), true);
+
+    emit command(m_id, cmdId, pressParams);
+}
+
+void MediaPlayer::mappedButtonReleased(const QString &button, const QString &cmdId, const QVariantMap &params,
+                                       bool hasLongPress) {
+    if (m_heldButtons.remove(button)) {
+        QVariantMap stopParams;
+        stopParams.insert(QStringLiteral("command"), cmdId);
+        emit command(m_id, QStringLiteral("media_player.stop_send"), stopParams);
+        return;
+    }
+
+    if (isHoldCommand(cmdId, params) && !hasLongPress) {
+        // released before the first auto-repeat: a tap
+        emit command(m_id, cmdId, params);
+    }
+}
+
+bool MediaPlayer::isHoldCommand(const QString &cmdId, const QVariantMap &params) {
+    if (!hasFeature(MediaPlayerFeatures::Press_and_hold) || !params.isEmpty() || cmdId.trimmed().isEmpty()) {
+        return false;
+    }
+
+    return cmdId != QLatin1String("media_player.on") && cmdId != QLatin1String("media_player.off") &&
+           cmdId != QLatin1String("media_player.toggle");
+}
+
 void MediaPlayer::sendSimpleCommand(QString command)
 {
     if (!m_simpleCommands.contains(command)) {
