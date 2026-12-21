@@ -12,7 +12,7 @@
  * A simple command of an IR remote without a long-press mapping is sent as a tap at the release, or as a continuous
  * IR repeat while the button is held, never as a single command followed by a hold: devices that use another function
  * for a held key (skip on a press, search while held) would always run the single-press function first.
- * The same holds for a remote with the feature `stop_send`, a driver's remote that takes a held button, also for a
+ * The same holds for a remote with the feature `press_and_hold`, a driver's remote that takes a held button, also for a
  * `remote.send` or `remote.send_cmd` whose only param is `command`.
  * Every other mapping keeps the behaviour the screens had: the command on the press, `remote.send` with `repeat` on
  * every auto-repeat and `remote.stop_send` on the release of a simple command.
@@ -183,7 +183,7 @@ void testUiRemote::irEntityCommand_sentAsConfigured() {
 void testUiRemote::otherRemote_sendsCommandOnPress_data() {
     QTest::addColumn<QString>("integrationId");
 
-    QTest::newRow("integration remote without stop_send") << QStringLiteral("hass.main");
+    QTest::newRow("integration remote without press_and_hold") << QStringLiteral("hass.main");
     QTest::newRow("Bluetooth remote") << QStringLiteral("uc_bt.main");
 }
 
@@ -270,7 +270,7 @@ void testUiRemote::irSingleEntityCommand_sentAsConfigured() {
 }
 
 static QStringList pressAndHoldFeatures() {
-    return QStringList{QStringLiteral("send_cmd"), QStringLiteral("stop_send")};
+    return QStringList{QStringLiteral("send_cmd"), QStringLiteral("press_and_hold")};
 }
 
 void testUiRemote::pressAndHoldTap_sendsCommandOnRelease() {

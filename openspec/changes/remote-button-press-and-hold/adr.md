@@ -19,7 +19,7 @@ Relevant to this change:
 - adr/0009-unit-tests-for-new-logic-and-bug-fixes.md - the rule is covered in `testRemoteEntity`
 - adr/0012-qml-is-presentation-only-logic-and-models-in-cpp.md - the rule stays in the C++ remote
   entity; the QML loses a parameter
-- adr/0018-the-ui-tolerates-core-api-values-it-does-not-know.md - `stop_send` becomes a feature the
+- adr/0018-the-ui-tolerates-core-api-values-it-does-not-know.md - `press_and_hold` becomes a feature the
   UI knows; other unknown features are still ignored
 
 ## Repository-Level ADRs Created

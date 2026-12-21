@@ -7,9 +7,9 @@ launches the focused app before the context menu
 ([#127](https://github.com/unfoldedcircle/remote-ui/issues/127)).
 
 `ir-button-tap-and-hold` (#93) fixed this for IR remotes only, because no driver had a held state
-then. The Integration API draft now has it: an entity with the feature `stop_send` gets `send_cmd`
-with `press: true` while a button is held and `stop_send` at the release, and the Rust integration
-SDK maps that onto `Hold` and `Release`
+then. The Integration API draft now has it: an entity with the feature `press_and_hold` gets
+`send_cmd` with `press: true` while a button is held and `stop_send` at the release, and the Rust
+integration SDK maps that onto `Hold` and `Release`
 ([integration-rust-sdk#177](https://github.com/unfoldedcircle/integration-rust-sdk/pull/177),
 blocked by #127).
 
@@ -25,7 +25,7 @@ get the held state and its end.
 
 ## What Changes
 
-- **Tap and hold for press-and-hold remotes.** For a remote entity with the feature `stop_send`,
+- **Tap and hold for press-and-hold remotes.** For a remote entity with the feature `press_and_hold`,
   a physical button without a long-press mapping whose short press is a single command:
   - the press sends nothing;
   - released before the first auto-repeat (a tap), the command is sent once, as configured, at the
@@ -37,13 +37,13 @@ get the held state and its end.
   that form.
 - **`press: true` on every screen.** The repeats of a held physical button and of a held page
   button carry `press: true` in an activity too, as on the remote's screen. The core keeps it only
-  for a driver's remote with `stop_send`, drops it for other driver remotes (the old repeat mode)
+  for a driver's remote with `press_and_hold`, drops it for other driver remotes (the old repeat mode)
   and ignores it for IR and Bluetooth remotes.
 - **`remote.stop_send` names its command:** `{command}` of the held simple command.
 - **Unchanged:**
   - IR remotes: the same tap and hold, the same IR output. On the wire, their repeats from an
     activity gain `press` and their stop gains `command`, and the core ignores both.
-  - Bluetooth remotes and driver remotes without `stop_send`: the command at the press, the
+  - Bluetooth remotes and driver remotes without `press_and_hold`: the command at the press, the
     repeats, the stop. What reaches the device or the driver is the same as today.
   - Buttons with a long-press mapping, sequences and commands with their own params.
 
@@ -61,7 +61,7 @@ None.
   - "Physical button mapping on the remote's screen": refers to it, and `remote.stop_send` carries
     `command`;
   - "Tap and hold of an IR remote's simple command": its other-remote scenario is limited to
-    remotes without `stop_send`.
+    remotes without `press_and_hold`.
 - `activities`:
   - "Physical button mapping in an activity": `press` on the repeats, `command` on the stop, and
     the reference to the new rule;
@@ -73,25 +73,27 @@ None.
 
 - **Hardware models:** Remote Two and Remote 3 alike; no hardware backend involved.
 - **Core-API:** `execute_entity_command` with `remote.send {command, repeat, press}` and
-  `remote.stop_send`, all sent today, and the entity feature `stop_send`, which the core already
+  `remote.stop_send`, all sent today, and the entity feature `press_and_hold`, which the core already
   delivers. New on the wire: `command` in the params of `remote.stop_send`.
 - **Core (remote-core `beta`, `50b9194d`): no change needed.**
   - `ExecuteEntityCommandMsg::from` (`crates/core/src/intg/messages.rs:262-300`) keeps `press` for
-    a driver's remote with `stop_send`, removes it otherwise, and forwards `remote.stop_send` only
+    a driver's remote with `press_and_hold`, removes it otherwise, and forwards `remote.stop_send` only
     with the feature.
   - The params go to the driver unchanged (`into_intg_command`, `:438`), so `press` and the stop's
     `command` arrive.
   - The IR path reads only `command` and `repeat` (`intg/internal/ir_remote.rs`), and stops
     without reading params. The Bluetooth path reads only `command` and drops the stop
     (`intg/internal/bt_remote.rs:45`).
-  - The driver feature filter keeps `stop_send` (`IntgRemoteFeature::StopSend`).
+  - The driver feature filter keeps `press_and_hold` (`IntgRemoteFeature::PressAndHold`). The
+    feature was called `stop_send` when this change was first implemented. The core stores that
+    name of a driver as `press_and_hold`, so the UI only knows the new name.
   - A unit test that pins `press` and the stop's `command` on the way to the driver is added in
     remote-core with this change.
 - **Integration API:** `stop_send {command}` is what the draft
   (core-api `feat/remote-press-and-hold`) describes; its "TODO with command parameter?" is
   answered with yes.
 - **Code:**
-  - `src/ui/entity/remote.h` / `.cpp`: the feature `Stop_send`, the rule, no `sendPress`
+  - `src/ui/entity/remote.h` / `.cpp`: the feature `Press_and_hold`, the rule, no `sendPress`
     parameter.
   - `Remote.qml`, `Activity.qml`, `ButtonIcon.qml`: the `sendPress` argument and `holdSendPress`
     go.

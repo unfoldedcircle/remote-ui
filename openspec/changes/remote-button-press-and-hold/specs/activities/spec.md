@@ -12,7 +12,7 @@ The activity's `button_mapping` SHALL be applied while its screen is open. A `sh
 - **THEN** nothing is sent on the press, `remote.send {command: "VOL+", repeat: 4, press: true}` is sent per repeat and `remote.stop_send {command: "VOL+"}` on release
 
 #### Scenario: Held button on a press-and-hold remote
-- **WHEN** the user holds a button mapped to the simple command "OK" of an integration's remote with the feature `stop_send`
+- **WHEN** the user holds a button mapped to the simple command "OK" of an integration's remote with the feature `press_and_hold`
 - **THEN** nothing is sent on the press, `remote.send {command: "OK", repeat: 4, press: true}` is sent per repeat and `remote.stop_send {command: "OK"}` on release
 
 #### Scenario: Mapped device is unavailable

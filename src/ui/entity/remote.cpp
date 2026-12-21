@@ -260,7 +260,7 @@ QString Remote::holdCommand(const QString &cmdId, const QVariantMap &params) {
         return cmdId;
     }
     // an IR remote keeps its entity commands as configured
-    if (!hasFeature(RemoteFeatures::Stop_send)) {
+    if (!hasFeature(RemoteFeatures::Press_and_hold)) {
         return QString();
     }
     const QString command = singleCommand(cmdId, params);
@@ -268,7 +268,7 @@ QString Remote::holdCommand(const QString &cmdId, const QVariantMap &params) {
 }
 
 bool Remote::isTapOrHold(const QString &cmdId, const QVariantMap &params, bool hasLongPress) {
-    return (isIrRemote() || hasFeature(RemoteFeatures::Stop_send)) && !hasLongPress &&
+    return (isIrRemote() || hasFeature(RemoteFeatures::Press_and_hold)) && !hasLongPress &&
            !holdCommand(cmdId, params).isEmpty();
 }
 
