@@ -139,7 +139,6 @@ EntityComponents.BaseDetail {
                                            "holdId": "touch:" + entityObj.id + ":" + index + ":" + itemIndex,
                                            "holdCmdId": holdEntity ? String(item.command.cmd_id) : "",
                                            "holdParams": holdEntity && item.command.params ? item.command.params : {},
-                                           "holdSendPress": false,
                                            "markEntityId": item.command && item.command.entity_id ? item.command.entity_id : "",
                                            "x": gridSizeW * item.location.x,
                                            "y": gridSizeH * item.location.y,
@@ -365,7 +364,7 @@ EntityComponents.BaseDetail {
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                             break;
                                                         case EntityTypes.Remote:
-                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params, false);
+                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params);
                                                             break;
                                                         default:
                                                             activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);

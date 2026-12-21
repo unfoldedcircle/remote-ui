@@ -17,7 +17,7 @@ class RemoteFeatures : public QObject {
  public:
     // Core-API RemoteFeature: send and on_off. The core's own remotes send "send", the remotes of integration
     // drivers "send_cmd" (the name the entity document uses), and both send toggle.
-    enum Enum { Send, Send_cmd, On_off, Toggle };
+    enum Enum { Send, Send_cmd, On_off, Toggle, Stop_send };
     Q_ENUM(Enum)
 };
 
@@ -92,9 +92,9 @@ class Remote : public Base {
      * an activity. The screens forward the press, the auto-repeats and the release of their ButtonNavigation handlers;
      * the entity decides what is sent and emits it with command().
      *
-     * A simple command (a `cmd_id` without "remote.") of an IR remote without a long-press mapping sends nothing on the
-     * press: released before the first auto-repeat it is sent once (a tap), an auto-repeat starts the continuous IR
-     * repeat instead (a hold). Every other mapping sends its command on the press.
+     * A command that is held (holdCommand()) of an IR remote or of a remote with the feature `stop_send`, without a
+     * long-press mapping, sends nothing on the press: released before the first auto-repeat it is sent once (a tap),
+     * an auto-repeat starts the hold instead. Every other mapping sends its command on the press.
      *
      * @param button the physical button, e.g. "NEXT"
      * @param cmdId the short-press `cmd_id`
@@ -105,15 +105,13 @@ class Remote : public Base {
     Q_INVOKABLE void mappedButtonPressed(const QString &button, const QString &cmdId, const QVariantMap &params,
                                          bool hasLongPress);
     /**
-     * @brief An auto-repeat of a held mapped button: a simple command continues as `remote.send` with `repeat`, any
-     * other command is sent again as configured.
-     * @param sendPress add `press: true` to the `remote.send`
+     * @brief An auto-repeat of a held mapped button: a command that is held (holdCommand()) continues as `remote.send`
+     * with `repeat` and `press: true`, any other command is sent again as configured.
      */
-    Q_INVOKABLE void mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params,
-                                          bool sendPress);
+    Q_INVOKABLE void mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params);
     /**
-     * @brief The release of a mapped button: ends a held simple command with `remote.stop_send`, or sends the tap of
-     * an IR remote's simple command.
+     * @brief The release of a mapped button: ends a held command with `remote.stop_send` and its `command`, or sends
+     * the tap that waited for the release.
      */
     Q_INVOKABLE void mappedButtonReleased(const QString &button, const QString &cmdId, const QVariantMap &params,
                                           bool hasLongPress);
@@ -130,10 +128,8 @@ class Remote : public Base {
      * @param touchId identifies the page button, never a physical button name
      * @param cmdId the button's `cmd_id`
      * @param params the button's `params`
-     * @param sendPress add `press: true` to the repeats, like the screen's held physical buttons
      */
-    Q_INVOKABLE void touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params,
-                                  bool sendPress);
+    Q_INVOKABLE void touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params);
     /**
      * @brief The finger was lifted: a started hold ends like the release of a held mapped button.
      * @return true if this touch had a hold, ended now or before (cancelTouch(), the hold limit): the button must not
@@ -194,8 +190,13 @@ class Remote : public Base {
 
  private:
     static bool isSimpleCommand(const QString &cmdId);
+    // the `command` of a `remote.send` or `remote.send_cmd` that has no other params, or an empty string
+    static QString singleCommand(const QString &cmdId, const QVariantMap &params);
+    // the command a held mapped button repeats, or an empty string: a simple command, and for a remote with the
+    // feature `stop_send` also singleCommand()
+    QString holdCommand(const QString &cmdId, const QVariantMap &params);
     // the press of the button waits for the release (a tap) or the first auto-repeat (a hold)
-    bool isIrTapOrHold(const QString &cmdId, bool hasLongPress) const;
+    bool isTapOrHold(const QString &cmdId, const QVariantMap &params, bool hasLongPress);
 
     void onTouchTimer();
     // ends the current touch; returns whether its hold had started
@@ -211,7 +212,6 @@ class Remote : public Base {
     // the page button touched now, if its command repeats, and the simple command its hold repeats
     QString       m_touchId;
     QString       m_touchCommand;
-    bool          m_touchSendPress = false;
     bool          m_touchHeld = false;
     QTimer        m_touchTimer;
     QElapsedTimer m_touchHeldFor;
