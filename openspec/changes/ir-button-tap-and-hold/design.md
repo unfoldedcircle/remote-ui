@@ -161,7 +161,7 @@ only readers and is removed.
 ### D4 — Each screen keeps its `press` flag
 
 The remote screen passes `sendPress = true` and the activity passes `false`, as today. Making them
-equal changes what integration remotes with the `stop_send` feature receive (the core's
+equal changes what integration remotes with the `press_and_hold` feature receive (the core's
 press-and-hold mode versus the old repeat mode). That is the driver regression this change avoids;
 it belongs to rule 2.
 

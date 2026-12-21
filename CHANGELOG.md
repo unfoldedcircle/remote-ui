@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Changed
-- A button mapped to a command of an integration's remote that supports press-and-hold (feature `stop_send`) sends the
+- A button mapped to a command of an integration's remote that supports press-and-hold (feature `press_and_hold`) sends the
   command once when the button is released, and a held button is sent only as a hold, without the single command
   first, so devices with a different function for a held key, such as a long press of OK, can use it. The hold starts
   after the key-repeat delay of about 0.6 s. This also applies in an activity, where a held button or UI page button

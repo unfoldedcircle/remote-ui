@@ -17,7 +17,7 @@ See proposal.md, "Why". This change is stacked on `ir-button-tap-and-hold` (#93)
   empty params for a simple command.
 - `touchHoldCommand` (`:162-185`) already takes a `remote.send` or `remote.send_cmd` whose only
   param is `command` as the simple command it holds, for every remote.
-- `RemoteFeatures` (`remote.h:20`) is `Send, Send_cmd, On_off, Toggle`. A remote with `stop_send`
+- `RemoteFeatures` (`remote.h:20`) is `Send, Send_cmd, On_off, Toggle`. A remote with `press_and_hold`
   logs "Ignoring unsupported feature" and can't be asked for it (`entity.h:106-125`).
 
 **Callers of `sendPress`: 4.**
@@ -27,8 +27,9 @@ See proposal.md, "Why". This change is stacked on `ir-button-tap-and-hold` (#93)
   `Activity.qml:142` (page buttons).
 
 **Core (remote-core `beta`, `50b9194d`).** See proposal.md, "Impact": `press` and the params of
-`remote.stop_send` reach a driver's remote with `stop_send` unchanged, and the IR and Bluetooth
-paths ignore both. No remote of the core's own integrations has the feature `stop_send`
+`remote.stop_send` reach a driver's remote with `press_and_hold` unchanged, and the IR and
+Bluetooth paths ignore both. No remote of the core's own integrations has the feature
+`press_and_hold`
 (`features_from_commands`, `entity/model/remote.rs:473`; Bluetooth: `send_cmd`, `send_key`).
 
 **Drivers.** The Rust integration SDK starts a `Hold` at the first `send_cmd` with `press: true`,
@@ -44,7 +45,7 @@ ends it at `stop_send`, or after 300 ms without a request. The UI's repeat perio
 
 **Goals:**
 
-- A driver's remote with `stop_send` gets a tap or one held key from a physical button, never a
+- A driver's remote with `press_and_hold` gets a tap or one held key from a physical button, never a
   tap followed by a hold, on the remote's screen and in an activity.
 - A held key, physical or on a page, reaches such a driver as `press: true` requests and one
   `stop_send {command}`, on both screens.
@@ -53,18 +54,18 @@ ends it at `stop_send`, or after 300 ms without a request. The UI's repeat perio
 
 - A hold from key-down and pacing the repeats to one in flight (#69, rule 2).
 - `remote.stop_send` after a long press and lost releases (#69, items 5 and 6): unchanged.
-- The feature `stop_send` for IR remotes in the core, which would make the rule feature-only: it
+- The feature `press_and_hold` for IR remotes in the core, which would make the rule feature-only: it
   needs a migration of stored entities and touches the IR behaviour.
 - Any change for Bluetooth remotes.
 
 ## Decisions
 
-### D1 — The gate is IR or the feature `stop_send`
+### D1 — The gate is IR or the feature `press_and_hold`
 
-`tapOrHold = (isIrRemote() || hasFeature(Stop_send)) && <single command> && !hasLongPress`.
-`RemoteFeatures` gets `Stop_send`.
+`tapOrHold = (isIrRemote() || hasFeature(Press_and_hold)) && <single command> && !hasLongPress`.
+`RemoteFeatures` gets `Press_and_hold`.
 
-- *Alternative: every integration remote.* A driver without `stop_send` runs the old repeat mode,
+- *Alternative: every integration remote.* A driver without `press_and_hold` runs the old repeat mode,
   where the command at the press is the first step. Its taps would be delayed and its holds would
   start 600 ms late for nothing. Rejected.
 - *Alternative: let the core decide.* The core can't: only the UI knows at the press that a hold
@@ -75,7 +76,7 @@ ends it at `stop_send`, or after 300 ms without a request. The UI's repeat perio
 `holdCommand(cmdId, params)` returns the command a mapped button holds:
 
 - a simple command: `cmdId`;
-- with the feature `stop_send`: the `command` of a `remote.send` or `remote.send_cmd` that has no
+- with the feature `press_and_hold`: the `command` of a `remote.send` or `remote.send_cmd` that has no
   other param, if it isn't empty;
 - otherwise nothing.
 
@@ -91,7 +92,7 @@ only), so its `remote.send {command}` mappings don't change.
 `mappedButtonRepeated` and `touchPressed` lose `sendPress`; the repeat is always
 `remote.send {command, repeat: 4, press: true}`. `ButtonIcon.holdSendPress` goes.
 
-- *Alternative: `sendPress = hasFeature(Stop_send)`.* The same result with a rule the core
+- *Alternative: `sendPress = hasFeature(Press_and_hold)`.* The same result with a rule the core
   already has (`messages.rs:285-297`). Rejected.
 
 ### D4 — `remote.stop_send` carries the command
@@ -117,16 +118,16 @@ Repeated, for every remote: with `hold`, mark `button` as held and send
 
 Input handling is a risky surface:
 
-- [A driver with `stop_send` expects the command at the press] → none is released: the SDK's
+- [A driver with `press_and_hold` expects the command at the press] → none is released: the SDK's
   press-and-hold is blocked by #127, and no released driver offers the feature.
 - [An IR remote behaves differently] → its rule is untouched (D1, D2). Its wire messages gain
   `press` from an activity, which the remote's screen sends today, and `command` on the stop;
   the core's IR path reads neither. Pinned by the existing IR tests and a remote-core test.
-- [A Bluetooth remote is affected] → it has no `stop_send`, so the gate is false; the core reads
+- [A Bluetooth remote is affected] → it has no `press_and_hold`, so the gate is false; the core reads
   only `command` of a `send` and returns at `stop_send`.
-- [A driver without `stop_send` gets `press` from an activity now] → the core removes it
+- [A driver without `press_and_hold` gets `press` from an activity now] → the core removes it
   (`messages.rs:295-297`) and doesn't forward the stop: the driver gets what it gets today.
-- [The entity gains or loses `stop_send` between the press and the release] → one press is sent
+- [The entity gains or loses `press_and_hold` between the press and the release] → one press is sent
   twice or not at all. Features change only when the entity is reconfigured; accepted.
 - [A repeat arrives more than 300 ms after the last] → the driver ends the hold and the next
   repeat starts a new one. The UI sends its repeats without waiting for answers, so this needs a
@@ -146,10 +147,10 @@ Input handling is a risky surface:
 ## Migration Plan
 
 - No data migration. Rollback is reverting the commit.
-- No release gate: the core needs no change, and a driver opts in with `stop_send`.
+- No release gate: the core needs no change, and a driver opts in with `press_and_hold`.
 - **Verification:**
   - **Unit tests** (`testRemoteEntity`): the rule of D5 for IR, Bluetooth and integration remotes
-    with and without `stop_send`.
+    with and without `press_and_hold`.
   - **`DEV` simulator against the core-simulator**, keypad only, for the command sequence
     (`lcEntityController` debug log) on the remote's screen and in an activity.
   - **Device** (Remote Two and Remote 3) with the Rust SDK example `long_command`: tap and hold
@@ -158,5 +159,5 @@ Input handling is a risky surface:
 
 ## Open Questions
 
-- Does a configured entity get the feature `stop_send` when its driver adds it in an update, or
-  only when it is configured again? Not checked in the core; the device verification answers it.
+- Does a configured entity get the feature `press_and_hold` when its driver adds it in an update,
+  or only when it is configured again? Not checked in the core; the device verification answers it.

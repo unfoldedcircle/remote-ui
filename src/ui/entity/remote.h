@@ -17,7 +17,7 @@ class RemoteFeatures : public QObject {
  public:
     // Core-API RemoteFeature: send and on_off. The core's own remotes send "send", the remotes of integration
     // drivers "send_cmd" (the name the entity document uses), and both send toggle.
-    enum Enum { Send, Send_cmd, On_off, Toggle, Stop_send };
+    enum Enum { Send, Send_cmd, On_off, Toggle, Press_and_hold };
     Q_ENUM(Enum)
 };
 
@@ -92,9 +92,9 @@ class Remote : public Base {
      * an activity. The screens forward the press, the auto-repeats and the release of their ButtonNavigation handlers;
      * the entity decides what is sent and emits it with command().
      *
-     * A command that is held (holdCommand()) of an IR remote or of a remote with the feature `stop_send`, without a
-     * long-press mapping, sends nothing on the press: released before the first auto-repeat it is sent once (a tap),
-     * an auto-repeat starts the hold instead. Every other mapping sends its command on the press.
+     * A command that is held (holdCommand()) of an IR remote or of a remote with the feature `press_and_hold`, without
+     * a long-press mapping, sends nothing on the press: released before the first auto-repeat it is sent once (a
+     * tap), an auto-repeat starts the hold instead. Every other mapping sends its command on the press.
      *
      * @param button the physical button, e.g. "NEXT"
      * @param cmdId the short-press `cmd_id`
@@ -193,7 +193,7 @@ class Remote : public Base {
     // the `command` of a `remote.send` or `remote.send_cmd` that has no other params, or an empty string
     static QString singleCommand(const QString &cmdId, const QVariantMap &params);
     // the command a held mapped button repeats, or an empty string: a simple command, and for a remote with the
-    // feature `stop_send` also singleCommand()
+    // feature `press_and_hold` also singleCommand()
     QString holdCommand(const QString &cmdId, const QVariantMap &params);
     // the press of the button waits for the release (a tap) or the first auto-repeat (a hold)
     bool isTapOrHold(const QString &cmdId, const QVariantMap &params, bool hasLongPress);

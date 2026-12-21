@@ -3,7 +3,7 @@ its QML callers can't be split.
 
 ## 1. The rule in the remote entity (C++)
 
-- [x] 1.1 `src/ui/entity/remote.h`: add `Stop_send` to `RemoteFeatures`.
+- [x] 1.1 `src/ui/entity/remote.h`: add `Press_and_hold` to `RemoteFeatures`.
 - [x] 1.2 `src/ui/entity/remote.h` / `.cpp`: add `holdCommand(cmdId, params)` (design.md D2),
       sharing the single-entity-command check with `touchHoldCommand`; replace `isIrTapOrHold`
       with the gate of D1; implement the table of D5.
@@ -11,9 +11,9 @@ its QML callers can't be split.
       `m_touchSendPress`: the repeat always has `press: true` (D3). The stop carries `command`
       (D4).
 - [x] 1.4 `test/ui/test_remote_entity.cpp`:
-  - a remote with `stop_send`: tap, hold, a single `remote.send_cmd {command}` as tap and as
+  - a remote with `press_and_hold`: tap, hold, a single `remote.send_cmd {command}` as tap and as
     hold, a command with its own params, a long-press mapping, a lost release;
-  - an integration remote without `stop_send` and a Bluetooth remote: the command at the press,
+  - an integration remote without `press_and_hold` and a Bluetooth remote: the command at the press,
     also for `remote.send_cmd {command}`;
   - an IR remote: `remote.send {command}` is still sent as configured;
   - the existing cases without the `sendPress` column, with `press` on every repeat and `command`
@@ -48,7 +48,7 @@ its QML callers can't be split.
 ## 4. remote-core (separate repository, `beta`)
 
 - [x] 4.1 `crates/core/src/intg/messages.rs`, tests: `remote.send {command, repeat, press: true}`
-      of a remote with `stop_send` becomes `send_cmd` with `press` kept, and
+      of a remote with `press_and_hold` becomes `send_cmd` with `press` kept, and
       `remote.stop_send {command}` becomes `stop_send` with `command` kept, through
       `ExecuteEntityCommandMsg::from` and `into_intg_command`.
 

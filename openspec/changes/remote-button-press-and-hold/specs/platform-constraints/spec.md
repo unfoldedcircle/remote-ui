@@ -32,7 +32,7 @@ commands.
 
 #### Scenario: Tap on a press-and-hold remote's command
 
-- **WHEN** the user briefly presses a button mapped to a simple command of a remote with the feature `stop_send`
+- **WHEN** the user briefly presses a button mapped to a simple command of a remote with the feature `press_and_hold`
 - **THEN** the command request is sent within 20 ms of the release
 
 #### Scenario: Repeated value change
