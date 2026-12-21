@@ -17,18 +17,25 @@ This is a further intermediate step to native key repeat
 
 ## What Changes
 
-- **Tap and hold for press-and-hold media players in an activity.** For a media-player entity with
-  the feature `press_and_hold`, a physical button without a long-press mapping whose short press
-  is a command without params:
+- **Tap and hold for press-and-hold media players.** For a media-player entity with the feature
+  `press_and_hold`, a physical button without a long-press action whose short press is a command
+  without params, in an activity button mapping and on the media player's own detail screen:
   - the press sends nothing;
   - released before the first auto-repeat, the command is sent once, as configured (a tap);
   - held, every auto-repeat sends the command with `press: true`, and the release sends
     `media_player.stop_send` with `command` = the mapped `cmd_id`.
 - **Not held:** `media_player.on`, `media_player.off` and `media_player.toggle`, a command with
   params, and a button with a long-press mapping. They are sent as before.
-- **Unchanged:** a media player without the feature; the volume overlay of VOLUME_UP and
-  VOLUME_DOWN; the buttons of the media player's own screen, which send one command per press;
-  a touch on a page item of a media player, which sends its command once at the release.
+- **Detail screen:** the buttons are VOLUME_UP/DOWN, NEXT, PREV, the D-pad, CHANNEL_UP/DOWN, the
+  colour keys, HOME and BACK. DPAD_MIDDLE keeps its long-press action `context_menu` and is only
+  held without that feature. MUTE, PLAY and POWER stay single commands.
+- **Touch hold on an activity page.** A text or icon item with such a command is held by a long
+  touch, with the timing and the limits of the touch hold of a remote (`touch-button-hold`): the
+  command with `press: true` after 600 ms and every 150 ms, `media_player.stop_send` when the
+  finger is lifted.
+- **Unchanged:** a media player without the feature, which also keeps a detail screen without
+  auto-repeat; the volume overlay; the on-screen controls of the detail screen (artwork gestures,
+  seek, shuffle, repeat, browse, sources) and the media widget of an activity page.
 
 ## Capabilities
 
@@ -39,7 +46,8 @@ None.
 ### Modified Capabilities
 
 - `activities`: "Physical button mapping in an activity" gets the tap-and-hold rule of a
-  press-and-hold media player.
+  press-and-hold media player, and "Holding a page button of a remote" its touch hold.
+- `media-player`: "Physical buttons on the detail screen" gets the same rule.
 - `platform-constraints`: "Input-to-command latency" counts from the release for the tap of a
   press-and-hold media player, as it already does for the remotes.
 
@@ -53,9 +61,14 @@ None.
     sends the driver's own command identifier in `command`.
 - **Code:**
   - `src/ui/entity/mediaPlayer.h` / `.cpp`: the feature `Press_and_hold`, `mappedButtonPressed`,
-    `mappedButtonRepeated`, `mappedButtonReleased`.
+    `mappedButtonRepeated`, `mappedButtonReleased`, `screenButtonCommand` and the touch hold
+    (`touchPressed`, `touchReleased`, `touchCanceled`, `cancelTouch`).
   - `src/qml/components/entities/activity/deviceclass/Activity.qml`: forwards the press, the
-    auto-repeats and the release of a media-player mapping to the entity.
+    auto-repeats and the release of a media-player mapping to the entity, and gives a page item
+    of a media player its hold entity.
+  - `src/qml/components/entities/media_player/deviceclass/*.qml`: the same forwarding for the
+    buttons of a press-and-hold media player.
+  - `src/ui/entity/entityController.cpp`: `cancelTouchHolds` also ends the hold of a media player.
   - `test/ui/test_media_player_entity.cpp` with the new target `testMediaPlayerEntity`.
 - **Latency:** the tap of a press-and-hold media player is sent at the release, not at the press.
   This is the rule of `platform-constraints` for a release that resolves a tap.

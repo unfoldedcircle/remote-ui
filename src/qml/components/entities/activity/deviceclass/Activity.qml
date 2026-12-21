@@ -131,7 +131,7 @@ EntityComponents.BaseDetail {
             case "icon":
                 // held, an item of a remote entity repeats its command; items of other entities only tap
                 const target = item.command && item.command.entity_id ? EntityController.get(item.command.entity_id) : null;
-                const holdEntity = target && target.type === EntityTypes.Remote ? target : null;
+                const holdEntity = target && (target.type === EntityTypes.Remote || target.type === EntityTypes.Media_player) ? target : null;
 
                 let component = Qt.createComponent("qrc:/components/ButtonIcon.qml");
                 component.createObject(container, {

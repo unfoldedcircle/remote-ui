@@ -7,6 +7,7 @@
  * @see https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_media_player.md
  */
 #include <QColor>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QMetaObject>
 #include <QNetworkAccessManager>
@@ -423,6 +424,53 @@ class MediaPlayer : public Base {
      */
     Q_INVOKABLE void mappedButtonReleased(const QString &button, const QString &cmdId, const QVariantMap &params,
                                           bool hasLongPress);
+
+    /**
+     * @return the `cmd_id` a physical button sends on the media player's own screen, or an empty string for a button
+     * the screen doesn't map to a command that can be held. The screen uses it for the mappedButton functions of a
+     * media player with the feature `press_and_hold`.
+     */
+    Q_INVOKABLE QString screenButtonCommand(const QString &button);
+
+    /**
+     * @brief A finger on a page button of an activity whose command goes to this media player.
+     *
+     * Nothing is sent: a touch can still turn into a page swipe, and a tap is sent by the button itself at the release.
+     * If the command is held (isHoldCommand()), the hold starts kTouchHoldDelayMs after the touch-down with
+     * touchHoldStarted() and the auto-repeats of a held mapped button (mappedButtonRepeated()), one every
+     * kTouchRepeatPeriodMs. A hold ends at the latest after kTouchHoldMaxMs. A touch on another page button first
+     * cancels the current one.
+     *
+     * @param touchId identifies the page button, never a physical button name
+     * @param cmdId the button's `cmd_id`
+     * @param params the button's `params`
+     */
+    Q_INVOKABLE void touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params);
+    /**
+     * @brief The finger was lifted: a started hold ends like the release of a held mapped button.
+     * @return true if this touch had a hold, ended now or before (cancelTouch(), the hold limit): the button must not
+     * send its tap
+     */
+    Q_INVOKABLE bool touchReleased(const QString &touchId);
+    /**
+     * @brief The touch turned into a page swipe before its hold started, or its button disappeared: a started hold
+     * ends like a release, and no tap is sent.
+     */
+    Q_INVOKABLE void touchCanceled(const QString &touchId);
+    /**
+     * @brief Ends the touch hold, whichever button it belongs to. Touch input is discarded from now on (low power, a
+     * blocking wait), so the button would never see its release.
+     */
+    void cancelTouch();
+
+    // Touch hold of a page button: the same timing as the one of a remote entity and as the key repeat.
+    static constexpr int kTouchHoldDelayMs = 600;
+    static constexpr int kTouchRepeatPeriodMs = 150;
+    // A failsafe: a touch hold whose release is lost must not last forever. A physical button has no limit.
+    static constexpr int kTouchHoldMaxMs = 30000;
+
+    // shortens the hold limit, for unit tests only
+    void setTouchHoldMaxMs(int ms) { m_touchHoldMaxMs = ms; }
     bool updateAttribute(const QString &attribute, QVariant data) override;
     bool updateOptions(QVariant data) override;
 
@@ -477,6 +525,8 @@ class MediaPlayer : public Base {
     void searchMediaResult(QVariantList items, QVariantMap pagination);
     // browsing and searching fail independently: a failed search must not discard the browsed page
     void mediaBrowseError(int requestId, int code, QString message);
+    // the touch on a page button became a hold: its first press request is being sent
+    void touchHoldStarted(const QString &touchId);
     void searchMediaError(int code, QString message);
 
  private:
@@ -484,8 +534,22 @@ class MediaPlayer : public Base {
     // media player with the feature `press_and_hold`, but not a power command
     bool isHoldCommand(const QString &cmdId, const QVariantMap &params);
 
+    void onTouchTimer();
+    // ends the current touch; returns whether its hold had started
+    bool endTouch();
+
     // the mapped buttons that are held: an auto-repeat was sent, the release has to stop it
     QSet<QString> m_heldButtons;
+
+    // the page button touched now, if its command is held, and that command
+    QString       m_touchId;
+    QString       m_touchCommand;
+    bool          m_touchHeld = false;
+    QTimer        m_touchTimer;
+    QElapsedTimer m_touchHeldFor;
+    int           m_touchHoldMaxMs = kTouchHoldMaxMs;
+    // a touch whose hold ended before its release: its release must not send a tap
+    QString m_touchEndedHoldId;
 
     int                         m_volume;
     bool                        m_muted;

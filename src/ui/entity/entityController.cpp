@@ -1327,6 +1327,8 @@ void EntityController::cancelTouchHolds() {
     for (entity::Base* e : qAsConst(m_entities)) {
         if (auto remote = qobject_cast<entity::Remote*>(e)) {
             remote->cancelTouch();
+        } else if (auto mediaPlayer = qobject_cast<entity::MediaPlayer*>(e)) {
+            mediaPlayer->cancelTouch();
         }
     }
 }

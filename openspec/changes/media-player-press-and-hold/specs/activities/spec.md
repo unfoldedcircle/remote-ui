@@ -38,3 +38,22 @@ The activity's `button_mapping` SHALL be applied while its screen is open. A `sh
 #### Scenario: Activity itself is unavailable
 - **WHEN** the activity whose screen is open becomes Unavailable and a mapped button is pressed
 - **THEN** nothing is sent, and BACK or HOME closes the activity screen
+
+### Requirement: Holding a page button of a remote
+A text or icon item of an activity page whose command goes to a remote entity SHALL behave on a long touch like the remote's own page buttons ("Holding a page button", "Cancelled page button touch", "Page button commands that don't repeat" and "A touch hold always ends" in `remote-entity`). A text or icon item whose command goes to a media player with the feature `press_and_hold`, has no `params` and is not `media_player.on`, `media_player.off` or `media_player.toggle` SHALL, on a long touch, send its command with `press` = true 600 ms after the touch-down and every 150 ms after, and `media_player.stop_send` with `command` = cmd_id when the finger is lifted; a hold SHALL end at the latest after 30 s, and when the touch is cancelled or touch input is discarded. A short touch SHALL send the command once at the release. Items of other entities, and of a media player without the feature, SHALL send their command once, at the release.
+
+#### Scenario: Volume button of an IR remote held
+- **WHEN** the user keeps the finger on an activity item that sends the simple command "VOLUME_UP" to an IR remote for 1 s
+- **THEN** `remote.send {command "VOLUME_UP", repeat 4, press true}` is sent at 600 ms and every 150 ms after, and `remote.stop_send {command "VOLUME_UP"}` when the finger is lifted
+
+#### Scenario: Item of a media player held
+- **WHEN** the user keeps the finger on an activity item that sends `media_player.volume_up` to a media player without the feature `press_and_hold` for 1 s
+- **THEN** `media_player.volume_up` is sent once, at the release
+
+#### Scenario: Item of a press-and-hold media player held
+- **WHEN** the user keeps the finger on an activity item that sends `media_player.volume_up` to a media player with the feature `press_and_hold` for 1 s
+- **THEN** `media_player.volume_up {press: true}` is sent at 600 ms and every 150 ms after, and `media_player.stop_send {command: "media_player.volume_up"}` when the finger is lifted, and no command without `press`
+
+#### Scenario: Short touch on a remote item
+- **WHEN** the user touches an activity item that sends the simple command "MENU" to a remote and lifts the finger after 200 ms
+- **THEN** "MENU" with the item's `params` is sent once at the release, as today

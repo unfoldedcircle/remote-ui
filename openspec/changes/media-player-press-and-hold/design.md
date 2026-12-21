@@ -21,9 +21,8 @@
 
 **Non-Goals:**
 
-- The buttons of the media player's own screens (`Tv.qml`, `Streaming_box.qml`, ...). They send
-  one command per press and have no auto-repeat today; giving them a hold is a separate change.
-- A touch hold on a page item of a media player (`touch-button-hold` covers remotes only).
+- The on-screen controls of the detail screen and the media widget of an activity page: play and
+  pause, next, previous, seek, shuffle, repeat, browse and sources have no held function.
 - Key-down at the press and key-up at the release: native key repeat (#69).
 
 ## Decisions
@@ -68,6 +67,30 @@ Unlike for remotes, the UI only sends `press` and `stop_send` to an entity with 
 core before this change forwards media-player params untouched, and would hand them to drivers
 that don't know them.
 
+### D5 - The detail screen asks the entity for its button commands
+
+The five detail screens map the buttons by feature in QML and call a method per command
+(`cursorUp()`). For a media player with the feature they replace the handlers of the buttons that
+can be held with the `mappedButton*` calls; the `cmd_id` of a button comes from
+`MediaPlayer::screenButtonCommand(button)`, which repeats the feature rules of the screens in C++
+where they are tested.
+
+- A media player without the feature keeps its handlers: one command per press, no auto-repeat.
+- DPAD_MIDDLE with `context_menu` has a long-press action, so it is passed as `hasLongPress` and
+  is never held, like a button with a long-press mapping in an activity.
+- *Alternative: move the whole button mapping of the screens to C++.* A larger refactoring of
+  five files for no change in behaviour.
+
+### D6 - The touch hold is the one of the remote entity
+
+`MediaPlayer` gets `touchPressed`, `touchReleased`, `touchCanceled`, `cancelTouch` and
+`touchHoldStarted` with the behaviour and constants of `Remote` (`touch-button-hold`), so
+`ButtonIcon.qml` needs no change: `Activity.qml` passes a media player as `holdEntity` too. A
+touch that is held calls `mappedButtonRepeated` and ends with `mappedButtonReleased`.
+
+- The state machine is copied from `Remote`, not shared. A common helper would mean reworking the
+  tested remote code in the same change; worth doing with native key repeat (#69).
+
 ## Risks / Trade-offs
 
 - [The tap is sent at the release, later than today] -> only for media players that opt in; the
@@ -85,4 +108,4 @@ None. UI and core ship together; with an older core the feature is never announc
 
 ## Open Questions
 
-- Should the media player's own screens get the same hold? They have no auto-repeat today.
+None.

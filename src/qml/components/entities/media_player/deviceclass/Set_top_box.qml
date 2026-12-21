@@ -198,6 +198,44 @@ EntityComponents.BaseDetail {
                 entityObj.previous();
             }
         }
+
+        // press-and-hold media player: the entity decides what the press, the auto-repeats and the release send
+        if (entityObj.hasFeature(MediaPlayerFeatures.Press_and_hold)) {
+            const holdButtons = ["HOME", "BACK", "RED", "GREEN", "YELLOW", "BLUE", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT",
+                                 "DPAD_RIGHT", "DPAD_MIDDLE", "CHANNEL_UP", "CHANNEL_DOWN", "NEXT", "PREV", "VOLUME_UP",
+                                 "VOLUME_DOWN"];
+            holdButtons.forEach(function(button) {
+                const cmdId = entityObj.screenButtonCommand(button);
+                if (cmdId === "") {
+                    return;
+                }
+                if (!overrideConfig[button]) {
+                    overrideConfig[button] = ({});
+                }
+
+                const hasLongPress = !!overrideConfig[button]["long_press"];
+                const showVolume = function() {
+                    if (button === "VOLUME_UP" || button === "VOLUME_DOWN") {
+                        volume.start(entityObj, button === "VOLUME_UP");
+                    }
+                }
+
+                overrideConfig[button]["pressed"] = function() {
+                    showVolume();
+                    entityObj.mappedButtonPressed(button, cmdId, {}, hasLongPress);
+                }
+                // a button with a long-press action doesn't auto-repeat
+                if (!hasLongPress) {
+                    overrideConfig[button]["pressed_repeat"] = function() {
+                        showVolume();
+                        entityObj.mappedButtonRepeated(button, cmdId, {});
+                    }
+                }
+                overrideConfig[button]["released"] = function() {
+                    entityObj.mappedButtonReleased(button, cmdId, {}, hasLongPress);
+                }
+            });
+        }
     }
 
     overrideConfig: {

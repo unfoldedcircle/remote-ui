@@ -8,7 +8,7 @@ remote as slow or sluggish. The input is the touch or the physical button press.
 for a key that also has a long-press action, which resolves the short press, and for a button
 whose release resolves a tap: a button mapped to a simple command of an IR remote, to a single
 command of a press-and-hold remote (see `remote-entity`) or to a command of a press-and-hold media
-player (see `activities`). A change whose design cannot meet this
+player (see `activities` and `media-player`). A change whose design cannot meet this
 target with the current architecture SHALL say so in its design.
 
 A control that turns repeated input into one value, such as the brightness, colour temperature,
