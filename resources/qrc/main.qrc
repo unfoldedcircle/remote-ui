@@ -147,6 +147,7 @@
         <file alias="components/entities/media_player/deviceclass/Streaming_box.qml">../../src/qml/components/entities/media_player/deviceclass/Streaming_box.qml</file>
         <file alias="components/entities/media_player/deviceclass/Tv.qml">../../src/qml/components/entities/media_player/deviceclass/Tv.qml</file>
         <file alias="components/entities/media_player/ImageLoader.qml">../../src/qml/components/entities/media_player/ImageLoader.qml</file>
+        <file alias="components/entities/media_player/PressAndHoldButtons.qml">../../src/qml/components/entities/media_player/PressAndHoldButtons.qml</file>
         <file alias="components/entities/media_player/MarqueeText.qml">../../src/qml/components/entities/media_player/MarqueeText.qml</file>
         <file alias="components/entities/media_player/MediaBrowser.qml">../../src/qml/components/entities/media_player/MediaBrowser.qml</file>
         <file alias="components/entities/media_player/SourceList.qml">../../src/qml/components/entities/media_player/SourceList.qml</file>

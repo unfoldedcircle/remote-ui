@@ -38,6 +38,8 @@ EntityComponents.BaseDetail {
         imageIconAnimation.start();
     }
 
+    readonly property QtObject pressAndHoldButtons: MediaPlayerComponents.PressAndHoldButtons {}
+
     Component.onCompleted: {
         if (entityObj.hasFeature(MediaPlayerFeatures.Home)) {
             if (!overrideConfig["HOME"]) {
@@ -198,6 +200,9 @@ EntityComponents.BaseDetail {
                 entityObj.previous();
             }
         }
+
+        // a media player with the feature `press_and_hold`: a button is a tap or a hold
+        pressAndHoldButtons.apply(overrideConfig, entityObj, volume);
     }
 
     overrideConfig: {

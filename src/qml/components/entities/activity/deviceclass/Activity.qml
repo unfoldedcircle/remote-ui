@@ -131,7 +131,7 @@ EntityComponents.BaseDetail {
             case "icon":
                 // held, an item of a remote entity repeats its command; items of other entities only tap
                 const target = item.command && item.command.entity_id ? EntityController.get(item.command.entity_id) : null;
-                const holdEntity = target && target.type === EntityTypes.Remote ? target : null;
+                const holdEntity = target && (target.type === EntityTypes.Remote || target.type === EntityTypes.Media_player) ? target : null;
 
                 let component = Qt.createComponent("qrc:/components/ButtonIcon.qml");
                 component.createObject(container, {
@@ -324,7 +324,7 @@ EntityComponents.BaseDetail {
                                                 // let's setup short press first
                                                 let e = EntityController.get(buttonMap.short_press.entity_id);
 
-                                                // a remote entity decides what the press, the auto-repeats and the release send
+                                                // a remote and a media player entity decide what the press, the auto-repeats and the release send
                                                 const cmdId = String(buttonMap.short_press.cmd_id);
                                                 const params = buttonMap.short_press.params ? buttonMap.short_press.params : {};
                                                 const hasLongPress = !!buttonMap.long_press;
@@ -340,7 +340,7 @@ EntityComponents.BaseDetail {
                                                                     volume.start(e, buttonMap.button === "VOLUME_UP");
                                                                 }
                                                             }
-                                                            activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
+                                                            e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
                                                             break;
                                                         case EntityTypes.Remote:
                                                             e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
@@ -361,7 +361,7 @@ EntityComponents.BaseDetail {
                                                                     volume.start(e, buttonMap.button === "VOLUME_UP");
                                                                 }
                                                             }
-                                                            activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
+                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params);
                                                             break;
                                                         case EntityTypes.Remote:
                                                             e.mappedButtonRepeated(buttonMap.button, cmdId, params);
@@ -373,9 +373,9 @@ EntityComponents.BaseDetail {
                                                     }
                                                 }
 
-                                                // for the remote entity we need to define a release event as well
+                                                // a remote and a media player end a held button or send a tap at the release
                                                 overrideConfig[buttonMap.button]["released"] = function() {
-                                                    if (e && e.type === EntityTypes.Remote) {
+                                                    if (e && (e.type === EntityTypes.Remote || e.type === EntityTypes.Media_player)) {
                                                         e.mappedButtonReleased(buttonMap.button, cmdId, params, hasLongPress);
                                                     }
                                                 }

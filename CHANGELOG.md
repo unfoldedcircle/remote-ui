@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Changed
+- A button of an integration's media player that supports press-and-hold (feature `press_and_hold`) sends its command
+  once when the button is released, and a held button is sent only as a hold (`press`), followed by
+  `media_player.stop_send` at the release. Devices with a different function for a held key can use it. This applies
+  to the buttons mapped in an activity, to the buttons on the media player's own screen (volume, D-pad, enter,
+  fast-forward and rewind, channel, colour keys, home and back) and to a long touch on a text or icon button of an
+  activity page. The hold starts after about 0.6 s. Media players without press-and-hold support behave as before.
 - A button mapped to a command of an integration's remote that supports press-and-hold (feature `press_and_hold`) sends the
   command once when the button is released, and a held button is sent only as a hold, without the single command
   first, so devices with a different function for a held key, such as a long press of OK, can use it. The hold starts

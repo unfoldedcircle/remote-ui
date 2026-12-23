@@ -237,7 +237,7 @@ class EntityController : public QObject {
     void onResumeTimeoutWindowSecChanged(int value);
 
     // Touch input is discarded from now on (low power, a blocking wait), so a held page button never sees its
-    // release: end the touch hold of every remote.
+    // release: end the touch hold of every remote and media player.
     void cancelTouchHolds();
 
  private:
