@@ -473,6 +473,18 @@ Rectangle {
         id: button
     }
 
+    function openTileContextMenu() {
+        if (!entityObj) {
+            return;
+        }
+
+        if (ui.profile.restricted) {
+            ui.createNotification(qsTr("Profile is restricted"), true);
+        } else {
+            root.containerMainItem.openEntityEditMenu(entityObj, entityBaseContainer.parentGroupId);
+        }
+    }
+
     Components.HapticMouseArea {
         id: mouseArea
         anchors.fill: parent
@@ -481,17 +493,7 @@ Rectangle {
                 entityBaseContainer.open();
             }
         }
-        onPressAndHold: {
-            if (!entityObj) {
-                return;
-            }
-
-            if (ui.profile.restricted) {
-                ui.createNotification(qsTr("Profile is restricted"), true);
-            } else {
-                root.containerMainItem.openEntityEditMenu(entityObj, entityBaseContainer.parentGroupId);
-            }
-        }
+        onPressAndHold: entityBaseContainer.openTileContextMenu()
     }
 
     Components.Icon {
@@ -512,6 +514,13 @@ Rectangle {
             anchors.fill: parent
             onClicked: {
                 entityBaseContainer.control();
+            }
+            onPressAndHold: {
+                if (entityObj && entityObj.type === EntityTypes.Activity && !editMode) {
+                    entityBaseContainer.openTileContextMenu();
+                } else {
+                    mouse.accepted = false;
+                }
             }
         }
     }

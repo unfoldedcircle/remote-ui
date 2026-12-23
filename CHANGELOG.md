@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Correct the recorded state of an activity from its tile context menu without sending device commands.
+
 ### Changed
 - A button of an integration's media player that supports press-and-hold (feature `press_and_hold`) sends its command
   once when the button is released, and a held button is sent only as a hold (`press`), followed by

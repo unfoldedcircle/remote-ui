@@ -35,6 +35,8 @@ Popup {
     }
 
     property string title
+    property string detail: ""
+    property bool closing: false
     property var menuItems: []
     property bool footerSelected: false
     property var closeCallback: function() {}
@@ -47,6 +49,9 @@ Popup {
     property var footerCallback: null
 
     function activateFooter() {
+        if (closing) {
+            return;
+        }
         if (footerCallback) {
             closeCallback = footerCallback;
         }
@@ -61,6 +66,8 @@ Popup {
                       });
     }
 
+    onAboutToHide: closing = true
+
     onClosed: {
         menuItemsListView.currentIndex = 0;
         footerSelected = false;
@@ -72,6 +79,8 @@ Popup {
         footerTitle = qsTr("Close");
         footerIcon = "uc:xmark";
         footerCallback = null;
+        detail = "";
+        closing = false;
         callback();
     }
 
@@ -144,7 +153,7 @@ Popup {
     ListView {
         id: menuItemsListView
         width: parent.width
-        height: contentHeight
+        height: Math.min(contentHeight, parent.height - 20)
         anchors { bottom: parent.bottom; bottomMargin: 10 }
 
         maximumFlickVelocity: 6000
@@ -152,7 +161,7 @@ Popup {
         highlightMoveDuration: 200
         pressDelay: 200
 
-        interactive: false
+        interactive: contentHeight > height
 
         model: menuItems
         header: headerItem
@@ -165,7 +174,7 @@ Popup {
 
         Item {
             width: parent.width
-            height: 80
+            height: 80 + (popupMenu.detail.length > 0 ? detailText.implicitHeight + 20 : 0)
 
             Text {
                 id: title
@@ -175,8 +184,22 @@ Popup {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 maximumLineCount: 1
-                anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter }
+                anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: (80 - height) / 2 }
                 font: fonts.title()
+            }
+
+            Text {
+                id: detailText
+                visible: popupMenu.detail.length > 0
+                text: popupMenu.detail
+                width: parent.width - 40
+                color: colors.textSecondary
+                font: fonts.secondaryFont(24)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                maximumLineCount: 5
+                elide: Text.ElideRight
+                anchors { horizontalCenter: parent.horizontalCenter; top: title.bottom; topMargin: 10 }
             }
         }
     }
@@ -194,7 +217,11 @@ Popup {
             selected: ListView.isCurrentItem && !footerSelected
 
             function callBack() {
-                closeCallback = function() { menuItems[index].callback(); };
+                if (closing) {
+                    return;
+                }
+                const item = menuItems[index];
+                closeCallback = function() { item.callback(); };
                 close();
             }
 
