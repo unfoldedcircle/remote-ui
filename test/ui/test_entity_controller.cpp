@@ -82,6 +82,7 @@ class testEntityController : public QObject {
 
     void entityChange_climateOptions_areApplied();
     void entityChange_mediaPlayerOptions_areApplied();
+    void entityChange_mediaPosition_isAppliedAfterTheState();
     void entityChange_withoutOptions_keepsTheOptions();
 
     void activity_readyCheck_isOnUnlessItIsFalse_data();
@@ -126,6 +127,7 @@ void testEntityController::init() {
 }
 
 void testEntityController::cleanup() {
+    uc::ui::entity::MediaPlayer::setClocksForTest(nullptr, nullptr);
     qInstallMessageHandler(s_previousHandler);
     s_previousHandler = nullptr;
     s_warnings.clear();
@@ -418,10 +420,13 @@ void testEntityController::light_brightnessText_survivesUnavailable() {
 }
 
 /**
- * The position of a playing media player is counted up once a second. Live content has no duration and the
+ * The position of a playing media player is refreshed once a second. Live content has no duration and the
  * position stands still, as it does at the end of the media: that is not a change to announce every second.
  */
 void testEntityController::mediaPlayer_positionTimer_onlyAnnouncesAChange() {
+    static qint64 bootMs = 5000000;
+    uc::ui::entity::MediaPlayer::setClocksForTest([] { return bootMs; }, [] { return qint64(1797319800000); });
+
     uc::core::Api            api(kTestUrl);
     uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
 
@@ -435,25 +440,73 @@ void testEntityController::mediaPlayer_positionTimer_onlyAnnouncesAChange() {
 
     QSignalSpy positionChanged(mediaPlayer, &uc::ui::entity::MediaPlayer::mediaPositionChanged);
 
+    uc::core::Entity change;
+    change.id = entityId;
+    change.type = entity.type;
+    change.attributes = QVariantMap({{QStringLiteral("state"), QStringLiteral("PLAYING")}});
+    controller.onEntityChanged(entityId, change);
+
     // no duration
+    bootMs += 1000;
     QVERIFY(QMetaObject::invokeMethod(mediaPlayer, "onPositionTimerTimeout"));
     QCOMPARE(positionChanged.count(), 0);
     QCOMPARE(mediaPlayer->getMediaPosition(), 0);
 
-    mediaPlayer->updateAttribute(QStringLiteral("Media_duration"), 3);
-    mediaPlayer->updateAttribute(QStringLiteral("Media_position"), 1);
+    change.attributes = QVariantMap({{QStringLiteral("media_duration"), 3}, {QStringLiteral("media_position"), 1}});
+    controller.onEntityChanged(entityId, change);
+    QCOMPARE(mediaPlayer->getMediaPosition(), 1);
     positionChanged.clear();
 
+    bootMs += 1000;
     QVERIFY(QMetaObject::invokeMethod(mediaPlayer, "onPositionTimerTimeout"));
     QCOMPARE(mediaPlayer->getMediaPosition(), 2);
+    bootMs += 1000;
     QVERIFY(QMetaObject::invokeMethod(mediaPlayer, "onPositionTimerTimeout"));
     QCOMPARE(mediaPlayer->getMediaPosition(), 3);
     QCOMPARE(positionChanged.count(), 2);
 
     // the end of the media
+    bootMs += 1000;
     QVERIFY(QMetaObject::invokeMethod(mediaPlayer, "onPositionTimerTimeout"));
     QCOMPARE(mediaPlayer->getMediaPosition(), 3);
     QCOMPARE(positionChanged.count(), 2);
+}
+
+/**
+ * A change applies the state before position and timestamp, so the age of a position counts for a player that starts
+ * playing with it; the same position and timestamp loaded again, e.g. after a wakeup, do not restart the count.
+ */
+void testEntityController::entityChange_mediaPosition_isAppliedAfterTheState() {
+    static qint64 bootMs = 5000000;
+    // 2026-12-15T07:30:00Z
+    uc::ui::entity::MediaPlayer::setClocksForTest([] { return bootMs; }, [] { return qint64(1797319800000); });
+
+    uc::core::Api            api(kTestUrl);
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+
+    const QString    entityId = QStringLiteral("media_player.speaker");
+    uc::core::Entity entity = makeEntity(entityId);
+    entity.type = QStringLiteral("Media_player");
+    entity.attributes = QVariantMap({{QStringLiteral("state"), QStringLiteral("PAUSED")}});
+    controller.onEntityAdded(entity);
+
+    auto mediaPlayer = qobject_cast<uc::ui::entity::MediaPlayer*>(controller.get(entityId));
+    QVERIFY(mediaPlayer);
+
+    uc::core::Entity change;
+    change.id = entityId;
+    change.type = entity.type;
+    change.attributes = QVariantMap(
+        {{QStringLiteral("state"), QStringLiteral("PLAYING")},
+         {QStringLiteral("media_duration"), 600},
+         {QStringLiteral("media_position"), 10},
+         {QStringLiteral("media_position_updated_at"), QStringLiteral("2026-12-15T07:28:00.000000+00:00")}});
+    controller.onEntityChanged(entityId, change);
+    QCOMPARE(mediaPlayer->getMediaPosition(), 130);
+
+    bootMs += 60000;
+    controller.onEntityChanged(entityId, change);
+    QCOMPARE(mediaPlayer->getMediaPosition(), 190);
 }
 
 /**

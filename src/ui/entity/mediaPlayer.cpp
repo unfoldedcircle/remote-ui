@@ -4,8 +4,10 @@
 #include "mediaPlayer.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QSslConfiguration>
 #include <functional>
+#include <utility>
 
 #include "../../logging.h"
 #include "../../util.h"
@@ -20,6 +22,17 @@ static constexpr int IMAGE_REQUEST_TIMEOUT_MS = 15000;
 static constexpr int MAX_MEDIA_IMAGE_DIMENSION = 1024;
 
 namespace {
+
+// the clocks of the shown media position, replaced by unit tests
+std::function<qint64()> &bootClockForTest() {
+    static std::function<qint64()> clock;
+    return clock;
+}
+
+std::function<qint64()> &wallClockForTest() {
+    static std::function<qint64()> clock;
+    return clock;
+}
 
 struct ProcessedMediaImage {
     QImage  mediaImage;
@@ -171,6 +184,7 @@ MediaPlayer::MediaPlayer(const QString &id, QVariantMap nameI18n, const QString 
             updateAttribute(uc::Util::FirstToUpper(i.key()), i.value());
         }
     }
+    MediaPlayer::attributesApplied();
 
             // device class
     int deviceClassEnum = -1;
@@ -813,6 +827,7 @@ bool MediaPlayer::updateAttribute(const QString &attribute, QVariant data) {
             emit stateAsStringChanged();
 
              // enable/disable media position timer
+            m_position.setPlaying(m_state == MediaPlayerStates::Playing, m_mediaDuration, bootClockMs());
             if (m_state == MediaPlayerStates::Playing) {
                 m_positionTimer.start();
                 emit addToActivities(m_id);
@@ -826,6 +841,10 @@ bool MediaPlayer::updateAttribute(const QString &attribute, QVariant data) {
                 m_mediaDuration = 0;
                 emit mediaDurationChanged();
 
+                // a position reported with the state off is cleared as well
+                m_position.clear();
+                m_pendingPositionMs.reset();
+                m_pendingTimestampMs.reset();
                 m_mediaPosition = 0;
                 emit mediaPositionChanged();
 
@@ -861,6 +880,8 @@ bool MediaPlayer::updateAttribute(const QString &attribute, QVariant data) {
 
                 emit removeFromActivities(m_id);
             }
+
+            showPosition();
             break;
         }
         case MediaPlayerAttributes::Volume: {
@@ -894,12 +915,25 @@ bool MediaPlayer::updateAttribute(const QString &attribute, QVariant data) {
             break;
         }
         case MediaPlayerAttributes::Media_position: {
-            int newPosition = data.toInt();
+            // applied with its timestamp in attributesApplied(); null is position 0
+            m_pendingPositionMs = qRound64(data.toDouble() * 1000);
+            ok = true;
+            break;
+        }
+        case MediaPlayerAttributes::Media_position_updated_at: {
+            qint64 timestampMs = 0;
 
-            if (m_mediaPosition != newPosition) {
-                m_mediaPosition = newPosition;
-                ok = true;
-                emit mediaPositionChanged();
+            switch (MediaPosition::parseTimestamp(data, &timestampMs)) {
+                case MediaPosition::TimestampStatus::Valid:
+                    m_pendingTimestampMs = timestampMs;
+                    ok = true;
+                    break;
+                case MediaPosition::TimestampStatus::Malformed:
+                    qCWarning(lcMediaPlayer())
+                        << "Ignoring invalid media_position_updated_at" << data << "of entity" << m_id;
+                    break;
+                case MediaPosition::TimestampStatus::Missing:
+                    break;
             }
             break;
         }
@@ -1059,15 +1093,46 @@ void MediaPlayer::onLanguageChangedTypeSpecific()
     });
 }
 
-void MediaPlayer::onPositionTimerTimeout() {
-    // The position is counted up to the duration. Without a duration (live content) and at the end of the media
-    // it stands still, which is not announced every second.
-    const int position = qMin(m_mediaPosition + 1, m_mediaDuration);
+void MediaPlayer::attributesApplied() {
+    if (!m_pendingPositionMs && !m_pendingTimestampMs) {
+        return;
+    }
+
+    // after the state: the age of a position counts only for a player that plays
+    m_position.report(m_pendingPositionMs, m_pendingTimestampMs, m_mediaDuration, bootClockMs(), wallClockMs());
+    m_pendingPositionMs.reset();
+    m_pendingTimestampMs.reset();
+
+    showPosition();
+}
+
+void MediaPlayer::setClocksForTest(std::function<qint64()> bootClock, std::function<qint64()> wallClock) {
+    bootClockForTest() = std::move(bootClock);
+    wallClockForTest() = std::move(wallClock);
+}
+
+qint64 MediaPlayer::bootClockMs() {
+    return bootClockForTest() ? bootClockForTest()() : MediaPosition::bootClockMs();
+}
+
+qint64 MediaPlayer::wallClockMs() {
+    return wallClockForTest() ? wallClockForTest()() : QDateTime::currentMSecsSinceEpoch();
+}
+
+void MediaPlayer::showPosition() {
+    // Without a duration (live content) and at the end of the media the position stands still, which is not
+    // announced every second.
+    const int position = m_position.shownSeconds(m_mediaDuration, bootClockMs());
     if (position == m_mediaPosition) {
         return;
     }
     m_mediaPosition = position;
     emit mediaPositionChanged();
+}
+
+void MediaPlayer::onPositionTimerTimeout() {
+    // the position follows the time passed, however late the timer is
+    showPosition();
 }
 
 void MediaPlayer::onSslErrors(QNetworkReply *reply, const QList<QSslError> &errors) {

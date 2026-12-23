@@ -773,6 +773,8 @@ void EntityController::onEntityChanged(const QString& entityId, core::Entity ent
         entityObj->updateAttribute(QStringLiteral("State"), state);
     }
 
+    entityObj->attributesApplied();
+
     if (entity.featuresProvided) {
         entity::Base::Type entityType = uc::Util::convertStringToEnum<entity::Base::Type>(entity.type);
 

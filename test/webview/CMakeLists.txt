@@ -277,6 +277,7 @@ add_executable (testWebViewSettings
     "../../src/ui/entity/light.cpp"
     "../../src/ui/entity/macro.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/select.cpp"
