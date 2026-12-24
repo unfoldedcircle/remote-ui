@@ -125,6 +125,7 @@ HEADERS += \
     src/ui/entity/entity.h \
     src/ui/entity/entityCommandPolicy.h \
     src/ui/entity/entityScreens.h \
+    src/ui/entity/holdableEntity.h \
     src/ui/entity/light.h \
     src/ui/entity/macro.h \
     src/ui/entity/mediaPlayer.h \
@@ -151,6 +152,7 @@ HEADERS += \
     src/ui/group/groupItem.h \
     src/ui/imageDecoder.h \
     src/ui/inputController.h \
+    src/ui/repeatingButtons.h \
     src/ui/mediaImageProvider.h \
     src/ui/notification.h \
     src/ui/onboardingController.h \
@@ -203,6 +205,7 @@ SOURCES += \
         src/ui/entity/entity.cpp \
         src/ui/entity/entityCommandPolicy.cpp \
         src/ui/entity/entityScreens.cpp \
+        src/ui/entity/holdableEntity.cpp \
         src/ui/entity/light.cpp \
         src/ui/entity/macro.cpp \
         src/ui/entity/mediaPlayer.cpp \

@@ -13,6 +13,7 @@
 
 #include "../core/enums.h"
 #include "../hardware/hardwareModel.h"
+#include "repeatingButtons.h"
 
 namespace uc {
 namespace ui {
@@ -64,6 +65,9 @@ class InputController : public QQuickItem {
     // or after the start. A list that keeps a current row while the keypad is not active shows that row on this
     // press instead of moving past it.
     Q_INVOKABLE bool pressActivatedKeypad() const { return m_pressActivatedKeypad; }
+
+    /// true if a held button repeats a command on every auto-repeat, see repeatingButtons.h
+    Q_INVOKABLE bool isRepeatingButton(const QString& button) const { return uc::ui::isRepeatingButton(button); }
 
     Q_INVOKABLE void setSource(QObject* source);
     Q_INVOKABLE void emitKey(Qt::Key key, bool release = false);

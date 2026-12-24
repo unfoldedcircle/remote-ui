@@ -114,6 +114,8 @@ class EntityControllerStub : public QObject {
  public:
     bool             resumePending() const { return false; }
     Q_INVOKABLE void refreshEntity(const QString &) {}
+    Q_INVOKABLE void     loadFeatures(const QString &) {}
+    Q_INVOKABLE void     endHeldButtons() {}
     Q_INVOKABLE QObject *get(const QString &id) {
         if (!s_entity || id != s_entity->property("id").toString()) {
             return nullptr;

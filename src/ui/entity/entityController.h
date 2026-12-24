@@ -21,6 +21,7 @@
 #include "cover.h"
 #include "entity.h"
 #include "entityScreens.h"
+#include "holdableEntity.h"
 #include "light.h"
 #include "macro.h"
 #include "mediaPlayer.h"
@@ -85,6 +86,16 @@ class EntityController : public QObject {
      * @param entityId: id of the entity to refresh
      */
     Q_INVOKABLE void refreshEntity(const QString& entityId);
+    /**
+     * @brief Fetches the entity if its features are not known yet: the bulk entity load has none. A screen calls it
+     * for the entities its buttons send commands to, whose features decide what a held button sends.
+     */
+    Q_INVOKABLE void loadFeatures(const QString& entityId);
+    /**
+     * @brief The screen that has the input closes or loses it, so the release of a button that is still held doesn't
+     * arrive: ends the held buttons of every remote and media player, a hold with its stop.
+     */
+    Q_INVOKABLE void endHeldButtons();
 
     /**
      * @return Entity Qbject for QML to use
@@ -225,6 +236,12 @@ class EntityController : public QObject {
      */
     Q_INVOKABLE void onEntityCommand(const QString& entityId, const QString& command, QVariantMap params);
 
+    /**
+     * @brief Sends a repeat or the stop of a held button or touch: never suppressed as a duplicate, never sent again
+     * after a wakeup, and silent when it fails.
+     */
+    void onHeldCommand(const QString& entityId, const QString& command, QVariantMap params);
+
     void onLanguageChanged(QString language);
     void onUnitSystemChanged(Config::UnitSystems unitSystem);
     void onTimeFormatChanged(const QString& timezone, bool clock24h);
@@ -264,7 +281,9 @@ class EntityController : public QObject {
         QString     commandId;
         int         requestId = -1;
         int         attemptCount = 0;
-        bool        repeating = false;
+        // a repeat or the stop of a held button, built by the UI (HoldableEntity::heldCommand). Never recognised by
+        // the form of the command: one the user configured, with a repeat count as well, is an ordinary command
+        bool heldPress = false;
         // set for a command issued around a wakeup. Sampled when the command is issued, not when it fails:
         // the core reports an unanswered request only after its own timeout, which is longer than the
         // configured resume window, so by then the window has regularly closed again
@@ -277,8 +296,13 @@ class EntityController : public QObject {
         quint64 epoch = 0;
     };
 
+    void executeCommand(const QString& entityId, const QString& command, const QVariantMap& params, bool heldPress);
+
     QHash<QString, pendingCommand> m_pendingCommands;
     quint64                        m_commandEpoch = 0;
+
+    // entities whose features are being fetched, see loadFeatures()
+    QSet<QString> m_featureRequests;
 
     // entities currently showing a "command in progress" indicator
     QSet<QString> m_busyEntities;

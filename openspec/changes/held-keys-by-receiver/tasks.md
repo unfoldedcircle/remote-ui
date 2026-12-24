@@ -1,0 +1,37 @@
+## 1. The rule in the entities (C++)
+
+- [x] 1.1 `src/ui/repeatingButtons.h`: the eight repeating buttons; `InputController::isRepeatingButton`
+      for QML.
+- [x] 1.2 `src/ui/entity/holdableEntity.h` / `.cpp`: the state of held buttons and touches, power
+      commands, `heldCommand` (design.md D1-D3); `Remote` and `MediaPlayer` derive from it.
+- [x] 1.3 `Remote`: `remote.send` or `remote.send_cmd` by feature, `pageButtonTapped`.
+- [x] 1.4 `MediaPlayer`: MUTE, PLAY and POWER in `screenButtonCommand`; `activityBarCommand`.
+- [x] 1.5 `EntityController`: `onHeldCommand`, `loadFeatures`, `endHeldButtons` (D3, D4, D6);
+      `commandRetryPolicy` without the check for `repeat`.
+
+  Verify: `cd test/build && ctest -R "testRemoteEntity|testMediaPlayerEntity|testEntityController|testCommandRetryPolicy"`.
+
+## 2. Screens (QML), docs and changelog
+
+- [x] 2.1 `ButtonNavigation.qml`: `repeatByButton` (D5), set by `BaseDetail.qml` and the activity bar.
+- [x] 2.2 `Page.qml`: the activity bar forwards the press, the auto-repeats and the release.
+- [x] 2.3 `media_player/ScreenButtons.qml` replaces `PressAndHoldButtons.qml` and the button setup of the
+      five media-player screens; `MediaBrowser.qml` for PLAY and volume.
+- [x] 2.4 `Activity.qml`, `Remote.qml`: the new signatures, features of the receivers.
+- [x] 2.5 `docs/key-navigation.md`, `CHANGELOG.md`.
+
+  Verify: `cd test/build && ctest -R testScreenStack`.
+
+## 3. Verification
+
+- [x] 3.1 `make test`.
+- [x] 3.2 Format the changed lines, `./cpplint.sh`.
+- [x] 3.3 Desktop build of the app.
+- [ ] 3.4 `make ucr2`; `git checkout resources/translations/`.
+- [ ] 3.5 Device: hold and tap on an IR remote, a Bluetooth remote, and an integration's remote and media
+      player with and without `press_and_hold`, on their screens, in an activity and on the activity bar.
+
+## 4. Follow-up
+
+- [ ] 4.1 Archive after `ir-button-tap-and-hold`, `touch-button-hold`, `remote-button-press-and-hold`
+      and `media-player-press-and-hold`.

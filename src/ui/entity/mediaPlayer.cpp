@@ -152,7 +152,8 @@ ProcessedMediaImage processEmbeddedMediaImage(const QString &dataUrl, const QCol
 MediaPlayer::MediaPlayer(const QString &id, QVariantMap nameI18n, const QString &language, const QString &icon,
                          const QString &area, const QString &deviceClass, const QStringList &features, bool enabled,
                          QVariantMap attributes, QVariantMap options, const QString &integrationId, QObject *parent)
-    : Base(id, nameI18n, language, icon, area, Type::Media_player, enabled, attributes, integrationId, false, parent),
+    : HoldableEntity(id, nameI18n, language, icon, area, Type::Media_player, enabled, attributes, integrationId,
+                     parent),
       m_volume(0),
       m_muted(false),
       m_mediaDuration(0),
@@ -164,9 +165,6 @@ MediaPlayer::MediaPlayer(const QString &id, QVariantMap nameI18n, const QString 
     qCDebug(lcMediaPlayer()) << "MediaPlayer entity constructor" << id;
 
     updateFeatures<MediaPlayerFeatures::Enum>(features);
-
-    m_touchTimer.setSingleShot(true);
-    connect(&m_touchTimer, &QTimer::timeout, this, &MediaPlayer::onTouchTimer);
 
             // attributes
     if (attributes.size() > 0) {
@@ -782,54 +780,16 @@ void MediaPlayer::sendCommand(MediaPlayerCommands::Enum cmd) {
     sendCommand(cmd, QVariantMap());
 }
 
-void MediaPlayer::mappedButtonPressed(const QString &button, const QString &cmdId, const QVariantMap &params,
-                                      bool hasLongPress) {
-    if (isHoldCommand(cmdId, params) && !hasLongPress) {
-        // also drops the held state a lost release left behind, so this press is a tap or a hold again
-        m_heldButtons.remove(button);
-        qCDebug(lcMediaPlayer()) << "Command waits for the release or the first auto-repeat:" << button << cmdId;
-        return;
+QString MediaPlayer::holdCommand(const QString &cmdId, const QVariantMap &params) const {
+    if (!params.isEmpty() || cmdId.trimmed().isEmpty() || cmdId == QLatin1String("media_player.on") ||
+        cmdId == QLatin1String("media_player.off") || cmdId == QLatin1String("media_player.toggle")) {
+        return QString();
     }
-
-    emit command(m_id, cmdId, params);
+    return cmdId;
 }
 
-void MediaPlayer::mappedButtonRepeated(const QString &button, const QString &cmdId, const QVariantMap &params) {
-    if (!isHoldCommand(cmdId, params)) {
-        emit command(m_id, cmdId, params);
-        return;
-    }
-
-    m_heldButtons.insert(button);
-
-    QVariantMap pressParams;
-    pressParams.insert(QStringLiteral("press"), true);
-
-    emit command(m_id, cmdId, pressParams);
-}
-
-void MediaPlayer::mappedButtonReleased(const QString &button, const QString &cmdId, const QVariantMap &params,
-                                       bool hasLongPress) {
-    if (m_heldButtons.remove(button)) {
-        QVariantMap stopParams;
-        stopParams.insert(QStringLiteral("command"), cmdId);
-        emit command(m_id, QStringLiteral("media_player.stop_send"), stopParams);
-        return;
-    }
-
-    if (isHoldCommand(cmdId, params) && !hasLongPress) {
-        // released before the first auto-repeat: a tap
-        emit command(m_id, cmdId, params);
-    }
-}
-
-bool MediaPlayer::isHoldCommand(const QString &cmdId, const QVariantMap &params) {
-    if (!hasFeature(MediaPlayerFeatures::Press_and_hold) || !params.isEmpty() || cmdId.trimmed().isEmpty()) {
-        return false;
-    }
-
-    return cmdId != QLatin1String("media_player.on") && cmdId != QLatin1String("media_player.off") &&
-           cmdId != QLatin1String("media_player.toggle");
+HoldableEntity::Command MediaPlayer::heldRepeat(const QString &command) {
+    return Command{command, QVariantMap{{QStringLiteral("press"), true}}};
 }
 
 QString MediaPlayer::screenButtonCommand(const QString &button) {
@@ -853,12 +813,18 @@ QString MediaPlayer::screenButtonCommand(const QString &button) {
         {"CHANNEL_DOWN", MediaPlayerFeatures::Channel_switcher, "channel_down"},
         {"VOLUME_UP", -1, "volume_up"},
         {"VOLUME_DOWN", -1, "volume_down"},
+        {"MUTE", -1, "mute_toggle"},
+        {"PLAY", -1, "play_pause"},
     };
 
     QString command;
     if (button == QLatin1String("BACK")) {
         if (hasFeature(MediaPlayerFeatures::Home) || hasFeature(MediaPlayerFeatures::Menu)) {
             command = QStringLiteral("back");
+        }
+    } else if (button == QLatin1String("POWER")) {
+        if (hasFeature(MediaPlayerFeatures::On_off)) {
+            command = m_state == MediaPlayerStates::Off ? QStringLiteral("on") : QStringLiteral("off");
         }
     } else if (button == QLatin1String("NEXT")) {
         command =
@@ -877,106 +843,16 @@ QString MediaPlayer::screenButtonCommand(const QString &button) {
     return command.isEmpty() ? command : QStringLiteral("media_player.") + command;
 }
 
-void MediaPlayer::touchPressed(const QString &touchId, const QString &cmdId, const QVariantMap &params) {
-    // one finger at a time: a touch that is still running ends first
-    endTouch();
-    m_touchEndedHoldId.clear();
-
-    if (!isHoldCommand(cmdId, params)) {
-        return;
-    }
-
-    m_touchId = touchId;
-    m_touchCommand = cmdId;
-    m_touchHeld = false;
-    m_touchTimer.start(kTouchHoldDelayMs);
-}
-
-bool MediaPlayer::touchReleased(const QString &touchId) {
-    if (!m_touchId.isEmpty() && touchId == m_touchId) {
-        return endTouch();
-    }
-
-    // the hold of this touch already ended without its release
-    if (!m_touchEndedHoldId.isEmpty() && touchId == m_touchEndedHoldId) {
-        m_touchEndedHoldId.clear();
-        return true;
-    }
-    return false;
-}
-
-void MediaPlayer::touchCanceled(const QString &touchId) {
-    if (!m_touchId.isEmpty() && touchId == m_touchId) {
-        endTouch();
-    }
-    if (touchId == m_touchEndedHoldId) {
-        m_touchEndedHoldId.clear();
-    }
-}
-
-void MediaPlayer::cancelTouch() {
-    const QString touchId = m_touchId;
-    if (endTouch()) {
-        qCDebug(lcMediaPlayer()) << "Touch hold ended without its release:" << touchId;
-        m_touchEndedHoldId = touchId;
-    }
-}
-
-void MediaPlayer::onTouchTimer() {
-    if (m_touchId.isEmpty()) {
-        return;
-    }
-
-    // a failsafe: a hold whose release is lost ends after the limit
-    if (m_touchHeld && m_touchHeldFor.elapsed() >= m_touchHoldMaxMs) {
-        qCWarning(lcMediaPlayer()) << "Touch hold reached its limit of" << m_touchHoldMaxMs << "ms:" << m_touchId;
-        cancelTouch();
-        return;
-    }
-
-    // restart first: a handler of the repeat may end the touch and stop the timer
-    m_touchTimer.start(kTouchRepeatPeriodMs);
-
-    // copies: a handler may end the touch and clear the members
-    const QString touchId = m_touchId;
-    const QString command = m_touchCommand;
-
-    const bool started = !m_touchHeld;
-    if (started) {
-        m_touchHeld = true;
-        m_touchHeldFor.start();
-        qCDebug(lcMediaPlayer()) << "Touch hold started:" << touchId << command;
-    }
-
-    // the first press request goes out before the hold start is announced: a release in a handler of it ends a hold
-    // that has really started
-    mappedButtonRepeated(touchId, command, QVariantMap());
-
-    if (started && m_touchId == touchId) {
-        emit touchHoldStarted(touchId);
-    }
-}
-
-bool MediaPlayer::endTouch() {
-    if (m_touchId.isEmpty()) {
-        return false;
-    }
-
-    m_touchTimer.stop();
-
-    const QString touchId = m_touchId;
-    const QString command = m_touchCommand;
-    const bool    held = m_touchHeld;
-
-    m_touchId.clear();
-    m_touchCommand.clear();
-    m_touchHeld = false;
-
-    if (held) {
-        // like the release of a held mapped button without a long press
-        mappedButtonReleased(touchId, command, QVariantMap(), false);
-    }
-    return held;
+QString MediaPlayer::activityBarCommand(const QString &button) const {
+    static const QHash<QString, QString> kCommands{
+        {QStringLiteral("VOLUME_UP"), QStringLiteral("media_player.volume_up")},
+        {QStringLiteral("VOLUME_DOWN"), QStringLiteral("media_player.volume_down")},
+        {QStringLiteral("MUTE"), QStringLiteral("media_player.mute_toggle")},
+        {QStringLiteral("PLAY"), QStringLiteral("media_player.play_pause")},
+        {QStringLiteral("PREV"), QStringLiteral("media_player.previous")},
+        {QStringLiteral("NEXT"), QStringLiteral("media_player.next")},
+    };
+    return kCommands.value(button);
 }
 
 void MediaPlayer::sendSimpleCommand(QString command)

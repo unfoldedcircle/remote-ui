@@ -3,6 +3,7 @@
 
 #include <QtTest>
 
+#include "commandRecorder.h"
 #include "ui/entity/remote.h"
 
 /**
@@ -14,8 +15,8 @@
  * for a held key (skip on a press, search while held) would always run the single-press function first.
  * The same holds for a remote with the feature `press_and_hold`, a driver's remote that takes a held button, also for a
  * `remote.send` or `remote.send_cmd` whose only param is `command`.
- * Every other mapping keeps the behaviour the screens had: the command on the press, `remote.send` with `repeat` on
- * every auto-repeat and `remote.stop_send` on the release of a simple command.
+ * Every other remote gets the command on the press. It repeats for the volume, d-pad direction and channel buttons
+ * only, with the same repeats and the same `remote.stop_send` on the release.
  */
 class testUiRemote : public QObject {
     Q_OBJECT
@@ -25,12 +26,12 @@ class testUiRemote : public QObject {
     void isIrRemote();
     void irTap_sendsCommandOnRelease();
     void irHold_sendsOnlyRepeatsAndStop();
-    void irLongPressMapping_sendsCommandOnPress();
+    void irLongPressMapping_sendsTheTapOnly();
     void irEntityCommand_sentAsConfigured();
     void otherRemote_sendsCommandOnPress_data();
     void otherRemote_sendsCommandOnPress();
     void otherRemote_entityCommandSentAsConfigured();
-    void irLostRelease_nextPressIsATap();
+    void irLostRelease_nextPressSendsTheStop();
     void irButtons_keepSeparateState();
     void irSingleEntityCommand_sentAsConfigured();
 
@@ -40,9 +41,18 @@ class testUiRemote : public QObject {
     void pressAndHoldSingleEntityCommand();
     void pressAndHoldOtherEntityCommand_sentAsConfigured_data();
     void pressAndHoldOtherEntityCommand_sentAsConfigured();
-    void pressAndHoldLongPressMapping_sendsCommandOnPress();
-    void pressAndHoldLostRelease_nextPressIsATap();
+    void pressAndHoldLongPressMapping_sendsTheTapOnly();
+    void pressAndHoldLostRelease_nextPressSendsTheStop();
     void bluetoothWithStopSendFeature_isNotIr();
+
+    void singleCommandOnARepeatingButton_isHeldByItsCommand_data();
+    void singleCommandOnARepeatingButton_isHeldByItsCommand();
+    void configuredRepeatOnARepeatingButton_isAnOrdinaryCommand();
+    void power_isAlwaysATap_data();
+    void power_isAlwaysATap();
+    void endHeldButtons_sendsTheStopOfAHoldOnly();
+    void pageButtonTapped_data();
+    void pageButtonTapped();
 
     void touchTap_sendsNothing();
     void touchHold_sendsRepeatsThenStop_data();
@@ -63,10 +73,14 @@ class testUiRemote : public QObject {
     void touchHoldCommand();
 
  private:
-    using Sent = QPair<QString, QVariantMap>;
-
     static uc::ui::entity::Remote* makeRemote(QObject* parent, const QString& integrationId,
-                                              const QStringList& features = QStringList{QStringLiteral("send")}) {
+                                              QStringList features = QStringList()) {
+        // the core gives its IR remotes the feature `send`, every other remote has `send_cmd`
+        if (features.isEmpty()) {
+            features.append(integrationId == QStringLiteral("uc.main") ? QStringLiteral("send")
+                                                                       : QStringLiteral("send_cmd"));
+        }
+
         QVariantMap name;
         name.insert(QStringLiteral("en"), QStringLiteral("Player"));
 
@@ -76,29 +90,21 @@ class testUiRemote : public QObject {
     }
 
     // the commands the entity handed over for sending since the last call, in order
-    static QList<Sent> takeSent(QSignalSpy& spy) {
-        QList<Sent> sent;
-        for (const QList<QVariant>& args : spy) {
-            if (args.at(0).toString() != QStringLiteral("remote-1")) {
-                sent.append(Sent(QStringLiteral("<wrong entity>"), QVariantMap()));
-                continue;
-            }
-            sent.append(Sent(args.at(1).toString(), args.at(2).toMap()));
-        }
-        spy.clear();
-        return sent;
-    }
+    static QList<Sent> takeSent(CommandRecorder& spy) { return spy.take(); }
 
-    static Sent repeatOf(const QString& command) {
+    // the repeat of an IR remote, or of another remote with sendCmd `remote.send_cmd`
+    static Sent repeatOf(const QString& command, const QString& sendCmd = QStringLiteral("remote.send")) {
         QVariantMap params;
         params.insert(QStringLiteral("command"), command);
         params.insert(QStringLiteral("repeat"), 4);
         params.insert(QStringLiteral("press"), true);
-        return Sent(QStringLiteral("remote.send"), params);
+        return Sent(heldCmd(sendCmd), params);
     }
 
+    static Sent cmdRepeatOf(const QString& command) { return repeatOf(command, QStringLiteral("remote.send_cmd")); }
+
     static Sent stopSend(const QString& command) {
-        return Sent(QStringLiteral("remote.stop_send"), QVariantMap{{QStringLiteral("command"), command}});
+        return Sent(heldCmd(QStringLiteral("remote.stop_send")), QVariantMap{{QStringLiteral("command"), command}});
     }
 
     static QVariantMap someParams() { return QVariantMap{{QStringLiteral("repeat"), 2}}; }
@@ -125,58 +131,58 @@ void testUiRemote::isIrRemote() {
 void testUiRemote::irTap_sendsCommandOnRelease() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), someParams(), false);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
-    remote->mappedButtonReleased(QStringLiteral("NEXT"), QStringLiteral("NEXT"), someParams(), false);
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("NEXT"), someParams())});
 }
 
 void testUiRemote::irHold_sendsOnlyRepeatsAndStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
-    remote->mappedButtonRepeated(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap());
-    remote->mappedButtonRepeated(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap());
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
     QCOMPARE(takeSent(spy),
              (QList<Sent>{repeatOf(QStringLiteral("NEXT")), repeatOf(QStringLiteral("NEXT"))}));
 
-    remote->mappedButtonReleased(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
     QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("NEXT"))});
 }
 
-void testUiRemote::irLongPressMapping_sendsCommandOnPress() {
+void testUiRemote::irLongPressMapping_sendsTheTapOnly() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // ButtonNavigation calls the press at the release of a button with a long press, then the release
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), true);
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("NEXT"), QVariantMap())});
 
-    remote->mappedButtonReleased(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), true);
-    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("NEXT"))});
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
+    QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
 void testUiRemote::irEntityCommand_sentAsConfigured() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     const QString     cmd = QStringLiteral("remote.send_sequence");
     const QVariantMap params{{QStringLiteral("sequence"), QStringLiteral("1,2")}};
 
     remote->mappedButtonPressed(QStringLiteral("DIGIT_1"), cmd, params, false);
-    remote->mappedButtonRepeated(QStringLiteral("DIGIT_1"), cmd, params);
-    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(cmd, params), Sent(cmd, params)}));
+    remote->mappedButtonRepeated(QStringLiteral("DIGIT_1"));
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 
-    remote->mappedButtonReleased(QStringLiteral("DIGIT_1"), cmd, params, false);
+    remote->mappedButtonReleased(QStringLiteral("DIGIT_1"));
     QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
@@ -190,65 +196,71 @@ void testUiRemote::otherRemote_sendsCommandOnPress_data() {
 void testUiRemote::otherRemote_sendsCommandOnPress() {
     QFETCH(QString, integrationId);
 
-    QObject    parent;
-    auto       remote = makeRemote(&parent, integrationId);
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    QObject         parent;
+    auto            remote = makeRemote(&parent, integrationId);
+    CommandRecorder spy(remote);
+    const QString   volume = QStringLiteral("VOLUME_UP");
 
-    // a tap
-    remote->mappedButtonPressed(QStringLiteral("VOLUME_UP"), QStringLiteral("VOLUME_UP"), someParams(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("VOLUME_UP"), someParams())});
-    remote->mappedButtonReleased(QStringLiteral("VOLUME_UP"), QStringLiteral("VOLUME_UP"), someParams(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("VOLUME_UP"))});
+    // a tap: no stop
+    remote->mappedButtonPressed(volume, volume, someParams(), false);
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(volume, someParams())});
+    remote->mappedButtonReleased(volume);
+    QCOMPARE(takeSent(spy), QList<Sent>());
 
-    // a hold
-    remote->mappedButtonPressed(QStringLiteral("VOLUME_UP"), QStringLiteral("VOLUME_UP"), someParams(), false);
-    remote->mappedButtonRepeated(QStringLiteral("VOLUME_UP"), QStringLiteral("VOLUME_UP"), someParams());
-    remote->mappedButtonReleased(QStringLiteral("VOLUME_UP"), QStringLiteral("VOLUME_UP"), someParams(), false);
-    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(QStringLiteral("VOLUME_UP"), someParams()),
-                                         repeatOf(QStringLiteral("VOLUME_UP")),
-                                         stopSend(QStringLiteral("VOLUME_UP"))}));
+    // a hold: the same repeats and the same stop as with press_and_hold
+    remote->mappedButtonPressed(volume, volume, someParams(), false);
+    remote->mappedButtonRepeated(volume);
+    remote->mappedButtonReleased(volume);
+    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(volume, someParams()), cmdRepeatOf(volume), stopSend(volume)}));
+
+    // a button that doesn't repeat: once per press
+    remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
+    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"));
+    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("OK"), QVariantMap())});
 }
 
 void testUiRemote::otherRemote_entityCommandSentAsConfigured() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("hass.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     const QString     cmd = QStringLiteral("remote.send_cmd");
     const QVariantMap params{{QStringLiteral("command"), QStringLiteral("MENU")}};
 
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
-    remote->mappedButtonRepeated(QStringLiteral("MENU"), cmd, params);
-    remote->mappedButtonReleased(QStringLiteral("MENU"), cmd, params, false);
-    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(cmd, params), Sent(cmd, params)}));
+    remote->mappedButtonRepeated(QStringLiteral("MENU"));
+    remote->mappedButtonReleased(QStringLiteral("MENU"));
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 }
 
-void testUiRemote::irLostRelease_nextPressIsATap() {
+void testUiRemote::irLostRelease_nextPressSendsTheStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // a hold whose release never arrives
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
-    remote->mappedButtonRepeated(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap());
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
     takeSent(spy);
 
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
-    remote->mappedButtonReleased(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("NEXT"), QVariantMap())});
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
+    QCOMPARE(takeSent(spy),
+             (QList<Sent>{stopSend(QStringLiteral("NEXT")), Sent(QStringLiteral("NEXT"), QVariantMap())}));
 }
 
 void testUiRemote::irButtons_keepSeparateState() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // NEXT held, then PREV tapped before NEXT is released
     remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
-    remote->mappedButtonRepeated(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap());
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
     remote->mappedButtonPressed(QStringLiteral("PREV"), QStringLiteral("PREVIOUS"), QVariantMap(), false);
-    remote->mappedButtonReleased(QStringLiteral("PREV"), QStringLiteral("PREVIOUS"), QVariantMap(), false);
-    remote->mappedButtonReleased(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
+    remote->mappedButtonReleased(QStringLiteral("PREV"));
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
 
     QCOMPARE(takeSent(spy),
              (QList<Sent>{repeatOf(QStringLiteral("NEXT")), Sent(QStringLiteral("PREVIOUS"), QVariantMap()),
@@ -258,15 +270,15 @@ void testUiRemote::irButtons_keepSeparateState() {
 void testUiRemote::irSingleEntityCommand_sentAsConfigured() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     const QString     cmd = QStringLiteral("remote.send");
     const QVariantMap params{{QStringLiteral("command"), QStringLiteral("MENU")}};
 
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
-    remote->mappedButtonRepeated(QStringLiteral("MENU"), cmd, params);
-    remote->mappedButtonReleased(QStringLiteral("MENU"), cmd, params, false);
-    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(cmd, params), Sent(cmd, params)}));
+    remote->mappedButtonRepeated(QStringLiteral("MENU"));
+    remote->mappedButtonReleased(QStringLiteral("MENU"));
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 }
 
 static QStringList pressAndHoldFeatures() {
@@ -276,28 +288,28 @@ static QStringList pressAndHoldFeatures() {
 void testUiRemote::pressAndHoldTap_sendsCommandOnRelease() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), someParams(), false);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
-    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), someParams(), false);
+    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("OK"), someParams())});
 }
 
 void testUiRemote::pressAndHoldHold_sendsOnlyRepeatsAndStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
-    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap());
-    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap());
-    QCOMPARE(takeSent(spy), (QList<Sent>{repeatOf(QStringLiteral("OK")), repeatOf(QStringLiteral("OK"))}));
+    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"));
+    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"));
+    QCOMPARE(takeSent(spy), (QList<Sent>{cmdRepeatOf(QStringLiteral("OK")), cmdRepeatOf(QStringLiteral("OK"))}));
 
-    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
+    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
     QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("OK"))});
 }
 
@@ -313,21 +325,21 @@ void testUiRemote::pressAndHoldSingleEntityCommand() {
 
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     const QVariantMap params{{QStringLiteral("command"), QStringLiteral("MENU")}};
 
     // a tap: the command as configured, at the release
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
     QCOMPARE(takeSent(spy), QList<Sent>());
-    remote->mappedButtonReleased(QStringLiteral("MENU"), cmd, params, false);
+    remote->mappedButtonReleased(QStringLiteral("MENU"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 
     // a hold: like the simple command it sends
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
-    remote->mappedButtonRepeated(QStringLiteral("MENU"), cmd, params);
-    remote->mappedButtonReleased(QStringLiteral("MENU"), cmd, params, false);
-    QCOMPARE(takeSent(spy), (QList<Sent>{repeatOf(QStringLiteral("MENU")), stopSend(QStringLiteral("MENU"))}));
+    remote->mappedButtonRepeated(QStringLiteral("MENU"));
+    remote->mappedButtonReleased(QStringLiteral("MENU"));
+    QCOMPARE(takeSent(spy), (QList<Sent>{cmdRepeatOf(QStringLiteral("MENU")), stopSend(QStringLiteral("MENU"))}));
 }
 
 void testUiRemote::pressAndHoldOtherEntityCommand_sentAsConfigured_data() {
@@ -350,40 +362,40 @@ void testUiRemote::pressAndHoldOtherEntityCommand_sentAsConfigured() {
 
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
-    remote->mappedButtonRepeated(QStringLiteral("MENU"), cmd, params);
-    remote->mappedButtonReleased(QStringLiteral("MENU"), cmd, params, false);
-    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(cmd, params), Sent(cmd, params)}));
+    remote->mappedButtonRepeated(QStringLiteral("MENU"));
+    remote->mappedButtonReleased(QStringLiteral("MENU"));
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 }
 
-void testUiRemote::pressAndHoldLongPressMapping_sendsCommandOnPress() {
+void testUiRemote::pressAndHoldLongPressMapping_sendsTheTapOnly() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // ButtonNavigation calls the press at the release of a button with a long press, then the release
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), true);
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("OK"), QVariantMap())});
 
-    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), true);
-    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("OK"))});
+    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
+    QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
-void testUiRemote::pressAndHoldLostRelease_nextPressIsATap() {
+void testUiRemote::pressAndHoldLostRelease_nextPressSendsTheStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("androidtv.main"), pressAndHoldFeatures());
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // a hold whose release never arrives
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
-    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap());
+    remote->mappedButtonRepeated(QStringLiteral("DPAD_MIDDLE"));
     takeSent(spy);
 
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
-    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("OK"), QVariantMap())});
+    remote->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
+    QCOMPARE(takeSent(spy), (QList<Sent>{stopSend(QStringLiteral("OK")), Sent(QStringLiteral("OK"), QVariantMap())}));
 }
 
 void testUiRemote::bluetoothWithStopSendFeature_isNotIr() {
@@ -391,7 +403,7 @@ void testUiRemote::bluetoothWithStopSendFeature_isNotIr() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc_bt.main"),
                                    QStringList{QStringLiteral("send_cmd"), QStringLiteral("send_key")});
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), QStringLiteral("OK"), QVariantMap(), false);
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("OK"), QVariantMap())});
@@ -406,7 +418,7 @@ static constexpr int kTouchSlack = 1000;
 void testUiRemote::touchTap_sendsNothing() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
@@ -431,7 +443,7 @@ void testUiRemote::touchHold_sendsRepeatsThenStop() {
 
     QObject    parent;
     auto       remote = makeRemote(&parent, integrationId);
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     QElapsedTimer elapsed;
@@ -452,7 +464,8 @@ void testUiRemote::touchHold_sendsRepeatsThenStop() {
     const QList<Sent> sent = takeSent(spy);
     QVERIFY(sent.size() >= 4);
     for (int i = 0; i < sent.size() - 1; ++i) {
-        QCOMPARE(sent.at(i), repeatOf(QStringLiteral("VOLUME_UP")));
+        QCOMPARE(sent.at(i), integrationId == QStringLiteral("uc.main") ? repeatOf(QStringLiteral("VOLUME_UP"))
+                                                                        : cmdRepeatOf(QStringLiteral("VOLUME_UP")));
     }
     QCOMPARE(sent.last(), stopSend(QStringLiteral("VOLUME_UP")));
 
@@ -464,7 +477,7 @@ void testUiRemote::touchHold_sendsRepeatsThenStop() {
 void testUiRemote::touchHold_singleCommandOfAnEntityCommand_repeatsAsSimpleCommand() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("hass.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     const QVariantMap params{{QStringLiteral("command"), QStringLiteral("MENU")}};
@@ -472,7 +485,7 @@ void testUiRemote::touchHold_singleCommandOfAnEntityCommand_repeatsAsSimpleComma
     QVERIFY(holds.wait(kTouchDelay + kTouchSlack));
     QCOMPARE(remote->touchReleased(QStringLiteral("touch:1:0")), true);
 
-    QCOMPARE(takeSent(spy), (QList<Sent>{repeatOf(QStringLiteral("MENU")), stopSend(QStringLiteral("MENU"))}));
+    QCOMPARE(takeSent(spy), (QList<Sent>{cmdRepeatOf(QStringLiteral("MENU")), stopSend(QStringLiteral("MENU"))}));
     QTest::qWait(kTouchPeriod * 2);
     QCOMPARE(takeSent(spy), QList<Sent>());
 }
@@ -480,7 +493,7 @@ void testUiRemote::touchHold_singleCommandOfAnEntityCommand_repeatsAsSimpleComma
 void testUiRemote::touchHold_releasedRightAtTheStart_endsWithStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     // the finger is lifted in the handler of the hold start, before the first repeat
     connect(remote, &uc::ui::entity::Remote::touchHoldStarted, remote,
@@ -496,12 +509,12 @@ void testUiRemote::touchHold_releasedRightAtTheStart_endsWithStop() {
 void testUiRemote::touchHold_repeatsAtThePeriod() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     QList<qint64> at;
     QElapsedTimer clock;
     clock.start();
-    connect(remote, &uc::ui::entity::Base::command, remote, [&at, &clock]() { at.append(clock.elapsed()); });
+    connect(remote, &uc::ui::entity::Remote::heldCommand, remote, [&at, &clock]() { at.append(clock.elapsed()); });
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
     QTRY_VERIFY_WITH_TIMEOUT(at.size() >= 4, kTouchDelay + kTouchPeriod * 3 + kTouchSlack);
@@ -518,7 +531,7 @@ void testUiRemote::touchHold_repeatsAtThePeriod() {
 void testUiRemote::touchHold_endsAtTheLimit() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
     QVERIFY(uc::ui::entity::Remote::kTouchHoldMaxMs > kTouchDelay);
     remote->setTouchHoldMaxMs(kTouchPeriod * 3);
@@ -527,7 +540,7 @@ void testUiRemote::touchHold_endsAtTheLimit() {
     QVERIFY(holds.wait(kTouchDelay + kTouchSlack));
 
     // the release never arrives: the hold ends by itself with a stop
-    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty() && spy.last().at(1).toString() == QStringLiteral("remote.stop_send"),
+    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty() && spy.last().first == heldCmd(QStringLiteral("remote.stop_send")),
                              kTouchPeriod * 5 + kTouchSlack);
     takeSent(spy);
     QTest::qWait(kTouchPeriod * 3);
@@ -540,7 +553,7 @@ void testUiRemote::touchHold_endsAtTheLimit() {
 void testUiRemote::cancelTouch_endsTheHoldAndSuppressesTheTap() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("VOLUME_UP"), QVariantMap());
@@ -564,7 +577,7 @@ void testUiRemote::cancelTouch_endsTheHoldAndSuppressesTheTap() {
 void testUiRemote::cancelTouch_beforeTheHold_sendsNothing() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("VOLUME_UP"), QVariantMap());
     remote->cancelTouch();
@@ -592,7 +605,7 @@ void testUiRemote::touchHold_entityDestroyed_stops() {
 void testUiRemote::touchCancel_beforeTheHold_sendsNothing() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
@@ -606,7 +619,7 @@ void testUiRemote::touchCancel_beforeTheHold_sendsNothing() {
 void testUiRemote::touchCancel_afterTheHoldStarted_sendsStop() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
@@ -626,7 +639,7 @@ void testUiRemote::touchCancel_afterTheHoldStarted_sendsStop() {
 void testUiRemote::touchOnAnotherButton_endsTheFirst() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
@@ -646,7 +659,7 @@ void testUiRemote::touchOnAnotherButton_endsTheFirst() {
 void testUiRemote::touchRelease_ofAnotherButton_isIgnored() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("NEXT"), QVariantMap());
@@ -662,7 +675,7 @@ void testUiRemote::touchRelease_ofAnotherButton_isIgnored() {
 void testUiRemote::touchExcludedCommand_neverStartsAHold() {
     QObject    parent;
     auto       remote = makeRemote(&parent, QStringLiteral("uc.main"));
-    QSignalSpy spy(remote, &uc::ui::entity::Base::command);
+    CommandRecorder spy(remote);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("POWER_TOGGLE"), QVariantMap());
@@ -720,7 +733,141 @@ void testUiRemote::touchHoldCommand() {
     QFETCH(QVariantMap, params);
     QFETCH(QString, holdCommand);
 
-    QCOMPARE(uc::ui::entity::Remote::touchHoldCommand(cmdId, params), holdCommand);
+    QObject parent;
+    QCOMPARE(makeRemote(&parent, QStringLiteral("hass.main"))->touchHoldCommand(cmdId, params), holdCommand);
+}
+
+void testUiRemote::singleCommandOnARepeatingButton_isHeldByItsCommand_data() {
+    QTest::addColumn<QString>("integrationId");
+    QTest::addColumn<QString>("sendCmd");
+
+    QTest::newRow("IR remote") << QStringLiteral("uc.main") << QStringLiteral("remote.send");
+    QTest::newRow("integration remote") << QStringLiteral("hass.main") << QStringLiteral("remote.send_cmd");
+}
+
+void testUiRemote::singleCommandOnARepeatingButton_isHeldByItsCommand() {
+    QFETCH(QString, integrationId);
+    QFETCH(QString, sendCmd);
+
+    QObject           parent;
+    auto              remote = makeRemote(&parent, integrationId);
+    CommandRecorder   spy(remote);
+    const QString     button = QStringLiteral("VOLUME_UP");
+    const QVariantMap params{{QStringLiteral("command"), QStringLiteral("VOL+")}};
+
+    remote->mappedButtonPressed(button, sendCmd, params, false);
+    remote->mappedButtonRepeated(button);
+    remote->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(sendCmd, params), repeatOf(QStringLiteral("VOL+"), sendCmd),
+                                         stopSend(QStringLiteral("VOL+"))}));
+}
+
+void testUiRemote::configuredRepeatOnARepeatingButton_isAnOrdinaryCommand() {
+    QObject           parent;
+    auto              remote = makeRemote(&parent, QStringLiteral("uc.main"));
+    CommandRecorder   spy(remote);
+    const QString     button = QStringLiteral("VOLUME_UP");
+    const QString     cmd = QStringLiteral("remote.send");
+    const QVariantMap params{{QStringLiteral("command"), QStringLiteral("VOL+")}, {QStringLiteral("repeat"), 10}};
+
+    remote->mappedButtonPressed(button, cmd, params, false);
+    remote->mappedButtonRepeated(button);
+    remote->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), (QList<Sent>{Sent(cmd, params), Sent(cmd, params)}));
+}
+
+void testUiRemote::power_isAlwaysATap_data() {
+    QTest::addColumn<QString>("button");
+    QTest::addColumn<QString>("cmdId");
+    QTest::addColumn<QVariantMap>("params");
+
+    const QVariantMap none;
+    QTest::newRow("POWER button") << QStringLiteral("POWER") << QStringLiteral("STANDBY") << none;
+    QTest::newRow("power command on RED") << QStringLiteral("RED") << QStringLiteral("POWER_TOGGLE") << none;
+    QTest::newRow("power command on a repeating button")
+        << QStringLiteral("VOLUME_UP") << QStringLiteral("POWER_TOGGLE") << none;
+    QTest::newRow("remote.toggle") << QStringLiteral("VOLUME_UP") << QStringLiteral("remote.toggle") << none;
+    QTest::newRow("single command") << QStringLiteral("RED") << QStringLiteral("remote.send")
+                                    << QVariantMap{{QStringLiteral("command"), QStringLiteral("KEY_POWER")}};
+}
+
+void testUiRemote::power_isAlwaysATap() {
+    QFETCH(QString, button);
+    QFETCH(QString, cmdId);
+    QFETCH(QVariantMap, params);
+
+    for (const QString& integrationId : {QStringLiteral("uc.main"), QStringLiteral("hass.main")}) {
+        QObject           parent;
+        auto              remote = makeRemote(&parent, integrationId);
+        CommandRecorder   spy(remote);
+        const QList<Sent> once{Sent(cmdId, params)};
+        // the POWER button acts at its release, any other button like a tap of this remote
+        const bool atRelease = button == QStringLiteral("POWER") || integrationId == QStringLiteral("uc.main");
+
+        remote->mappedButtonPressed(button, cmdId, params, false);
+        remote->mappedButtonRepeated(button);
+        QCOMPARE(takeSent(spy), atRelease ? QList<Sent>() : once);
+        remote->mappedButtonReleased(button);
+        QCOMPARE(takeSent(spy), atRelease ? once : QList<Sent>());
+    }
+}
+
+void testUiRemote::endHeldButtons_sendsTheStopOfAHoldOnly() {
+    QObject         parent;
+    auto            remote = makeRemote(&parent, QStringLiteral("uc.main"));
+    CommandRecorder spy(remote);
+
+    // NEXT is held, PREV is down and waits for its release
+    remote->mappedButtonPressed(QStringLiteral("NEXT"), QStringLiteral("NEXT"), QVariantMap(), false);
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
+    remote->mappedButtonPressed(QStringLiteral("PREV"), QStringLiteral("PREVIOUS"), QVariantMap(), false);
+    takeSent(spy);
+
+    remote->endHeldButtons();
+    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(QStringLiteral("NEXT"))});
+
+    // whatever arrives later sends nothing
+    remote->mappedButtonRepeated(QStringLiteral("NEXT"));
+    remote->mappedButtonReleased(QStringLiteral("NEXT"));
+    remote->mappedButtonReleased(QStringLiteral("PREV"));
+    QCOMPARE(takeSent(spy), QList<Sent>());
+}
+
+void testUiRemote::pageButtonTapped_data() {
+    QTest::addColumn<QString>("integrationId");
+    QTest::addColumn<QStringList>("features");
+    QTest::addColumn<QString>("sendCmd");
+
+    QTest::newRow("IR remote") << QStringLiteral("uc.main") << QStringList{QStringLiteral("send")}
+                               << QStringLiteral("remote.send");
+    QTest::newRow("Bluetooth remote") << QStringLiteral("uc_bt.main")
+                                      << QStringList{QStringLiteral("send_cmd"), QStringLiteral("send_key")}
+                                      << QStringLiteral("remote.send_cmd");
+    QTest::newRow("integration remote") << QStringLiteral("hass.main") << QStringList{QStringLiteral("send_cmd")}
+                                        << QStringLiteral("remote.send_cmd");
+}
+
+void testUiRemote::pageButtonTapped() {
+    QFETCH(QString, integrationId);
+    QFETCH(QStringList, features);
+    QFETCH(QString, sendCmd);
+
+    QObject           parent;
+    auto              remote = makeRemote(&parent, integrationId, features);
+    CommandRecorder   spy(remote);
+    const QVariantMap menu{{QStringLiteral("command"), QStringLiteral("MENU")}};
+
+    remote->pageButtonTapped(QStringLiteral("MENU"), QVariantMap());
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(sendCmd, menu)});
+
+    // the bulk entity load has no features: the command is right before they are fetched
+    remote->updateFeatures<uc::ui::entity::RemoteFeatures::Enum>(QStringList());
+    remote->pageButtonTapped(QStringLiteral("MENU"), QVariantMap());
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(sendCmd, menu)});
+
+    // a configured entity command stays as it is
+    remote->pageButtonTapped(QStringLiteral("remote.send"), menu);
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(QStringLiteral("remote.send"), menu)});
 }
 
 QTEST_MAIN(testUiRemote)

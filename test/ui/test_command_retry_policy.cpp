@@ -5,7 +5,6 @@
 
 #include "ui/entity/commandRetryPolicy.h"
 
-using uc::ui::isRepeatingCommand;
 using uc::ui::isRequestRejected;
 using uc::ui::kEntityPageRetries;
 using uc::ui::mayResendAfterWakeup;
@@ -21,9 +20,7 @@ class testCommandRetryPolicy : public QObject {
     void rejected_isNotResent_data();
     void transient_isResent();
     void transient_isResent_data();
-    void voiceStart_followsTheSamePolicy();
-    void keyRepeat_isNotResentOnAnyCode();
-    void keyRepeat_isOnlyTheRemoteSendWithRepeatCount();
+    void heldPress_isNotResentOnAnyCode();
     void entityPage_timeoutIsRetriedAFewTimes();
     void entityPage_rejectedIsNotRetried();
 };
@@ -57,7 +54,7 @@ void testCommandRetryPolicy::rejected_isNotResent() {
     QFETCH(int, code);
 
     QVERIFY(isRequestRejected(code));
-    QVERIFY(!mayResendAfterWakeup(QStringLiteral("media_player.on"), QVariantMap(), code));
+    QVERIFY(!mayResendAfterWakeup(false, code));
 }
 
 void testCommandRetryPolicy::transient_isResent_data() {
@@ -74,40 +71,13 @@ void testCommandRetryPolicy::transient_isResent() {
     QFETCH(int, code);
 
     QVERIFY(!isRequestRejected(code));
-    QVERIFY(mayResendAfterWakeup(QStringLiteral("media_player.on"), QVariantMap(), code));
+    QVERIFY(mayResendAfterWakeup(false, code));
 }
 
-void testCommandRetryPolicy::voiceStart_followsTheSamePolicy() {
-    // voice_start has no rule of its own: the session id is created in the UI and travels in the params, so a
-    // resend carries the same id instead of asking for another session
-    QVariantMap params;
-    params.insert(QStringLiteral("session_id"), 8);
-
-    QVERIFY(mayResendAfterWakeup(QStringLiteral("voice_start"), params, 503));
-    QVERIFY(mayResendAfterWakeup(QStringLiteral("voice_start"), params, 404));
-    QVERIFY(!mayResendAfterWakeup(QStringLiteral("voice_start"), params, 400));
-
-    QVERIFY(mayResendAfterWakeup(QStringLiteral("voice_end"), QVariantMap(), 503));
-}
-
-void testCommandRetryPolicy::keyRepeat_isNotResentOnAnyCode() {
-    QVariantMap repeat;
-    repeat.insert(QStringLiteral("command"), QStringLiteral("VOLUME_UP"));
-    repeat.insert(QStringLiteral("repeat"), 3);
-
-    QVERIFY(isRepeatingCommand(QStringLiteral("remote.send"), repeat));
-    QVERIFY(!mayResendAfterWakeup(QStringLiteral("remote.send"), repeat, 503));
-    QVERIFY(!mayResendAfterWakeup(QStringLiteral("remote.send"), repeat, 404));
-}
-
-void testCommandRetryPolicy::keyRepeat_isOnlyTheRemoteSendWithRepeatCount() {
-    QVariantMap single;
-    single.insert(QStringLiteral("command"), QStringLiteral("VOLUME_UP"));
-
-    // the same command without a repeat count is a single button press and is sent again
-    QVERIFY(!isRepeatingCommand(QStringLiteral("remote.send"), single));
-    QVERIFY(mayResendAfterWakeup(QStringLiteral("remote.send"), single, 503));
-    QVERIFY(!mayResendAfterWakeup(QStringLiteral("remote.send"), single, 400));
+void testCommandRetryPolicy::heldPress_isNotResentOnAnyCode() {
+    QVERIFY(!mayResendAfterWakeup(true, 503));
+    QVERIFY(!mayResendAfterWakeup(true, 404));
+    QVERIFY(!mayResendAfterWakeup(true, 400));
 }
 
 QTEST_GUILESS_MAIN(testCommandRetryPolicy)

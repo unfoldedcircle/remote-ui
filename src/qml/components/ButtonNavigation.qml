@@ -10,6 +10,8 @@
  - overrideActive
  - defaultConfig
  - overrideConfig
+ - repeatByButton: a held button without a pressed_repeat handler runs pressed again only if it is a repeating
+   button (volume, d-pad directions, channel). For the screens whose buttons send entity commands.
 **/
 
 import QtQuick 2.15
@@ -263,6 +265,7 @@ Item {
     onInitialFocusVisibleChanged: reclaimFocus()
 
     property bool overrideActive: false
+    property bool repeatByButton: false
     property var defaultConfig: ({})
     property var defaultConfigOriginal: ({})
     property bool defaultConfigCaptured: false
@@ -503,7 +506,7 @@ Item {
             } else if (hasConfig(key, ButtonNavigation.ConfigType.LongPress) === false && buttonNavigation.repeats[key] === true) {
                 if (hasConfig(key, ButtonNavigation.ConfigType.PressedRepeat)) {
                     executeCommand(key, ButtonNavigation.ConfigType.PressedRepeat);
-                } else {
+                } else if (!buttonNavigation.repeatByButton || ui.inputController.isRepeatingButton(key)) {
                     executeCommand(key, ButtonNavigation.ConfigType.Pressed);
                 }
             }

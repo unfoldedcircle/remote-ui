@@ -47,20 +47,8 @@ EntityComponents.BaseDetail {
                                                      "trigger": function() {
                                                          console.debug(JSON.stringify(item));
 
-                                                         const cmdString = String(item.command.cmd_id);
-                                                         const isSimple = !cmdString.includes("remote.");
-
-                                                         if (isSimple) {
-                                                             EntityController.onEntityCommand(
-                                                                         entityObj.id,
-                                                                         "remote.send",
-                                                                         {"command": item.command.cmd_id})
-                                                         } else {
-                                                             EntityController.onEntityCommand(
-                                                                         entityObj.id,
-                                                                         item.command.cmd_id,
-                                                                         item.command.params ? item.command.params : {});
-                                                         }
+                                                         entityObj.pageButtonTapped(String(item.command.cmd_id),
+                                                                                    item.command.params ? item.command.params : {});
                                                      }
                                                  });
 
@@ -109,11 +97,11 @@ EntityComponents.BaseDetail {
                                                 }
 
                                                 overrideConfig[buttonMap.button]["pressed_repeat"] = function() {
-                                                    entityObj.mappedButtonRepeated(buttonMap.button, cmdId, params);
+                                                    entityObj.mappedButtonRepeated(buttonMap.button);
                                                 }
 
                                                 overrideConfig[buttonMap.button]["released"] = function() {
-                                                    entityObj.mappedButtonReleased(buttonMap.button, cmdId, params, hasLongPress);
+                                                    entityObj.mappedButtonReleased(buttonMap.button);
                                                 }
                                             }
 

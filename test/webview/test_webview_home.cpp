@@ -284,6 +284,8 @@ class EntityControllerStub : public QObject {
     bool                 no() const { return false; }
     int                  zero() const { return 0; }
     Q_INVOKABLE void     refreshEntity(const QString &) {}
+    Q_INVOKABLE void     loadFeatures(const QString &) {}
+    Q_INVOKABLE void     endHeldButtons() {}
     Q_INVOKABLE QObject *get(const QString &id) { return s_entities.value(id); }
     Q_INVOKABLE QUrl     screenUrl(QObject *) {
         return QUrl(QStringLiteral("qrc:/components/entities/webview/deviceclass/Webview.qml"));

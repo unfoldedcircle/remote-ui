@@ -129,9 +129,12 @@ EntityComponents.BaseDetail {
             switch (item.type) {
             case "text":
             case "icon":
-                // held, an item of a remote entity repeats its command; items of other entities only tap
+                // held, an item of a remote or a media player repeats its command; items of other entities only tap
                 const target = item.command && item.command.entity_id ? EntityController.get(item.command.entity_id) : null;
                 const holdEntity = target && (target.type === EntityTypes.Remote || target.type === EntityTypes.Media_player) ? target : null;
+                if (holdEntity) {
+                    EntityController.loadFeatures(item.command.entity_id);
+                }
 
                 let component = Qt.createComponent("qrc:/components/ButtonIcon.qml");
                 component.createObject(container, {
@@ -324,59 +327,48 @@ EntityComponents.BaseDetail {
                                                 // let's setup short press first
                                                 let e = EntityController.get(buttonMap.short_press.entity_id);
 
-                                                // a remote and a media player entity decide what the press, the auto-repeats and the release send
+                                                // a remote and a media player decide what the press, the auto-repeats and the release send;
+                                                // every other entity gets the command at the press, and again while a repeating button is held
+                                                const holds = !!e && (e.type === EntityTypes.Remote || e.type === EntityTypes.Media_player);
                                                 const cmdId = String(buttonMap.short_press.cmd_id);
                                                 const params = buttonMap.short_press.params ? buttonMap.short_press.params : {};
                                                 const hasLongPress = !!buttonMap.long_press;
+                                                const showVolume = function() {
+                                                    if (e.type === EntityTypes.Media_player && e.hasFeature(MediaPlayerFeatures.Volume_up_down)
+                                                            && (buttonMap.button === "VOLUME_UP" || buttonMap.button === "VOLUME_DOWN")) {
+                                                        volume.start(e, buttonMap.button === "VOLUME_UP");
+                                                    }
+                                                }
+
+                                                if (holds) {
+                                                    EntityController.loadFeatures(buttonMap.short_press.entity_id);
+                                                }
 
                                                 console.info(entityObj.name + " button mapping short press: " + buttonMap.button + " -> " + JSON.stringify(buttonMap.short_press));
 
                                                 overrideConfig[buttonMap.button]["pressed"] = function() {
-                                                    if (e) {
-                                                        switch (e.type) {
-                                                        case EntityTypes.Media_player:
-                                                            if (e.hasFeature(MediaPlayerFeatures.Volume_up_down)){
-                                                                if (buttonMap.button === "VOLUME_UP" || buttonMap.button === "VOLUME_DOWN") {
-                                                                    volume.start(e, buttonMap.button === "VOLUME_UP");
-                                                                }
-                                                            }
-                                                            e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
-                                                            break;
-                                                        case EntityTypes.Remote:
-                                                            e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
-                                                            break;
-                                                        default:
-                                                            activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
-                                                            break;
-                                                        }
+                                                    if (!e) {
+                                                        return;
+                                                    }
+                                                    if (holds) {
+                                                        showVolume();
+                                                        e.mappedButtonPressed(buttonMap.button, cmdId, params, hasLongPress);
+                                                    } else {
+                                                        activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
                                                     }
                                                 }
 
-                                                overrideConfig[buttonMap.button]["pressed_repeat"] = function() {
+                                                // without them, ButtonNavigation repeats the press of a repeating button
+                                                overrideConfig[buttonMap.button]["pressed_repeat"] = !holds ? undefined : function() {
                                                     if (e) {
-                                                        switch (e.type) {
-                                                        case EntityTypes.Media_player:
-                                                            if (e.hasFeature(MediaPlayerFeatures.Volume_up_down)){
-                                                                if (buttonMap.button === "VOLUME_UP" || buttonMap.button === "VOLUME_DOWN") {
-                                                                    volume.start(e, buttonMap.button === "VOLUME_UP");
-                                                                }
-                                                            }
-                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params);
-                                                            break;
-                                                        case EntityTypes.Remote:
-                                                            e.mappedButtonRepeated(buttonMap.button, cmdId, params);
-                                                            break;
-                                                        default:
-                                                            activityBase.triggerCommand(buttonMap.short_press.entity_id, buttonMap.short_press.cmd_id, buttonMap.short_press.params);
-                                                            break;
-                                                        }
+                                                        showVolume();
+                                                        e.mappedButtonRepeated(buttonMap.button);
                                                     }
                                                 }
 
-                                                // a remote and a media player end a held button or send a tap at the release
-                                                overrideConfig[buttonMap.button]["released"] = function() {
-                                                    if (e && (e.type === EntityTypes.Remote || e.type === EntityTypes.Media_player)) {
-                                                        e.mappedButtonReleased(buttonMap.button, cmdId, params, hasLongPress);
+                                                overrideConfig[buttonMap.button]["released"] = !holds ? undefined : function() {
+                                                    if (e) {
+                                                        e.mappedButtonReleased(buttonMap.button);
                                                     }
                                                 }
                                             }
