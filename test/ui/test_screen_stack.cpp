@@ -25,22 +25,30 @@
 #include <QQmlExpression>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QStandardItemModel>
 #include <QStringListModel>
 #include <QTime>
 #include <QTimer>
 #include <QtTest>
 
+#include "commandRecorder.h"
 #include "hardware/hardwareModel.h"
 #include "ui/colors.h"
+#include "ui/entity/activity.h"
 #include "ui/entity/button.h"
 #include "ui/entity/entity.h"
+#include "ui/entity/mediaPlayer.h"
+#include "ui/entity/remote.h"
 #include "ui/fonts.h"
 #include "ui/inputController.h"
 
 using uc::ui::Colors;
 using uc::ui::Fonts;
 using uc::ui::InputController;
+using uc::ui::entity::Activity;
 using uc::ui::entity::Button;
+using uc::ui::entity::MediaPlayer;
+using uc::ui::entity::Remote;
 
 namespace {
 
@@ -68,6 +76,26 @@ class ProfileStub : public QObject {
     QString name() const { return QStringLiteral("Home"); }
     QString icon() const { return QStringLiteral("uc:user"); }
     bool    restricted() const { return false; }
+};
+
+// a model with the named roles of the pages (pages.h) and of the entries of a page's activity bar (pageItemList.h)
+class RoleModel : public QStandardItemModel {
+    Q_OBJECT
+
+ public:
+    using QStandardItemModel::QStandardItemModel;
+
+    void add(const QVariantMap &values) {
+        QHash<int, QByteArray> roles;
+        auto                  *item = new QStandardItem;
+        int                    role = Qt::UserRole;
+        for (auto i = values.cbegin(); i != values.cend(); ++i) {
+            roles.insert(++role, i.key().toUtf8());
+            item->setData(i.value(), role);
+        }
+        setItemRoleNames(roles);
+        appendRow(item);
+    }
 };
 
 // The `ui` context property as far as the main screen, the profile page and the screens use it (uiController.h).
@@ -123,6 +151,8 @@ class UiStub : public QObject {
     }
 
     InputController *input() { return &m_input; }
+    RoleModel       *pageModel() { return &m_pages; }
+    Q_INVOKABLE void updatePageItems(const QString &) {}
 
  signals:
     void editModeChanged();
@@ -133,7 +163,7 @@ class UiStub : public QObject {
  private:
     InputController  m_input;
     QStringListModel m_profiles;
-    QStringListModel m_pages;
+    RoleModel        m_pages;
     ProfileStub      m_profile;
     bool             m_editMode = false;
     bool             m_showHelp = false;
@@ -292,6 +322,18 @@ class EntityControllerStub : public QObject {
     bool                 no() const { return false; }
     int                  zero() const { return 0; }
     Q_INVOKABLE void     refreshEntity(const QString &) {}
+    Q_INVOKABLE void     loadFeatures(const QString &) {}
+    Q_INVOKABLE void     endHeldButtons() {
+        for (QObject *e : qAsConst(s_entities)) {
+            if (auto holdable = qobject_cast<uc::ui::entity::HoldableEntity *>(e)) {
+                holdable->endHeldButtons();
+            }
+        }
+    }
+    Q_INVOKABLE void setEntityState(const QString &, int) {}
+    Q_INVOKABLE void onEntityCommand(const QString &entityId, const QString &command, const QVariantMap &) {
+        s_commands.append(entityId + QLatin1Char(' ') + command);
+    }
     Q_INVOKABLE QObject *get(const QString &id) { return s_entities.value(id); }
     Q_INVOKABLE QUrl     screenUrl(QObject *) {
         return QUrl(QStringLiteral("qrc:/components/entities/button/deviceclass/Button.qml"));
@@ -300,6 +342,8 @@ class EntityControllerStub : public QObject {
 
     // the entities of the current test, owned by the test
     static QHash<QString, QObject *> s_entities;
+    // the commands a screen sent itself, not through the entity
+    static QStringList s_commands;
 
     // the instance of the current engine
     static EntityControllerStub *s_current;
@@ -313,6 +357,7 @@ class EntityControllerStub : public QObject {
 };
 
 QHash<QString, QObject *> EntityControllerStub::s_entities;
+QStringList               EntityControllerStub::s_commands;
 EntityControllerStub     *EntityControllerStub::s_current = nullptr;
 
 // WebView.Controller: main.qml opens the web view that the core's `open` command asks for
@@ -399,6 +444,15 @@ class testScreenStack : public QObject {
     void homeShowsAHiddenMainScreen();
     void theChargingScreenReturnsToAShownMainScreen();
 
+    void aHeldKeyOnAControlScreenActsOnce();
+    void mediaPlayerScreen_heldKeys_data();
+    void mediaPlayerScreen_heldKeys();
+    void remoteScreen_heldKeys();
+    void activityScreen_heldKeys();
+    void activityBar_mediaPlayer();
+    void activityBar_activityMapping();
+    void activityBar_losingTheInputEndsTheHold();
+
  private:
     Button     *createEntity(const QString &id);
     QQuickItem *mainScreen() const;
@@ -419,10 +473,16 @@ class testScreenStack : public QObject {
     QObject    *owner() const { return ui->input()->activeItem(); }
     bool        ownerIs(const char *qmlType) const;
     void        pressButton(Qt::Key key);
+    void         sendKey(QEvent::Type type, Qt::Key key, bool autoRepeat = false);
+    void         holdButton(Qt::Key key, int repeats);
+    MediaPlayer *createPlayer(const QStringList &features);
+    void         showActivityBar(const QString &entityId);
     void        tap(QQuickItem *item);
     bool        call(const QString &expression, const QVariantMap &arguments);
-    bool        load(const QString &source, Button *screenEntity, const char *function = "loadSecondContainer");
-    QQuickItem *openEntityScreen(Button *screenEntity);
+    bool load(const QString &source, uc::ui::entity::Base *screenEntity, const char *function = "loadSecondContainer");
+    QQuickItem *openEntityScreen(
+        uc::ui::entity::Base *screenEntity,
+        const QString        &source = QStringLiteral("qrc:/components/entities/button/deviceclass/Button.qml"));
     void        openProfileSettings();
     QQuickItem *openScreenOnTop();
     void        closeScreen(QQuickItem *screen, bool withCloseButton);
@@ -500,6 +560,7 @@ void testScreenStack::cleanup() {
     window = nullptr;
     stackRoot = nullptr;
     EntityControllerStub::s_entities.clear();
+    EntityControllerStub::s_commands.clear();
     delete entity;
     entity = nullptr;
     delete entityBelow;
@@ -541,6 +602,54 @@ void testScreenStack::pressButton(Qt::Key key) {
     QCoreApplication::sendEvent(window, &release);
 }
 
+void testScreenStack::sendKey(QEvent::Type type, Qt::Key key, bool autoRepeat) {
+    QKeyEvent event(type, key, Qt::NoModifier, QString(), autoRepeat);
+    QCoreApplication::sendEvent(window, &event);
+}
+
+// a held button as the device delivers it: one press, the auto-repeats and one release
+void testScreenStack::holdButton(Qt::Key key, int repeats) {
+    sendKey(QEvent::KeyPress, key);
+    for (int i = 0; i < repeats; ++i) {
+        sendKey(QEvent::KeyPress, key, true);
+    }
+    sendKey(QEvent::KeyRelease, key);
+}
+
+MediaPlayer *testScreenStack::createPlayer(const QStringList &features) {
+    const QString id = QStringLiteral("media_player.tv");
+    auto         *created =
+        new MediaPlayer(id, QVariantMap{{QStringLiteral("en"), id}}, QStringLiteral("en"), QString(), QString(),
+                        QString(), features, true, QVariantMap{{QStringLiteral("state"), QStringLiteral("PLAYING")}},
+                        QVariantMap(), QStringLiteral("test"), ui);
+    QQmlEngine::setObjectOwnership(created, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(id, created);
+    return created;
+}
+
+// one page on the main screen whose activity bar has an entry for the entity
+void testScreenStack::showActivityBar(const QString &entityId) {
+    auto *entries = new RoleModel(ui);
+    entries->add({{QStringLiteral("pageItemId"), entityId}});
+    ui->pageModel()->add({{QStringLiteral("pageId"), QStringLiteral("page-1")},
+                          {QStringLiteral("pageName"), QStringLiteral("Home")},
+                          {QStringLiteral("pageImage"), QString()},
+                          {QStringLiteral("pageImageDim"), 0.7},
+                          {QStringLiteral("pageItems"), QVariant::fromValue<QObject *>(new RoleModel(ui))},
+                          {QStringLiteral("pageActivities"), QVariant::fromValue<QObject *>(entries)}});
+
+    // the page takes the buttons once its header has the entry
+    const auto headerConfig = [this]() {
+        QVariant config;
+        auto    *page = mainScreen()->property("currentPage").value<QObject *>();
+        if (page) {
+            QMetaObject::invokeMethod(page, "headerButtonConfig", Q_RETURN_ARG(QVariant, config));
+        }
+        return config.value<QJSValue>();
+    };
+    QTRY_VERIFY(headerConfig().hasProperty(QStringLiteral("VOLUME_UP")));
+}
+
 void testScreenStack::tap(QQuickItem *item) {
     const QPoint center = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, center);
@@ -563,7 +672,7 @@ bool testScreenStack::call(const QString &expression, const QVariantMap &argumen
 }
 
 // main.qml loadSecondContainer() or loadThirdContainer(), with the parameters of an entity screen
-bool testScreenStack::load(const QString &source, Button *screenEntity, const char *function) {
+bool testScreenStack::load(const QString &source, uc::ui::entity::Base *screenEntity, const char *function) {
     QVariantMap parameters;
     if (screenEntity) {
         parameters.insert(QStringLiteral("entityId"), screenEntity->getId());
@@ -574,8 +683,8 @@ bool testScreenStack::load(const QString &source, Button *screenEntity, const ch
 }
 
 // An entity screen as a page tile opens it (Page.qml, entities/Base.qml): in the second container. It slides up.
-QQuickItem *testScreenStack::openEntityScreen(Button *screenEntity) {
-    if (!load(QStringLiteral("qrc:/components/entities/button/deviceclass/Button.qml"), screenEntity)) {
+QQuickItem *testScreenStack::openEntityScreen(uc::ui::entity::Base *screenEntity, const QString &source) {
+    if (!load(source, screenEntity)) {
         return nullptr;
     }
     if (!QTest::qWaitFor([&]() { return secondScreen() && owner() == secondScreen(); })) {
@@ -807,6 +916,230 @@ void testScreenStack::theChargingScreenReturnsToAShownMainScreen() {
     verifyMainScreenShownAndInFront();
 }
 
+// a held DPAD_MIDDLE or POWER runs the button entity once, not with every auto-repeat
+void testScreenStack::aHeldKeyOnAControlScreenActsOnce() {
+    QVERIFY(openEntityScreen(entity));
+    QSignalSpy commands(entity, &uc::ui::entity::Base::command);
+
+    holdButton(Qt::Key_Return, 3);
+    QCOMPARE(commands.count(), 1);
+    holdButton(Qt::Key_PowerOff, 3);
+    QCOMPARE(commands.count(), 2);
+}
+
+void testScreenStack::mediaPlayerScreen_heldKeys_data() {
+    QTest::addColumn<QString>("screen");
+
+    for (const char *screen : {"Receiver", "Set_top_box", "Speaker", "Streaming_box", "Tv"}) {
+        QTest::newRow(screen) << QStringLiteral("qrc:/components/entities/media_player/deviceclass/%1.qml")
+                                     .arg(QString::fromLatin1(screen));
+    }
+}
+
+// the screens of a media player forward their buttons to the player, also when its features arrive after they opened
+void testScreenStack::mediaPlayerScreen_heldKeys() {
+    QFETCH(QString, screen);
+
+    MediaPlayer    *player = createPlayer({});
+    CommandRecorder commands(player);
+    QQuickItem     *item = openEntityScreen(player, screen);
+    QVERIFY(item);
+    player->updateFeatures<uc::ui::entity::MediaPlayerFeatures::Enum>(
+        {QStringLiteral("on_off"), QStringLiteral("dpad"), QStringLiteral("context_menu")});
+
+    const auto tap = [](const char *command) { return Sent(QString::fromLatin1(command), QVariantMap()); };
+    const auto press = [](const char *command) {
+        return Sent(heldCmd(QString::fromLatin1(command)), QVariantMap{{QStringLiteral("press"), true}});
+    };
+    const auto stop = [](const char *command) {
+        return Sent(heldCmd(QStringLiteral("media_player.stop_send")),
+                    QVariantMap{{QStringLiteral("command"), QString::fromLatin1(command)}});
+    };
+
+    holdButton(Qt::Key_Down, 1);
+    QCOMPARE(commands.take(), (QList<Sent>{tap("media_player.cursor_down"), press("media_player.cursor_down"),
+                                           stop("media_player.cursor_down")}));
+    holdButton(Qt::Key_VolumeMute, 2);
+    QCOMPARE(commands.take(), QList<Sent>{tap("media_player.mute_toggle")});
+    // a tap of a button with a long press
+    pressButton(Qt::Key_Return);
+    QCOMPARE(commands.take(), QList<Sent>{tap("media_player.cursor_enter")});
+    // POWER acts once, at its release
+    sendKey(QEvent::KeyPress, Qt::Key_PowerOff);
+    sendKey(QEvent::KeyPress, Qt::Key_PowerOff, true);
+    QCOMPARE(commands.take(), QList<Sent>());
+    sendKey(QEvent::KeyRelease, Qt::Key_PowerOff);
+    QCOMPARE(commands.take(), QList<Sent>{tap("media_player.off")});
+
+    // the screen closes during a hold
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp);
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp, true);
+    QCOMPARE(commands.take(), (QList<Sent>{tap("media_player.volume_up"), press("media_player.volume_up")}));
+    QVERIFY(QMetaObject::invokeMethod(item, "close"));
+    QCOMPARE(commands.take(), QList<Sent>{stop("media_player.volume_up")});
+}
+
+// the screen of a remote without press_and_hold and without `send`
+void testScreenStack::remoteScreen_heldKeys() {
+    const QString     id = QStringLiteral("remote.tv");
+    const QVariantMap mapping{
+        {QStringLiteral("button"), QStringLiteral("VOLUME_UP")},
+        {QStringLiteral("short_press"), QVariantMap{{QStringLiteral("cmd_id"), QStringLiteral("VOL+")}}}};
+    Remote *remote =
+        new Remote(id, QVariantMap{{QStringLiteral("en"), id}}, QStringLiteral("en"), QString(), QString(), QString(),
+                   {QStringLiteral("send_cmd")}, true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
+                   QVariantMap{{QStringLiteral("button_mapping"), QVariantList{mapping}}}, QStringLiteral("test"), ui);
+    QQmlEngine::setObjectOwnership(remote, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(id, remote);
+    CommandRecorder commands(remote);
+    QVERIFY(openEntityScreen(remote, QStringLiteral("qrc:/components/entities/remote/deviceclass/Remote.qml")));
+
+    const QVariantMap repeat{{QStringLiteral("command"), QStringLiteral("VOL+")},
+                             {QStringLiteral("repeat"), 4},
+                             {QStringLiteral("press"), true}};
+    holdButton(Qt::Key_VolumeUp, 1);
+    QCOMPARE(commands.take(), (QList<Sent>{Sent(QStringLiteral("VOL+"), QVariantMap()),
+                                           Sent(heldCmd(QStringLiteral("remote.send_cmd")), repeat),
+                                           Sent(heldCmd(QStringLiteral("remote.stop_send")),
+                                                QVariantMap{{QStringLiteral("command"), QStringLiteral("VOL+")}})}));
+}
+
+// an activity's screen sends its button mapping to the receivers
+void testScreenStack::activityScreen_heldKeys() {
+    MediaPlayer    *player = createPlayer({});
+    CommandRecorder commands(player);
+    const auto      mapping = [](const char *button, const QString &entityId, const char *command) {
+        return QVariantMap{
+                 {QStringLiteral("button"), QString::fromLatin1(button)},
+                 {QStringLiteral("short_press"), QVariantMap{{QStringLiteral("entity_id"), entityId},
+                                                             {QStringLiteral("cmd_id"), QString::fromLatin1(command)}}}};
+    };
+    const QVariantList buttons{mapping("CHANNEL_UP", player->getId(), "media_player.channel_up"),
+                               mapping("DPAD_MIDDLE", entity->getId(), "button.push"),
+                               mapping("DPAD_UP", entity->getId(), "button.push")};
+    const QString      id = QStringLiteral("activity.tv");
+    Activity          *watchTv = new Activity(
+        id, QVariantMap{{QStringLiteral("en"), id}}, QStringLiteral("en"), QString(), QString(), QString(),
+        QStringList(), true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
+        QVariantMap{{QStringLiteral("button_mapping"), buttons},
+                             {QStringLiteral("user_interface"), QVariantMap{{QStringLiteral("pages"), QVariantList()}}}},
+        QStringLiteral("test"), ui);
+    QQmlEngine::setObjectOwnership(watchTv, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(id, watchTv);
+    QVERIFY(openEntityScreen(watchTv, QStringLiteral("qrc:/components/entities/activity/deviceclass/Activity.qml")));
+
+    const QString channelUp = QStringLiteral("media_player.channel_up");
+    holdButton(Qt::Key_ChannelUp, 1);
+    QCOMPARE(commands.take(), (QList<Sent>{Sent(channelUp, QVariantMap()),
+                                           Sent(heldCmd(channelUp), QVariantMap{{QStringLiteral("press"), true}}),
+                                           Sent(heldCmd(QStringLiteral("media_player.stop_send")),
+                                                QVariantMap{{QStringLiteral("command"), channelUp}})}));
+
+    const QString push = entity->getId() + QStringLiteral(" button.push");
+    holdButton(Qt::Key_Return, 3);
+    QCOMPARE(EntityControllerStub::s_commands, QStringList{push});
+    holdButton(Qt::Key_Up, 2);
+    QCOMPARE(EntityControllerStub::s_commands.size(), 4);
+}
+
+// the bar sends the buttons of a media player's entry to the player, which decides what a held one sends
+void testScreenStack::activityBar_mediaPlayer() {
+    MediaPlayer    *player = createPlayer({QStringLiteral("volume_up_down")});
+    CommandRecorder commands(player);
+    showActivityBar(player->getId());
+
+    const Sent        volumeUp(QStringLiteral("media_player.volume_up"), QVariantMap());
+    const QVariantMap press{{QStringLiteral("press"), true}};
+    const QVariantMap stopped{{QStringLiteral("command"), volumeUp.first}};
+    const Sent        repeat(heldCmd(volumeUp.first), press);
+    const Sent        stop(heldCmd(QStringLiteral("media_player.stop_send")), stopped);
+
+    holdButton(Qt::Key_VolumeUp, 2);
+    QCOMPARE(commands.take(), (QList<Sent>{volumeUp, repeat, repeat, stop}));
+    pressButton(Qt::Key_VolumeUp);
+    QCOMPARE(commands.take(), QList<Sent>{volumeUp});
+    holdButton(Qt::Key_VolumeMute, 2);
+    QCOMPARE(commands.take(), QList<Sent>{Sent(QStringLiteral("media_player.mute_toggle"), QVariantMap())});
+
+    player->updateFeatures<uc::ui::entity::MediaPlayerFeatures::Enum>({QStringLiteral("press_and_hold")});
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp);
+    QCOMPARE(commands.take(), QList<Sent>());
+    sendKey(QEvent::KeyRelease, Qt::Key_VolumeUp);
+    QCOMPARE(commands.take(), QList<Sent>{volumeUp});
+    holdButton(Qt::Key_VolumeUp, 2);
+    QCOMPARE(commands.take(), (QList<Sent>{repeat, repeat, stop}));
+}
+
+// an activity's entry sends the activity's short-press command of the button to its receiver
+void testScreenStack::activityBar_activityMapping() {
+    MediaPlayer    *player = createPlayer({QStringLiteral("press_and_hold")});
+    CommandRecorder commands(player);
+
+    const auto mapping = [](const char *button, const QString &entityId, const char *command) {
+        return QVariantMap{
+            {QStringLiteral("button"), QString::fromLatin1(button)},
+            {QStringLiteral("short_press"), QVariantMap{{QStringLiteral("entity_id"), entityId},
+                                                        {QStringLiteral("cmd_id"), QString::fromLatin1(command)}}}};
+    };
+    const QVariantList buttons{mapping("VOLUME_DOWN", player->getId(), "media_player.volume_down"),
+                               mapping("VOLUME_UP", entity->getId(), "button.push"),
+                               mapping("PLAY", entity->getId(), "button.push")};
+    const QString      id = QStringLiteral("activity.tv");
+    Activity           watchTv(
+        id, QVariantMap{{QStringLiteral("en"), id}}, QStringLiteral("en"), QString(), QString(), QString(),
+        QStringList(), true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
+        QVariantMap{{QStringLiteral("button_mapping"), buttons},
+                              {QStringLiteral("user_interface"), QVariantMap{{QStringLiteral("pages"), QVariantList()}}}},
+        QStringLiteral("test"), nullptr);
+    QQmlEngine::setObjectOwnership(&watchTv, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(id, &watchTv);
+    showActivityBar(id);
+
+    const QString volumeDown = QStringLiteral("media_player.volume_down");
+    pressButton(Qt::Key_VolumeDown);
+    QCOMPARE(commands.take(), QList<Sent>{Sent(volumeDown, QVariantMap())});
+    holdButton(Qt::Key_VolumeDown, 1);
+    QCOMPARE(commands.take(), (QList<Sent>{Sent(heldCmd(volumeDown), QVariantMap{{QStringLiteral("press"), true}}),
+                                           Sent(heldCmd(QStringLiteral("media_player.stop_send")),
+                                                QVariantMap{{QStringLiteral("command"), volumeDown}})}));
+
+    // another entity type: only the volume button repeats the command
+    const QString push = entity->getId() + QStringLiteral(" button.push");
+    holdButton(Qt::Key_MediaTogglePlayPause, 3);
+    QCOMPARE(EntityControllerStub::s_commands, QStringList{push});
+    EntityControllerStub::s_commands.clear();
+    holdButton(Qt::Key_VolumeUp, 2);
+    QCOMPARE(EntityControllerStub::s_commands, (QStringList{push, push, push}));
+    // a button without a mapping
+    holdButton(Qt::Key_VolumeMute, 1);
+    QCOMPARE(EntityControllerStub::s_commands.size(), 3);
+
+    // the page goes before the activity
+    ui->pageModel()->clear();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    EntityControllerStub::s_entities.remove(id);
+}
+
+// a screen that takes the input while a button is held: its release doesn't reach the bar any more
+void testScreenStack::activityBar_losingTheInputEndsTheHold() {
+    MediaPlayer    *player = createPlayer({QStringLiteral("press_and_hold")});
+    CommandRecorder commands(player);
+    showActivityBar(player->getId());
+
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp);
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp, true);
+    commands.take();
+
+    QVERIFY(openEntityScreen(entity));
+    const Sent stop(heldCmd(QStringLiteral("media_player.stop_send")),
+                    QVariantMap{{QStringLiteral("command"), QStringLiteral("media_player.volume_up")}});
+    QCOMPARE(commands.take(), QList<Sent>{stop});
+
+    sendKey(QEvent::KeyPress, Qt::Key_VolumeUp, true);
+    sendKey(QEvent::KeyRelease, Qt::Key_VolumeUp);
+    QCOMPARE(commands.take(), QList<Sent>());
+}
+
 int main(int argc, char *argv[]) {
     // a build host has no OpenGL context for the offscreen platform
     if (qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND")) {
@@ -835,10 +1168,27 @@ int main(int argc, char *argv[]) {
                                                     &singleton<WebViewControllerStub>);
     qmlRegisterUncreatableType<uc::ui::entity::ButtonStates>("Entity.Button", 1, 0, "ButtonStates",
                                                              "Enum is not a type");
-    // imported by screens the test creates none of: the page delegates of the main screen (Page.qml), the activity
-    // loading screen, the volume overlay
-    qmlRegisterUncreatableType<EnumStub>("Entity.MediaPlayer", 1, 0, "MediaPlayerFeatures", "Enum is not a type");
-    qmlRegisterUncreatableType<EnumStub>("Entity.Activity", 1, 0, "ActivityStates", "Enum is not a type");
+    // imported by the screens: the page delegates of the main screen (Page.qml), the screens of the entities, the
+    // activity loading screen, the volume overlay
+    qmlRegisterUncreatableType<uc::ui::entity::MediaPlayerFeatures>("Entity.MediaPlayer", 1, 0, "MediaPlayerFeatures",
+                                                                    "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::MediaPlayerStates>("Entity.MediaPlayer", 1, 0, "MediaPlayerStates",
+                                                                  "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::MediaPlayerRepeatMode>("Entity.MediaPlayer", 1, 0,
+                                                                      "MediaPlayerRepeatMode", "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::MediaClass>("Entity.MediaPlayer", 1, 0, "MediaClass",
+                                                           "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::MediaContentType>("Entity.MediaPlayer", 1, 0, "MediaContentType",
+                                                                 "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::MediaPlayAction>("Entity.MediaPlayer", 1, 0, "MediaPlayAction",
+                                                                "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::RemoteStates>("Entity.Remote", 1, 0, "RemoteStates",
+                                                             "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::RemoteFeatures>("Entity.Remote", 1, 0, "RemoteFeatures",
+                                                               "Enum is not a type");
+    qmlRegisterUncreatableType<uc::ui::entity::ActivityStates>("Entity.Activity", 1, 0, "ActivityStates",
+                                                               "Enum is not a type");
+    qmlRegisterSingletonType<EmptyStub>("ColorWheel", 1, 0, "ColorWheel", &singleton<EmptyStub>);
     qmlRegisterUncreatableType<EnumStub>("Entity.Macro", 1, 0, "MacroStates", "Enum is not a type");
     qmlRegisterUncreatableType<EnumStub>("Entity.Cover", 1, 0, "CoverStates", "Enum is not a type");
     qmlRegisterUncreatableType<EnumStub>("Entity.Light", 1, 0, "LightStates", "Enum is not a type");

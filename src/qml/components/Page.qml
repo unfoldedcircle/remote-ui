@@ -419,6 +419,7 @@ ListView {
                         Component.onCompleted: {
                             entity = EntityController.get(pageItemId);
                             activityMediaComponent.entityId = pageItemId;
+                            loadReceiverFeatures();
 
                             if (entity.type === EntityTypes.Activity) {
                                 if (!entity.sliderConfig.enabled) {
@@ -472,116 +473,133 @@ ListView {
                             parent: Overlay.overlay
                         }
 
-                        // TODO: map buttons to activity button mapping if exists
+                        // The activity bar has no button mapping of its own: its fixed buttons go to the receiver of the
+                        // entry. For an activity that is its short-press command of the button, a long-press mapping is
+                        // not applied here; for a media player its own command. A remote and a media player decide what
+                        // the press, the auto-repeats and the release send.
+                        readonly property var barButtons: ["VOLUME_UP", "VOLUME_DOWN", "MUTE", "PLAY", "PREV", "NEXT"]
+                        // what the press of a button that is down was sent to: {receiver, command}
+                        property var pressedBarButtons: ({})
+
+                        function barCommand(button) {
+                            if (entity.type === EntityTypes.Activity) {
+                                return findButtonMap(entity, button);
+                            }
+                            if (entity.type === EntityTypes.Media_player) {
+                                return { "entity_id": entity.id, "cmd_id": entity.activityBarCommand(button), "params": {} };
+                            }
+                            return undefined;
+                        }
+
+                        function holdsCommands(e) {
+                            return e.type === EntityTypes.Remote || e.type === EntityTypes.Media_player;
+                        }
+
+                        function showBarVolume(button) {
+                            if (entity.type === EntityTypes.Media_player && (button === "VOLUME_UP" || button === "VOLUME_DOWN")) {
+                                volume.start(entity, button === "VOLUME_UP");
+                            }
+                        }
+
+                        function pressBarButton(button) {
+                            delete pressedBarButtons[button];
+
+                            if (mainContainerBlockingMouseArea.enabled) {
+                                mainContainerRoot.closeMenu();
+                                return;
+                            }
+
+                            const command = barCommand(button);
+                            const receiver = command ? EntityController.get(command.entity_id) : null;
+                            if (!receiver) {
+                                return;
+                            }
+
+                            pressedBarButtons[button] = { "receiver": receiver, "command": command };
+                            if (holdsCommands(receiver)) {
+                                receiver.mappedButtonPressed(button, String(command.cmd_id), command.params ? command.params : {}, false);
+                            } else {
+                                triggerCommand(command.entity_id, command.cmd_id, command.params);
+                            }
+                            showBarVolume(button);
+                        }
+
+                        function repeatBarButton(button) {
+                            const pressed = pressedBarButtons[button];
+                            // the receiver may have been deleted
+                            if (!pressed || !pressed.receiver) {
+                                return;
+                            }
+
+                            if (holdsCommands(pressed.receiver)) {
+                                pressed.receiver.mappedButtonRepeated(button);
+                            } else if (ui.inputController.isRepeatingButton(button)) {
+                                triggerCommand(pressed.command.entity_id, pressed.command.cmd_id, pressed.command.params);
+                            }
+                            showBarVolume(button);
+                        }
+
+                        function releaseBarButton(button) {
+                            const pressed = pressedBarButtons[button];
+                            delete pressedBarButtons[button];
+                            if (pressed && pressed.receiver && holdsCommands(pressed.receiver)) {
+                                pressed.receiver.mappedButtonReleased(button);
+                            }
+                        }
+
+                        function barButton(button) {
+                            return {
+                                "pressed": function() { pressBarButton(button); },
+                                "pressed_repeat": function() { repeatBarButton(button); },
+                                "released": function() { releaseBarButton(button); }
+                            };
+                        }
+
+                        // the features of a receiver decide what a held button sends
+                        function loadReceiverFeatures() {
+                            barButtons.forEach(function(button) {
+                                const command = barCommand(button);
+                                const receiver = command ? EntityController.get(command.entity_id) : null;
+                                if (receiver && holdsCommands(receiver)) {
+                                    EntityController.loadFeatures(command.entity_id);
+                                }
+                            });
+                        }
+
+                        // the entry goes, e.g. its activity ended, while a button is held
+                        Component.onDestruction: {
+                            if (Object.keys(pressedBarButtons).length > 0) {
+                                EntityController.endHeldButtons();
+                            }
+                        }
+
+                        Connections {
+                            target: activityListItem.entity
+                            ignoreUnknownSignals: true
+
+                            function onButtonMappingChanged() {
+                                activityListItem.loadReceiverFeatures();
+                            }
+                        }
 
                         Components.ButtonNavigation {
                             id: headerButtonNavigation
                             overrideActive: page._isCurrentItem && activityListItem._isCurrentItem && ui.inputController.activeItem == mainContainerRoot
+                            // the release of a button that is still held doesn't arrive any more
+                            onOverrideActiveChanged: {
+                                if (!overrideActive && Object.keys(activityListItem.pressedBarButtons).length > 0) {
+                                    activityListItem.pressedBarButtons = ({});
+                                    EntityController.endHeldButtons();
+                                }
+                            }
+                            repeatByButton: true
                             defaultConfig: {
-                                "VOLUME_UP": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "VOLUME_UP");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.volumeUp();
-                                            volume.start(mediaComponentEntity);
-                                        }
-                                    }
-                                },
-                                "VOLUME_DOWN": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "VOLUME_DOWN");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.volumeDown();
-                                            volume.start(mediaComponentEntity, false);
-                                        }
-                                    }
-                                },
-                                "MUTE": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "MUTE");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.muteToggle();
-                                        }
-                                    }
-                                },
-                                "PLAY": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "PLAY");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.playPause();
-                                        }
-                                    }
-                                },
-                                "PREV": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "PREV");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.previous();
-                                        }
-                                    }
-                                },
-                                "NEXT": {
-                                    "pressed": function() {
-                                        if (mainContainerBlockingMouseArea.enabled) {
-                                            mainContainerRoot.closeMenu();
-                                            return;
-                                        }
-
-                                        if (entity.type === EntityTypes.Activity) {
-                                            const mapping = findButtonMap(entity, "NEXT");
-                                            if (mapping) {
-                                                triggerCommand(mapping.entity_id, mapping.cmd_id, mapping.params);
-                                            }
-                                        } else if (entity.type === EntityTypes.Media_player) {
-                                            mediaComponentEntity.next();
-                                        }
-                                    }
-                                },
+                                "VOLUME_UP": activityListItem.barButton("VOLUME_UP"),
+                                "VOLUME_DOWN": activityListItem.barButton("VOLUME_DOWN"),
+                                "MUTE": activityListItem.barButton("MUTE"),
+                                "PLAY": activityListItem.barButton("PLAY"),
+                                "PREV": activityListItem.barButton("PREV"),
+                                "NEXT": activityListItem.barButton("NEXT"),
                                 "POWER": {
                                     // menu: the popup that shows the "Turn off" menu, the main screen's when not given;
                                     // the fullscreen web view on top of the main screen passes its own (Webview.qml)

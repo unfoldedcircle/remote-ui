@@ -6,6 +6,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.VirtualKeyboard 2.3
 
+import Entity.Controller 1.0
 import Entity.MediaPlayer 1.0
 import Haptic 1.0
 
@@ -262,6 +263,8 @@ Popup {
     }
 
     onClosed: {
+        // the release of a button that is still held doesn't arrive any more
+        EntityController.endHeldButtons();
         buttonNavigation.releaseControl();
         clearSearch();
         searchMode = false;
@@ -300,6 +303,27 @@ Popup {
     }
 
     // ----------- button navigation -----------
+    // the handlers of a button that sends a command to the media player: the entity decides what they send
+    function playerButton(button) {
+        const showVolume = function() {
+            if (button !== "PLAY") {
+                volume.start(entityObj, button === "VOLUME_UP");
+            }
+        }
+
+        return {
+            "pressed": function() {
+                entityObj.mappedButtonPressed(button, entityObj.screenButtonCommand(button), {}, false);
+                showVolume();
+            },
+            "pressed_repeat": function() {
+                entityObj.mappedButtonRepeated(button);
+                showVolume();
+            },
+            "released": function() { entityObj.mappedButtonReleased(button); }
+        };
+    }
+
     Components.ButtonNavigation {
         id: buttonNavigation
         defaultConfig: {
@@ -344,23 +368,9 @@ Popup {
                     else if (item.can_play) mediaBrowser.requestPlayMedia(item.media_id, item.media_type);
                 }
             },
-            "PLAY": {
-                "pressed": function() {
-                    entityObj.playPause();
-                }
-            },
-            "VOLUME_UP": {
-                "pressed": function() {
-                    entityObj.volumeUp();
-                    volume.start(entityObj);
-                }
-            },
-            "VOLUME_DOWN": {
-                "pressed": function() {
-                    entityObj.volumeDown();
-                    volume.start(entityObj, false);
-                }
-            },
+            "PLAY": mediaBrowser.playerButton("PLAY"),
+            "VOLUME_UP": mediaBrowser.playerButton("VOLUME_UP"),
+            "VOLUME_DOWN": mediaBrowser.playerButton("VOLUME_DOWN"),
             "BACK": {
                 "pressed": function() {
                     // First back press only puts the keyboard away and keeps the term and its results.

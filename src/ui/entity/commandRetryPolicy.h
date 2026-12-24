@@ -3,9 +3,6 @@
 
 #pragma once
 
-#include <QString>
-#include <QVariantMap>
-
 namespace uc {
 namespace ui {
 
@@ -18,14 +15,12 @@ namespace ui {
  * the same code and the repetition only delays the error message to the user until the window has closed.
  */
 
-/// true for a key repeat: `remote.send` with a repeat count, sent while a button is held down
-bool isRepeatingCommand(const QString& command, const QVariantMap& params);
-
 /// true if the failure code says the request itself was rejected, which sending it again cannot change
 bool isRequestRejected(int code);
 
 /// true if a command that failed inside the resume window may be sent again
-bool mayResendAfterWakeup(const QString& command, const QVariantMap& params, int code);
+/// @param heldPress the UI built the command for a held button: a repeat or the stop of a hold
+bool mayResendAfterWakeup(bool heldPress, int code);
 
 /// how often a page of the bulk entity load is requested again after it failed
 constexpr int kEntityPageRetries = 3;

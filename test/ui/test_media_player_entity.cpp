@@ -3,6 +3,7 @@
 
 #include <QtTest>
 
+#include "commandRecorder.h"
 #include "ui/entity/mediaPlayer.h"
 
 /**
@@ -13,15 +14,16 @@
  * sent as a tap at the release, or with `press: true` while the button is held and `media_player.stop_send` at the
  * release, never as a single command followed by a hold: a device with another function for a held key would always
  * run the single-press function first.
- * Every other mapping keeps the behaviour it had: the command on the press and on every auto-repeat, nothing at the
- * release.
+ * A media player without the feature gets the command on the press. It repeats for the volume, d-pad direction and
+ * channel buttons only, with the same `press: true` repeats and the same stop on the release.
  */
 class testUiMediaPlayer : public QObject {
     Q_OBJECT
 
  private slots:
-    void withoutFeature_sendsCommandOnPressAndRepeat_data();
-    void withoutFeature_sendsCommandOnPressAndRepeat();
+    void withoutFeature_sendsCommandOnPressThenTheHold();
+    void withoutFeature_onlyRepeatingButtonsRepeat_data();
+    void withoutFeature_onlyRepeatingButtonsRepeat();
 
     void tap_sendsCommandOnRelease_data();
     void tap_sendsCommandOnRelease();
@@ -29,16 +31,17 @@ class testUiMediaPlayer : public QObject {
     void hold_sendsOnlyPressAndStop();
     void otherCommand_sentAsConfigured_data();
     void otherCommand_sentAsConfigured();
-    void longPressMapping_sendsCommandOnPress();
-    void lostRelease_nextPressIsATap();
+    void longPressMapping_sendsTheTapOnly();
+    void lostRelease_nextPressSendsTheStop();
     void buttons_keepSeparateState();
 
     void screenButtonCommand_data();
     void screenButtonCommand();
+    void activityBarCommand();
 
     void touchTap_sendsNothing();
+    void touchHold_sendsPressThenStop_data();
     void touchHold_sendsPressThenStop();
-    void touchHold_withoutFeature_sendsNothing();
     void touchHold_ofAnotherCommand_sendsNothing_data();
     void touchHold_ofAnotherCommand_sendsNothing();
     void touchCancel_afterTheHoldStarted_sendsStop();
@@ -46,8 +49,6 @@ class testUiMediaPlayer : public QObject {
     void touchHold_endsAtTheLimit();
 
  private:
-    using Sent = QPair<QString, QVariantMap>;
-
     static constexpr int kTouchDelay = uc::ui::entity::MediaPlayer::kTouchHoldDelayMs;
     static constexpr int kTouchPeriod = uc::ui::entity::MediaPlayer::kTouchRepeatPeriodMs;
     // generous: the tests also run on loaded CI machines
@@ -71,25 +72,15 @@ class testUiMediaPlayer : public QObject {
     }
 
     // the commands the entity handed over for sending since the last call, in order
-    static QList<Sent> takeSent(QSignalSpy& spy) {
-        QList<Sent> sent;
-        for (const QList<QVariant>& args : spy) {
-            if (args.at(0).toString() != QStringLiteral("player-1")) {
-                sent.append(Sent(QStringLiteral("<wrong entity>"), QVariantMap()));
-                continue;
-            }
-            sent.append(Sent(args.at(1).toString(), args.at(2).toMap()));
-        }
-        spy.clear();
-        return sent;
-    }
+    static QList<Sent> takeSent(CommandRecorder& spy) { return spy.take(); }
 
     static Sent pressOf(const QString& cmdId) {
-        return Sent(cmdId, QVariantMap{{QStringLiteral("press"), true}});
+        return Sent(heldCmd(cmdId), QVariantMap{{QStringLiteral("press"), true}});
     }
 
     static Sent stopSend(const QString& command) {
-        return Sent(QStringLiteral("media_player.stop_send"), QVariantMap{{QStringLiteral("command"), command}});
+        return Sent(heldCmd(QStringLiteral("media_player.stop_send")),
+                    QVariantMap{{QStringLiteral("command"), command}});
     }
 
     static void holdCommands() {
@@ -101,31 +92,55 @@ class testUiMediaPlayer : public QObject {
     }
 };
 
-void testUiMediaPlayer::withoutFeature_sendsCommandOnPressAndRepeat_data() {
-    QTest::addColumn<bool>("hasLongPress");
+void testUiMediaPlayer::withoutFeature_sendsCommandOnPressThenTheHold() {
+    QObject         parent;
+    auto            player = makePlayer(&parent, false);
+    CommandRecorder spy(player);
+    const QString   button = QStringLiteral("DPAD_UP");
+    const QString   cmdId = QStringLiteral("media_player.cursor_up");
 
-    QTest::newRow("short press only") << false;
-    QTest::newRow("with a long-press mapping") << true;
+    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
+
+    player->mappedButtonRepeated(button);
+    QCOMPARE(takeSent(spy), QList<Sent>{pressOf(cmdId)});
+
+    player->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(cmdId)});
+
+    // a tap sends no stop
+    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
+    player->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
 }
 
-void testUiMediaPlayer::withoutFeature_sendsCommandOnPressAndRepeat() {
-    QFETCH(bool, hasLongPress);
+void testUiMediaPlayer::withoutFeature_onlyRepeatingButtonsRepeat_data() {
+    QTest::addColumn<QString>("button");
+    QTest::addColumn<bool>("repeats");
 
-    QObject       parent;
-    auto          player = makePlayer(&parent, false);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
-    const QString button = QStringLiteral("DPAD_UP");
-    const QString cmdId = QStringLiteral("media_player.cursor_up");
-    const Sent    plain(cmdId, QVariantMap());
+    for (const char* button : {"VOLUME_UP", "VOLUME_DOWN", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT",
+                               "CHANNEL_UP", "CHANNEL_DOWN"}) {
+        QTest::newRow(button) << QString::fromLatin1(button) << true;
+    }
+    for (const char* button : {"MUTE", "PLAY", "NEXT", "PREV", "DPAD_MIDDLE", "RED", "HOME", "BACK"}) {
+        QTest::newRow(button) << QString::fromLatin1(button) << false;
+    }
+}
 
-    player->mappedButtonPressed(button, cmdId, QVariantMap(), hasLongPress);
-    QCOMPARE(takeSent(spy), QList<Sent>{plain});
+void testUiMediaPlayer::withoutFeature_onlyRepeatingButtonsRepeat() {
+    QFETCH(QString, button);
+    QFETCH(bool, repeats);
 
-    player->mappedButtonRepeated(button, cmdId, QVariantMap());
-    QCOMPARE(takeSent(spy), QList<Sent>{plain});
+    QObject         parent;
+    auto            player = makePlayer(&parent, false);
+    CommandRecorder spy(player);
+    const QString   cmdId = QStringLiteral("media_player.next");
+    const Sent      plain(cmdId, QVariantMap());
 
-    player->mappedButtonReleased(button, cmdId, QVariantMap(), hasLongPress);
-    QCOMPARE(takeSent(spy), QList<Sent>());
+    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
+    player->mappedButtonRepeated(button);
+    player->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), repeats ? (QList<Sent>{plain, pressOf(cmdId), stopSend(cmdId)}) : QList<Sent>{plain});
 }
 
 void testUiMediaPlayer::tap_sendsCommandOnRelease_data() {
@@ -137,12 +152,12 @@ void testUiMediaPlayer::tap_sendsCommandOnRelease() {
 
     QObject    parent;
     auto       player = makePlayer(&parent, true);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
 
     player->mappedButtonPressed(QStringLiteral("DPAD_UP"), cmdId, QVariantMap(), false);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
-    player->mappedButtonReleased(QStringLiteral("DPAD_UP"), cmdId, QVariantMap(), false);
+    player->mappedButtonReleased(QStringLiteral("DPAD_UP"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
 }
 
@@ -155,14 +170,14 @@ void testUiMediaPlayer::hold_sendsOnlyPressAndStop() {
 
     QObject    parent;
     auto       player = makePlayer(&parent, true);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
 
     player->mappedButtonPressed(QStringLiteral("DPAD_UP"), cmdId, QVariantMap(), false);
-    player->mappedButtonRepeated(QStringLiteral("DPAD_UP"), cmdId, QVariantMap());
-    player->mappedButtonRepeated(QStringLiteral("DPAD_UP"), cmdId, QVariantMap());
+    player->mappedButtonRepeated(QStringLiteral("DPAD_UP"));
+    player->mappedButtonRepeated(QStringLiteral("DPAD_UP"));
     QCOMPARE(takeSent(spy), (QList<Sent>{pressOf(cmdId), pressOf(cmdId)}));
 
-    player->mappedButtonReleased(QStringLiteral("DPAD_UP"), cmdId, QVariantMap(), false);
+    player->mappedButtonReleased(QStringLiteral("DPAD_UP"));
     QCOMPARE(takeSent(spy), QList<Sent>{stopSend(cmdId)});
 }
 
@@ -181,70 +196,73 @@ void testUiMediaPlayer::otherCommand_sentAsConfigured() {
     QFETCH(QString, cmdId);
     QFETCH(QVariantMap, params);
 
-    QObject       parent;
-    auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
-    const QString button = QStringLiteral("POWER");
-    const Sent    configured(cmdId, params);
+    QObject         parent;
+    auto            player = makePlayer(&parent, true);
+    CommandRecorder spy(player);
+    const Sent      configured(cmdId, params);
 
-    player->mappedButtonPressed(button, cmdId, params, false);
-    QCOMPARE(takeSent(spy), QList<Sent>{configured});
+    // a button that doesn't repeat: once, a power command at the release
+    player->mappedButtonPressed(QStringLiteral("RED"), cmdId, params, false);
+    player->mappedButtonRepeated(QStringLiteral("RED"));
+    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>() : QList<Sent>{configured});
+    player->mappedButtonReleased(QStringLiteral("RED"));
+    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>{configured} : QList<Sent>());
 
-    player->mappedButtonRepeated(button, cmdId, params);
-    QCOMPARE(takeSent(spy), QList<Sent>{configured});
-
-    player->mappedButtonReleased(button, cmdId, params, false);
-    QCOMPARE(takeSent(spy), QList<Sent>());
+    // a repeating button repeats a command with params as configured, without a stop, and never a power command
+    player->mappedButtonPressed(QStringLiteral("VOLUME_UP"), cmdId, params, false);
+    player->mappedButtonRepeated(QStringLiteral("VOLUME_UP"));
+    player->mappedButtonReleased(QStringLiteral("VOLUME_UP"));
+    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>{configured} : (QList<Sent>{configured, configured}));
 }
 
-void testUiMediaPlayer::longPressMapping_sendsCommandOnPress() {
+void testUiMediaPlayer::longPressMapping_sendsTheTapOnly() {
     QObject       parent;
     auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     const QString cmdId = QStringLiteral("media_player.cursor_enter");
 
     // ButtonNavigation calls the press of a button with a long-press mapping at its release
     player->mappedButtonPressed(QStringLiteral("DPAD_MIDDLE"), cmdId, QVariantMap(), true);
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
 
-    player->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"), cmdId, QVariantMap(), true);
+    player->mappedButtonReleased(QStringLiteral("DPAD_MIDDLE"));
     QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
-void testUiMediaPlayer::lostRelease_nextPressIsATap() {
+void testUiMediaPlayer::lostRelease_nextPressSendsTheStop() {
     QObject       parent;
     auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     const QString button = QStringLiteral("DPAD_UP");
     const QString cmdId = QStringLiteral("media_player.cursor_up");
 
     // a hold whose release never arrives, e.g. the screen was closed
     player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
-    player->mappedButtonRepeated(button, cmdId, QVariantMap());
+    player->mappedButtonRepeated(button);
     takeSent(spy);
 
     player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
-    player->mappedButtonReleased(button, cmdId, QVariantMap(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
+    player->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), (QList<Sent>{stopSend(cmdId), Sent(cmdId, QVariantMap())}));
 }
 
 void testUiMediaPlayer::buttons_keepSeparateState() {
     QObject       parent;
     auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     const QString up = QStringLiteral("media_player.cursor_up");
     const QString volume = QStringLiteral("media_player.volume_up");
 
     player->mappedButtonPressed(QStringLiteral("VOLUME_UP"), volume, QVariantMap(), false);
-    player->mappedButtonRepeated(QStringLiteral("VOLUME_UP"), volume, QVariantMap());
+    player->mappedButtonRepeated(QStringLiteral("VOLUME_UP"));
     takeSent(spy);
 
     // a tap on another button while the first is held
     player->mappedButtonPressed(QStringLiteral("DPAD_UP"), up, QVariantMap(), false);
-    player->mappedButtonReleased(QStringLiteral("DPAD_UP"), up, QVariantMap(), false);
+    player->mappedButtonReleased(QStringLiteral("DPAD_UP"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(up, QVariantMap())});
 
-    player->mappedButtonReleased(QStringLiteral("VOLUME_UP"), volume, QVariantMap(), false);
+    player->mappedButtonReleased(QStringLiteral("VOLUME_UP"));
     QCOMPARE(takeSent(spy), QList<Sent>{stopSend(volume)});
 }
 
@@ -278,10 +296,12 @@ void testUiMediaPlayer::screenButtonCommand_data() {
     QTest::newRow("PREV without rewind") << none << QStringLiteral("PREV") << QStringLiteral("media_player.previous");
     QTest::newRow("VOLUME_UP") << none << QStringLiteral("VOLUME_UP") << QStringLiteral("media_player.volume_up");
     QTest::newRow("VOLUME_DOWN") << none << QStringLiteral("VOLUME_DOWN") << QStringLiteral("media_player.volume_down");
-    // single commands on the screen: never held
-    QTest::newRow("MUTE") << all << QStringLiteral("MUTE") << QString();
-    QTest::newRow("PLAY") << all << QStringLiteral("PLAY") << QString();
-    QTest::newRow("POWER") << all << QStringLiteral("POWER") << QString();
+    QTest::newRow("MUTE") << none << QStringLiteral("MUTE") << QStringLiteral("media_player.mute_toggle");
+    QTest::newRow("PLAY") << none << QStringLiteral("PLAY") << QStringLiteral("media_player.play_pause");
+    QTest::newRow("POWER while on") << QStringList{QStringLiteral("on_off")} << QStringLiteral("POWER")
+                                    << QStringLiteral("media_player.off");
+    QTest::newRow("POWER without on_off") << none << QStringLiteral("POWER") << QString();
+    QTest::newRow("STOP") << all << QStringLiteral("STOP") << QString();
 }
 
 void testUiMediaPlayer::screenButtonCommand() {
@@ -296,7 +316,7 @@ void testUiMediaPlayer::screenButtonCommand() {
 void testUiMediaPlayer::touchTap_sendsNothing() {
     QObject    parent;
     auto       player = makePlayer(&parent, true);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
 
     // the page button sends the tap itself
     player->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("media_player.cursor_up"), QVariantMap());
@@ -305,10 +325,19 @@ void testUiMediaPlayer::touchTap_sendsNothing() {
     QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
+void testUiMediaPlayer::touchHold_sendsPressThenStop_data() {
+    QTest::addColumn<bool>("pressAndHold");
+
+    QTest::newRow("with press_and_hold") << true;
+    QTest::newRow("without press_and_hold") << false;
+}
+
 void testUiMediaPlayer::touchHold_sendsPressThenStop() {
+    QFETCH(bool, pressAndHold);
+
     QObject       parent;
-    auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    auto            player = makePlayer(&parent, pressAndHold);
+    CommandRecorder spy(player);
     QSignalSpy    holds(player, &uc::ui::entity::MediaPlayer::touchHoldStarted);
     const QString cmdId = QStringLiteral("media_player.volume_up");
 
@@ -338,19 +367,9 @@ void testUiMediaPlayer::touchHold_sendsPressThenStop() {
     QCOMPARE(takeSent(spy), QList<Sent>());
 }
 
-void testUiMediaPlayer::touchHold_withoutFeature_sendsNothing() {
-    QObject    parent;
-    auto       player = makePlayer(&parent, false);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
-
-    player->touchPressed(QStringLiteral("touch:0:1"), QStringLiteral("media_player.volume_up"), QVariantMap());
-    QTest::qWait(kTouchDelay + kTouchPeriod * 2);
-    QCOMPARE(takeSent(spy), QList<Sent>());
-    QCOMPARE(player->touchReleased(QStringLiteral("touch:0:1")), false);
-}
-
 void testUiMediaPlayer::touchHold_ofAnotherCommand_sendsNothing_data() {
     otherCommand_sentAsConfigured_data();
+    QTest::newRow("power command by its name") << QStringLiteral("POWER_TOGGLE") << QVariantMap();
 }
 
 void testUiMediaPlayer::touchHold_ofAnotherCommand_sendsNothing() {
@@ -359,7 +378,7 @@ void testUiMediaPlayer::touchHold_ofAnotherCommand_sendsNothing() {
 
     QObject    parent;
     auto       player = makePlayer(&parent, true);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
 
     player->touchPressed(QStringLiteral("touch:0:1"), cmdId, params);
     QTest::qWait(kTouchDelay + kTouchPeriod * 2);
@@ -370,7 +389,7 @@ void testUiMediaPlayer::touchHold_ofAnotherCommand_sendsNothing() {
 void testUiMediaPlayer::touchCancel_afterTheHoldStarted_sendsStop() {
     QObject       parent;
     auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     QSignalSpy    holds(player, &uc::ui::entity::MediaPlayer::touchHoldStarted);
     const QString cmdId = QStringLiteral("media_player.cursor_up");
 
@@ -387,7 +406,7 @@ void testUiMediaPlayer::touchCancel_afterTheHoldStarted_sendsStop() {
 void testUiMediaPlayer::cancelTouch_endsTheHoldAndSuppressesTheTap() {
     QObject       parent;
     auto          player = makePlayer(&parent, true);
-    QSignalSpy    spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     QSignalSpy    holds(player, &uc::ui::entity::MediaPlayer::touchHoldStarted);
     const QString cmdId = QStringLiteral("media_player.cursor_up");
 
@@ -408,7 +427,7 @@ void testUiMediaPlayer::cancelTouch_endsTheHoldAndSuppressesTheTap() {
 void testUiMediaPlayer::touchHold_endsAtTheLimit() {
     QObject    parent;
     auto       player = makePlayer(&parent, true);
-    QSignalSpy spy(player, &uc::ui::entity::Base::command);
+    CommandRecorder spy(player);
     QSignalSpy holds(player, &uc::ui::entity::MediaPlayer::touchHoldStarted);
     player->setTouchHoldMaxMs(kTouchPeriod * 3);
 
@@ -416,15 +435,28 @@ void testUiMediaPlayer::touchHold_endsAtTheLimit() {
     QVERIFY(holds.wait(kTouchDelay + kTouchSlack));
 
     // the release never arrives: the hold ends by itself with a stop
-    QTRY_VERIFY_WITH_TIMEOUT(
-        !spy.isEmpty() && spy.last().at(1).toString() == QStringLiteral("media_player.stop_send"),
-        kTouchPeriod * 5 + kTouchSlack);
+    QTRY_VERIFY_WITH_TIMEOUT(!spy.isEmpty() && spy.last().first == heldCmd(QStringLiteral("media_player.stop_send")),
+                             kTouchPeriod * 5 + kTouchSlack);
     takeSent(spy);
     QTest::qWait(kTouchPeriod * 3);
     QCOMPARE(takeSent(spy), QList<Sent>());
 
     // the late release must not send a tap
     QCOMPARE(player->touchReleased(QStringLiteral("touch:0:1")), true);
+}
+
+void testUiMediaPlayer::activityBarCommand() {
+    QObject parent;
+    // the bar's NEXT and PREV skip, also with the fast-forward and rewind features the screen uses
+    auto player = makePlayer(&parent, true, QStringList{QStringLiteral("fast_forward"), QStringLiteral("rewind")});
+
+    QCOMPARE(player->activityBarCommand(QStringLiteral("VOLUME_UP")), QStringLiteral("media_player.volume_up"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("VOLUME_DOWN")), QStringLiteral("media_player.volume_down"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("MUTE")), QStringLiteral("media_player.mute_toggle"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("PLAY")), QStringLiteral("media_player.play_pause"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("NEXT")), QStringLiteral("media_player.next"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("PREV")), QStringLiteral("media_player.previous"));
+    QCOMPARE(player->activityBarCommand(QStringLiteral("DPAD_UP")), QString());
 }
 
 QTEST_MAIN(testUiMediaPlayer)

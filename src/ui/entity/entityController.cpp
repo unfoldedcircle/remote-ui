@@ -43,9 +43,9 @@ static QString buildCommandKey(const QString& entityId, const QString& command, 
 }
 
 static QString buildCommandId(const QString& entityId, const QString& command, const QVariantMap& params,
-                              bool repeating) {
+                              bool heldPress) {
     const QString commandKey = buildCommandKey(entityId, command, params);
-    if (!repeating) {
+    if (!heldPress) {
         return commandKey;
     }
 
@@ -552,6 +552,7 @@ void EntityController::onCoreDisconnected() {
     // nothing can still be answered over a closed connection: without this the loading indicators of the
     // in-flight commands would keep spinning, and an identical command would be refused as a duplicate
     clearPendingCommands();
+    m_featureRequests.clear();
     setAllEntitiesAvailable(false);
     m_activities.clear();
     emit activitiesChanged();
@@ -572,6 +573,10 @@ void EntityController::addEntityObject(core::Entity entity) {
     if (obj != nullptr) {
         // Eager signals — needed regardless of whether entity is displayed
         QObject::connect(obj, &entity::Base::command, this, &EntityController::onEntityCommand);
+
+        if (auto holdable = qobject_cast<entity::HoldableEntity*>(obj)) {
+            QObject::connect(holdable, &entity::HoldableEntity::heldCommand, this, &EntityController::onHeldCommand);
+        }
 
         if (obj->getType() == entity::Base::Type::Media_player) {
             auto mediaPlayer = qobject_cast<entity::MediaPlayer*>(obj);
@@ -911,6 +916,30 @@ void EntityController::refreshEntity(const QString& entityId) {
         });
 }
 
+void EntityController::loadFeatures(const QString& entityId) {
+    entity::Base* e = m_entities.value(entityId);
+    if (!e || e->featuresLoaded() || m_featureRequests.contains(entityId)) {
+        return;
+    }
+
+    const int id = m_core->getEntity(entityId);
+    if (id < 0) {
+        return;
+    }
+    m_featureRequests.insert(entityId);
+
+    m_core->onResponseWithErrorResult(
+        id, &core::Api::respEntity,
+        [this, entityId](core::Entity entity) {
+            m_featureRequests.remove(entityId);
+            onEntityChanged(entityId, entity);
+        },
+        [this, entityId](int code, QString message) {
+            m_featureRequests.remove(entityId);
+            qCWarning(lcEntityController()) << "Cannot get the features of entity:" << entityId << code << message;
+        });
+}
+
 // delay before a still-in-flight command shows a loading indicator, so fast commands don't flash
 static constexpr int kCommandBusyDelayMs = 200;
 // delay between two send attempts of a command issued around a wakeup
@@ -1027,6 +1056,15 @@ bool EntityController::cancelPendingVoiceStart(const QString& entityId, int sess
 }
 
 void EntityController::onEntityCommand(const QString& entityId, const QString& command, QVariantMap params) {
+    executeCommand(entityId, command, params, false);
+}
+
+void EntityController::onHeldCommand(const QString& entityId, const QString& command, QVariantMap params) {
+    executeCommand(entityId, command, params, true);
+}
+
+void EntityController::executeCommand(const QString& entityId, const QString& command, const QVariantMap& params,
+                                      bool heldPress) {
     // The end of a voice session arrives here just like its start. A start that was not acknowledged yet is
     // still being sent again for the resume window of a wakeup, and getting through now would start the
     // assistant listening for a session the UI has already closed - after the user let go of the microphone
@@ -1062,8 +1100,8 @@ void EntityController::onEntityCommand(const QString& entityId, const QString& c
     pendingCmd.entityId = entityId;
     pendingCmd.command = command;
     pendingCmd.params = params;
-    pendingCmd.repeating = isRepeatingCommand(command, params);
-    pendingCmd.commandId = buildCommandId(entityId, command, params, pendingCmd.repeating);
+    pendingCmd.heldPress = heldPress;
+    pendingCmd.commandId = buildCommandId(entityId, command, params, heldPress);
     pendingCmd.epoch = ++m_commandEpoch;
     // The button press that wakes the remote sends its command before the core reports that the remote is
     // awake again, so the resume window is not open yet at that point. m_wasSuspended still marks it: it is
@@ -1074,7 +1112,7 @@ void EntityController::onEntityCommand(const QString& entityId, const QString& c
     // provisional as long as the remote is still waking up, extended to the end of the window once it opens
     pendingCmd.retryDeadlineMs = QDateTime::currentMSecsSinceEpoch() + m_resumeTimerTimeout;
 
-    if (!pendingCmd.repeating) {
+    if (!pendingCmd.heldPress) {
         if (m_pendingCommands.contains(pendingCmd.commandId)) {
             qCDebug(lcEntityController())
                 << "The command is still being executed. Not doing anything." << entityId << command;
@@ -1169,7 +1207,7 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
     // because the failure is regularly reported only after the window has closed again. What the command and
     // the failure code say about sending it again is decided here, where both are known: a request the core
     // or the driver rejected is reported to the user right away instead.
-    if (live.retryOnFailure && !mayResendAfterWakeup(live.command, live.params, code)) {
+    if (live.retryOnFailure && !mayResendAfterWakeup(live.heldPress, code)) {
         qCDebug(lcEntityController()) << "Not sending the command again after a wakeup:" << commandId << code;
     } else if (live.retryOnFailure && QDateTime::currentMSecsSinceEpoch() < live.retryDeadlineMs) {
         qCDebug(lcEntityController()) << "Issued around a wakeup, trying command again:" << commandId << "attempt"
@@ -1201,9 +1239,9 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
         return;
     }
 
-    // a key repeat is stale the moment it fails: offering to send it again would replay a button press the
-    // user has long released, and a held button would raise one prompt per repeat
-    if (live.repeating) {
+    // a repeat or a stop of a held button is stale the moment it fails: offering to send it again would replay a button
+    // press the user has long released, and a held button would raise one prompt per repeat
+    if (live.heldPress) {
         removePendingCommand(commandId);
         return;
     }
@@ -1255,7 +1293,6 @@ void EntityController::handleCommandFailure(const QString& commandId, int reques
                     pc.command = m.value("command").toString();
                     pc.params = m.value("params").toMap();
                     pc.commandId = cmdId;
-                    pc.repeating = isRepeatingCommand(pc.command, pc.params);
                     pc.epoch = ++self->m_commandEpoch;
 
                     self->m_pendingCommands.insert(cmdId, pc);
@@ -1324,11 +1361,21 @@ void EntityController::onResumeTimerTimeout() {
 }
 
 void EntityController::cancelTouchHolds() {
-    for (entity::Base* e : qAsConst(m_entities)) {
-        if (auto remote = qobject_cast<entity::Remote*>(e)) {
-            remote->cancelTouch();
-        } else if (auto mediaPlayer = qobject_cast<entity::MediaPlayer*>(e)) {
-            mediaPlayer->cancelTouch();
+    // a copy: sending a stop can run the event loop, which may add or remove an entity
+    const QHash<QString, entity::Base*> entities = m_entities;
+    for (entity::Base* e : entities) {
+        if (auto holdable = qobject_cast<entity::HoldableEntity*>(e)) {
+            holdable->cancelTouch();
+        }
+    }
+}
+
+void EntityController::endHeldButtons() {
+    // a copy: sending a stop can run the event loop, which may add or remove an entity
+    const QHash<QString, entity::Base*> entities = m_entities;
+    for (entity::Base* e : entities) {
+        if (auto holdable = qobject_cast<entity::HoldableEntity*>(e)) {
+            holdable->endHeldButtons();
         }
     }
 }

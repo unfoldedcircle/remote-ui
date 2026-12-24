@@ -6,10 +6,6 @@
 namespace uc {
 namespace ui {
 
-bool isRepeatingCommand(const QString& command, const QVariantMap& params) {
-    return command == QStringLiteral("remote.send") && params.contains(QStringLiteral("repeat"));
-}
-
 bool isRequestRejected(int code) {
     switch (code) {
         // Bad Request: the core answers it for an invalid command or invalid parameters, and it relays the
@@ -35,10 +31,10 @@ bool mayRetryEntityPage(int code, int retries) {
     return retries < kEntityPageRetries && !isRequestRejected(code);
 }
 
-bool mayResendAfterWakeup(const QString& command, const QVariantMap& params, int code) {
-    // a key repeat is stale the moment it fails: sending it again would replay a button press the user has
-    // long released, and a held button would queue one repetition per repeat
-    if (isRepeatingCommand(command, params)) {
+bool mayResendAfterWakeup(bool heldPress, int code) {
+    // a repeat or a stop of a held button is stale the moment it fails: sending it again would replay a button
+    // press the user has long released, and a held button would queue one repetition per repeat
+    if (heldPress) {
         return false;
     }
 

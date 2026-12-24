@@ -17,14 +17,30 @@ _Changes in the next release_
   `media_player.stop_send` at the release. Devices with a different function for a held key can use it. This applies
   to the buttons mapped in an activity, to the buttons on the media player's own screen (volume, D-pad, enter,
   fast-forward and rewind, channel, colour keys, home and back) and to a long touch on a text or icon button of an
-  activity page. The hold starts after about 0.6 s. Media players without press-and-hold support behave as before.
+  activity page. The hold starts after about 0.6 s.
 - A button mapped to a command of an integration's remote that supports press-and-hold (feature `press_and_hold`) sends the
   command once when the button is released, and a held button is sent only as a hold, without the single command
   first, so devices with a different function for a held key, such as a long press of OK, can use it. The hold starts
   after the key-repeat delay of about 0.6 s. This also applies in an activity, where a held button or UI page button
-  of a remote is now sent as a hold too (`press`), and the release names the command it ends. IR and Bluetooth remotes
-  and integrations without press-and-hold support behave as before
+  of a remote is now sent as a hold too (`press`), and the release names the command it ends
   ([#127](https://github.com/unfoldedcircle/remote-ui/issues/127)).
+- A held button works the same on every screen: the receiving device decides what is sent, also for the buttons of the
+  activity bar on the main screen and in the media browser. A held button of any remote or media player is sent as a
+  hold (`press`), followed by `stop_send` at the release; a short press no longer sends `remote.stop_send`. For media
+  players this requires the core of the same firmware release
+  ([#134](https://github.com/unfoldedcircle/remote-ui/issues/134)).
+- Only the volume, D-pad direction and channel buttons repeat while they are held, unless the device supports
+  press-and-hold or is an IR remote. Every other button sends its command once per press.
+- A power command (on, off, toggle, or a command with "power" in its name) is always sent once, on every button.
+
+### Fixed
+- Holding mute, play, enter, power or a colour button no longer toggles the device several times a second.
+- A held button is stopped when the screen closes or its release is lost, instead of leaving the device repeating.
+- A simple command on a page button or held button of a Bluetooth or integration remote is sent as `remote.send_cmd`,
+  which these remotes support, instead of `remote.send`
+  ([#135](https://github.com/unfoldedcircle/remote-ui/issues/135)).
+- A configured `remote.send` command with a repeat count is no longer sent twice on a double tap, is sent again after a
+  wakeup like any other command, and shows a failure.
 
 ---
 

@@ -131,6 +131,7 @@ target_link_libraries(testSwitchEntity
 
 add_executable (testRemoteEntity
     "test_remote_entity.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/entityScreens.cpp"
     "../../src/ui/entity/entity.cpp"
@@ -152,6 +153,7 @@ target_link_libraries(testRemoteEntity
 
 add_executable (testMediaPlayerEntity
     "test_media_player_entity.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
     "../../src/ui/entity/entityScreens.cpp"
     "../../src/ui/entity/entity.cpp"
@@ -282,6 +284,7 @@ add_executable (testEntityController
     "../../src/ui/entity/cover.cpp"
     "../../src/ui/entity/light.cpp"
     "../../src/ui/entity/macro.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
@@ -413,6 +416,7 @@ add_executable (testEntityScreens
     "../../src/ui/entity/cover.cpp"
     "../../src/ui/entity/light.cpp"
     "../../src/ui/entity/macro.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
@@ -578,6 +582,15 @@ add_executable (testScreenStack
     "../../src/ui/colors.cpp"
     "../../src/ui/entity/entity.cpp"
     "../../src/ui/entity/button.cpp"
+    "../../src/ui/entity/activity.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/remote.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    # header only: contains the Q_GADGET class moc has to process
+    "../../src/ui/entity/sequenceStep.h"
     # header only: contains the Q_OBJECT / Q_GADGET classes moc has to process
     "../../src/ui/fonts.h"
     "../../src/core/enums.h"
@@ -737,6 +750,7 @@ add_executable (testWebviewController
     "../../src/ui/entity/cover.cpp"
     "../../src/ui/entity/light.cpp"
     "../../src/ui/entity/macro.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
     "../../src/ui/entity/number.cpp"
     "../../src/ui/entity/remote.cpp"
@@ -789,6 +803,7 @@ add_executable (testToggleFeature
     "../../src/ui/entity/climate.cpp"
     "../../src/ui/entity/cover.cpp"
     "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
     "../../src/ui/entity/mediaPlayer.cpp"
     "../../src/ui/entity/remote.cpp"
     "../../src/ui/entity/switch.cpp"

@@ -131,7 +131,11 @@ Rectangle {
         entityBaseDetailContainer.state = "open";
     }
 
+    // a button that is still held: its release doesn't reach the closed screen
+    Component.onDestruction: EntityController.endHeldButtons()
+
     function close() {
+        EntityController.endHeldButtons();
         entityBaseDetailContainer.state = "closed";
 //        buttonNavigation.releaseControl();
 
@@ -142,6 +146,7 @@ Rectangle {
 
     Components.ButtonNavigation {
         id: buttonNavigation
+        repeatByButton: true
         defaultConfig: {
             "BACK": {
                 "pressed": function() {

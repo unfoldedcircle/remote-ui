@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QPointer>
+#include <QTemporaryFile>
+#include <QWebSocket>
+#include <QWebSocketServer>
 #include <QtTest>
 
 #include "config/config.h"
@@ -32,6 +36,59 @@ static void collectWarnings(QtMsgType type, const QMessageLogContext& context, c
 }
 
 /**
+ * A core on a local WebSocket that accepts the UI, records its commands without answering them, and answers get_entity
+ * with a remote with the feature `send_cmd`.
+ */
+class FakeCore {
+ public:
+    FakeCore() {
+        QObject::connect(&m_server, &QWebSocketServer::newConnection, [this] {
+            m_socket = m_server.nextPendingConnection();
+            QObject::connect(m_socket, &QWebSocket::textMessageReceived,
+                             [this](const QString& message) { onMessage(message); });
+            m_socket->sendTextMessage(QStringLiteral(R"({"kind": "event", "msg": "auth_required", "msg_data": {}})"));
+        });
+        m_server.listen(QHostAddress::LocalHost);
+    }
+
+    QString url() const { return QStringLiteral("ws://127.0.0.1:%1/ws").arg(m_server.serverPort()); }
+
+    // the msg_data of each execute_entity_command, in order
+    QList<QVariantMap> commands;
+    // the id of each requested entity, in order
+    QStringList entityRequests;
+
+ private:
+    void answer(const QVariantMap& request, const QString& msg, const QVariantMap& data) {
+        const QVariantMap response{
+            {"kind", "resp"}, {"req_id", request.value("id")}, {"code", 200}, {"msg", msg}, {"msg_data", data}};
+        m_socket->sendTextMessage(QString::fromUtf8(QJsonDocument::fromVariant(response).toJson()));
+    }
+
+    void onMessage(const QString& message) {
+        const QVariantMap request = QJsonDocument::fromJson(message.toUtf8()).toVariant().toMap();
+        const QString     msg = request.value("msg").toString();
+        const QVariantMap data = request.value("msg_data").toMap();
+        if (msg == QLatin1String("auth")) {
+            answer(request, QStringLiteral("authentication"), QVariantMap());
+        } else if (msg == QLatin1String("execute_entity_command")) {
+            commands.append(data);
+        } else if (msg == QLatin1String("get_entity")) {
+            const QString id = data.value("entity_id").toString();
+            entityRequests.append(id);
+            answer(request, QStringLiteral("entity"),
+                   QVariantMap{{"entity_id", id},
+                               {"entity_type", "remote"},
+                               {"name", QVariantMap{{"en", "TV"}}},
+                               {"features", QStringList{"send_cmd"}}});
+        }
+    }
+
+    QWebSocketServer     m_server{QStringLiteral("core"), QWebSocketServer::NonSecureMode};
+    QPointer<QWebSocket> m_socket;
+};
+
+/**
  * Only the entities the UI has asked for are kept in the controller, and an entity can be deleted while a
  * screen for it is still open. Everything that looks an entity up by id therefore has to cope with an id
  * that is not in the map: QHash::value hands out a null pointer for it.
@@ -40,6 +97,7 @@ class testEntityController : public QObject {
     Q_OBJECT
 
  private slots:
+    void initTestCase();
     void init();
     void cleanup();
 
@@ -49,6 +107,8 @@ class testEntityController : public QObject {
     void setEntityName_knownEntity_doesNotWarn();
 
     void cancelTouchHolds_endsTheTouchHoldOfARemote();
+    void heldPress_isNeverADuplicate();
+    void loadFeatures_requestsUnknownFeaturesOnce();
 
     void voiceEnd_droppedPendingStart_reportsUnavailable();
     void voiceEnd_nothingPending_reportsNothing();
@@ -97,7 +157,17 @@ class testEntityController : public QObject {
     // the unreachable test socket warns about the connection on its own, so only the warnings of the entity
     // lookup are counted
     static int notLoadedWarnings(const QString& entityId);
+
+    // the token the UI authenticates with at a FakeCore (UC_TOKEN_PATH)
+    QTemporaryFile m_token;
 };
+
+void testEntityController::initTestCase() {
+    QVERIFY(m_token.open());
+    m_token.write("token");
+    m_token.close();
+    qputenv("UC_TOKEN_PATH", QFile::encodeName(m_token.fileName()));
+}
 
 int testEntityController::notLoadedWarnings(const QString& entityId) {
     int count = 0;
@@ -979,7 +1049,7 @@ void testEntityController::cancelTouchHolds_endsTheTouchHoldOfARemote() {
 
     auto remote = qobject_cast<uc::ui::entity::Remote*>(controller.get(entity.id));
     QVERIFY(remote);
-    QSignalSpy commands(remote, &uc::ui::entity::Base::command);
+    QSignalSpy commands(remote, &uc::ui::entity::Remote::heldCommand);
     QSignalSpy holds(remote, &uc::ui::entity::Remote::touchHoldStarted);
 
     remote->touchPressed(QStringLiteral("touch:0:0"), QStringLiteral("VOLUME_UP"), QVariantMap());
@@ -994,6 +1064,69 @@ void testEntityController::cancelTouchHolds_endsTheTouchHoldOfARemote() {
     QCOMPARE(commands.count(), sent);
     // the release that arrives later must not send a tap
     QCOMPARE(remote->touchReleased(QStringLiteral("touch:0:0")), true);
+}
+
+/**
+ * The repeats and the stop of a held button are sent while the previous one is still pending. A command the user
+ * configured is an ordinary command, also with a repeat count: the second one of a double tap is dropped.
+ */
+void testEntityController::heldPress_isNeverADuplicate() {
+    FakeCore                 core;
+    uc::core::Api            api(core.url());
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+    QSignalSpy               connected(&api, &uc::core::Api::connected);
+    QTRY_COMPARE(connected.count(), 1);
+
+    uc::core::Entity entity = makeEntity(QStringLiteral("uc.main.tv"));
+    entity.type = QStringLiteral("Remote");
+    entity.integrationId = QStringLiteral("uc.main");
+    entity.attributes.insert(QStringLiteral("state"), QStringLiteral("ON"));
+    controller.onEntityAdded(entity);
+    auto* remote = qobject_cast<uc::ui::entity::Remote*>(controller.get(entity.id));
+    QVERIFY(remote);
+
+    const QString     button = QStringLiteral("VOLUME_UP");
+    const QString     send = QStringLiteral("remote.send");
+    const QVariantMap configured{{QStringLiteral("command"), QStringLiteral("VOL+")}, {QStringLiteral("repeat"), 10}};
+
+    remote->pageButtonTapped(send, configured);
+    remote->pageButtonTapped(send, configured);
+
+    remote->mappedButtonPressed(button, QStringLiteral("VOL+"), QVariantMap(), false);
+    remote->mappedButtonRepeated(button);
+    remote->mappedButtonRepeated(button);
+    remote->mappedButtonReleased(button);
+
+    QTRY_COMPARE(core.commands.size(), 4);
+    QCOMPARE(core.commands.at(0).value("params").toMap().value("repeat").toInt(), 10);
+    for (int i : {1, 2}) {
+        QCOMPARE(core.commands.at(i).value("cmd_id").toString(), send);
+        QCOMPARE(core.commands.at(i).value("params").toMap().value("press").toBool(), true);
+    }
+    QCOMPARE(core.commands.at(3).value("cmd_id").toString(), QStringLiteral("remote.stop_send"));
+}
+
+void testEntityController::loadFeatures_requestsUnknownFeaturesOnce() {
+    FakeCore                 core;
+    uc::core::Api            api(core.url());
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+    QSignalSpy               connected(&api, &uc::core::Api::connected);
+    QTRY_COMPARE(connected.count(), 1);
+
+    uc::core::Entity entity = makeEntity(QStringLiteral("hass.main.tv"));
+    entity.type = QStringLiteral("Remote");
+    entity.integrationId = QStringLiteral("hass.main");
+    controller.onEntityAdded(entity);
+    auto* remote = qobject_cast<uc::ui::entity::Remote*>(controller.get(entity.id));
+    QVERIFY(remote);
+    QCOMPARE(remote->featuresLoaded(), false);
+
+    controller.loadFeatures(entity.id);
+    controller.loadFeatures(entity.id);
+    QTRY_VERIFY(remote->featuresLoaded());
+    controller.loadFeatures(entity.id);
+    QTest::qWait(50);
+    QCOMPARE(core.entityRequests.count(entity.id), 1);
 }
 
 QTEST_GUILESS_MAIN(testEntityController)

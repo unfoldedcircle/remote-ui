@@ -193,6 +193,14 @@ the keyboard does not take it; `MediaBrowser.qml` does the same for its list key
 declares an empty `pressed_repeat` when a held button must not repeat the action (without one,
 `ButtonNavigation` runs `pressed` again for every auto-repeat press).
 
+The screens whose buttons send entity commands, `BaseDetail` and the activity bar, set `repeatByButton`:
+there, `pressed` without a `pressed_repeat` runs again for the volume, D-pad direction and channel buttons
+only, so a held DPAD_MIDDLE or POWER toggles its entity once. A button that sends a command to a remote or
+a media player must not call the command itself: forward the press, every auto-repeat and the release to
+the entity (`mappedButtonPressed()`, `mappedButtonRepeated()`, `mappedButtonReleased()`), which decides what
+is sent (`src/ui/entity/holdableEntity.h`). A screen that closes or loses the buttons calls
+`EntityController.endHeldButtons()`, because the release of a held button doesn't reach it any more.
+
 The fullscreen web view of a web view entity is the other way round: every button goes through
 path 1, its button mapping ("Buttons of the fullscreen web view" in `docs/webview.md`), which sends
 the d-pad and OK to the page by name (`WebViewItem::sendKey()`, with the keycodes of a keyboard),
