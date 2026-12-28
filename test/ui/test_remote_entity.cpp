@@ -708,7 +708,8 @@ void testUiRemote::repeatingCommand_data() {
 
     QTest::newRow("simple command") << QStringLiteral("VOLUME_UP") << none << QStringLiteral("VOLUME_UP");
     QTest::newRow("remote.send") << QStringLiteral("remote.send") << command("REWIND") << QStringLiteral("REWIND");
-    QTest::newRow("remote.send_cmd") << QStringLiteral("remote.send_cmd") << command("OK") << QStringLiteral("OK");
+    QTest::newRow("remote.send_cmd") << QStringLiteral("remote.send_cmd") << command("CURSOR_UP")
+                                     << QStringLiteral("CURSOR_UP");
 
     // a repeat would be one more press of the menu key
     QTest::newRow("remote.send_cmd MENU") << QStringLiteral("remote.send_cmd") << command("MENU") << QString();

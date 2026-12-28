@@ -132,8 +132,11 @@ void testUiMediaPlayer::heldCommand_repeatsByItsName_data() {
     // simple commands: the same names behave the same, any other name repeats
     add({"VOLUME_UP", "VOL_UP_FINE", "CURSOR_LEFT", "REWIND", "NETFLIX", "PLAYBACK_SPEED_UP", "HOMEPAGE_DOWN"}, true,
         true);
-    add({"PLAY_PAUSE", "PLAY", "PAUSE", "NEXT", "HOME", "Back", "EXIT", "MUTE", "VOL_MUTE", "SUBTITLE_TOGGLE",
-         "APP_NETFLIX", "INPUT_HDMI1", "MODE_GAME", "HOME_LONG", "DIGIT_5", "RED", "GREEN", "YELLOW", "BLUE"},
+    add({"PLAY_PAUSE",  "PLAY",        "PAUSE",     "NEXT",      "HOME",
+         "Back",        "EXIT",        "MUTE",      "VOL_MUTE",  "SUBTITLE_TOGGLE",
+         "APP_NETFLIX", "INPUT_HDMI1", "MODE_GAME", "HOME_LONG", "DIGIT_5",
+         "DIGIT_10+",   "OK",          "Enter",     "SELECT",    "RED",
+         "GREEN",       "YELLOW",      "BLUE"},
         false, true);
     // power is a single command for every entity
     add(entityCommands({"on", "off", "toggle"}), false, false);

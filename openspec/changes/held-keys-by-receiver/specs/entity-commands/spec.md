@@ -42,7 +42,7 @@ Whether a held button or touch repeats SHALL depend on the command and its recei
 - **THEN** both send the same commands
 
 ### Requirement: Single-press commands
-A command SHALL be a single-press command by its name, in any letter case and without the prefix `media_player.`: when it contains `POWER`, `MUTE` or `TOGGLE`, starts with `APP_`, `INPUT_` or `MODE_`, ends with `_LONG`, or is listed in "Names of single-press commands". Every other name SHALL NOT be a single-press command.
+A command SHALL be a single-press command by its name, in any letter case and without the prefix `media_player.`: when it contains `POWER`, `MUTE` or `TOGGLE`, starts with `APP_`, `INPUT_`, `MODE_` or `DIGIT_`, ends with `_LONG`, or is listed in "Names of single-press commands". Every other name SHALL NOT be a single-press command.
 
 #### Scenario: Name pattern
 - **WHEN** the user holds a button mapped to the simple command "VOL_MUTE" of a remote without the feature `press_and_hold`
@@ -53,7 +53,7 @@ A command SHALL be a single-press command by its name, in any letter case and wi
 - **THEN** it repeats
 
 ### Requirement: Names of single-press commands
-These names SHALL be single-press commands: `PLAY_PAUSE`, `PLAY`, `PAUSE`, `STOP`, `NEXT`, `PREVIOUS`, `RECORD`, `MY_RECORDINGS`, `LIVE`, `EJECT`, `OPEN_CLOSE`, `AUDIO_TRACK`, `SUBTITLE`, `CLEAR_PLAYLIST`, `CURSOR_ENTER`, `HOME`, `BACK`, `EXIT`, `MENU`, `CONTEXT_MENU`, `GUIDE`, `INFO`, `SETTINGS`, `DIGIT_0` to `DIGIT_9`, and `RED`, `GREEN`, `YELLOW`, `BLUE` with and without the prefix `FUNCTION_`.
+These names SHALL be single-press commands: `PLAY_PAUSE`, `PLAY`, `PAUSE`, `STOP`, `NEXT`, `PREVIOUS`, `RECORD`, `MY_RECORDINGS`, `LIVE`, `EJECT`, `OPEN_CLOSE`, `AUDIO_TRACK`, `SUBTITLE`, `CLEAR_PLAYLIST`, `CURSOR_ENTER`, `ENTER`, `OK`, `SELECT`, `HOME`, `BACK`, `EXIT`, `MENU`, `CONTEXT_MENU`, `GUIDE`, `INFO`, `SETTINGS`, and `RED`, `GREEN`, `YELLOW`, `BLUE` with and without the prefix `FUNCTION_`.
 
 #### Scenario: Same name, same behaviour
 - **WHEN** the user holds a button mapped to the simple command "PLAY_PAUSE" and one mapped to `media_player.play_pause`, both of a media player without the feature `press_and_hold`

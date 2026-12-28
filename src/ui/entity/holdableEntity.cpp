@@ -24,13 +24,9 @@ bool isSinglePressCommand(const QString &command) {
         QStringLiteral("LIVE"), QStringLiteral("EJECT"), QStringLiteral("OPEN_CLOSE"), QStringLiteral("AUDIO_TRACK"),
         QStringLiteral("SUBTITLE"), QStringLiteral("CLEAR_PLAYLIST"),
         // navigation
-        QStringLiteral("CURSOR_ENTER"), QStringLiteral("HOME"), QStringLiteral("BACK"), QStringLiteral("EXIT"),
-        QStringLiteral("MENU"), QStringLiteral("CONTEXT_MENU"), QStringLiteral("GUIDE"), QStringLiteral("INFO"),
-        QStringLiteral("SETTINGS"),
-        // digits
-        QStringLiteral("DIGIT_0"), QStringLiteral("DIGIT_1"), QStringLiteral("DIGIT_2"), QStringLiteral("DIGIT_3"),
-        QStringLiteral("DIGIT_4"), QStringLiteral("DIGIT_5"), QStringLiteral("DIGIT_6"), QStringLiteral("DIGIT_7"),
-        QStringLiteral("DIGIT_8"), QStringLiteral("DIGIT_9"),
+        QStringLiteral("CURSOR_ENTER"), QStringLiteral("ENTER"), QStringLiteral("OK"), QStringLiteral("SELECT"),
+        QStringLiteral("HOME"), QStringLiteral("BACK"), QStringLiteral("EXIT"), QStringLiteral("MENU"),
+        QStringLiteral("CONTEXT_MENU"), QStringLiteral("GUIDE"), QStringLiteral("INFO"), QStringLiteral("SETTINGS"),
         // colour buttons
         QStringLiteral("FUNCTION_RED"), QStringLiteral("FUNCTION_GREEN"), QStringLiteral("FUNCTION_YELLOW"),
         QStringLiteral("FUNCTION_BLUE"), QStringLiteral("RED"), QStringLiteral("GREEN"), QStringLiteral("YELLOW"),
@@ -45,7 +41,7 @@ bool isSinglePressCommand(const QString &command) {
     return kNames.contains(name) || name.contains(QLatin1String("POWER")) || name.contains(QLatin1String("MUTE")) ||
            name.contains(QLatin1String("TOGGLE")) || name.startsWith(QLatin1String("APP_")) ||
            name.startsWith(QLatin1String("INPUT_")) || name.startsWith(QLatin1String("MODE_")) ||
-           name.endsWith(QLatin1String("_LONG"));
+           name.startsWith(QLatin1String("DIGIT_")) || name.endsWith(QLatin1String("_LONG"));
 }
 
 }  // namespace
