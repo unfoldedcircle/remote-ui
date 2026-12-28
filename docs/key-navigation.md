@@ -198,7 +198,7 @@ there, `pressed` without a `pressed_repeat` runs again for the volume, D-pad dir
 only, so a held DPAD_MIDDLE or POWER toggles its entity once. A button that sends a command to a remote or
 a media player must not call the command itself: forward the press, every auto-repeat and the release to
 the entity (`mappedButtonPressed()`, `mappedButtonRepeated()`, `mappedButtonReleased()`), which decides what
-is sent (`src/ui/entity/holdableEntity.h`). A screen that closes or loses the buttons calls
+is sent by the command, not by the button (`src/ui/entity/holdableEntity.h`). A screen that closes or loses the buttons calls
 `EntityController.endHeldButtons()`, because the release of a held button doesn't reach it any more.
 
 The fullscreen web view of a web view entity is the other way round: every button goes through

@@ -3,8 +3,12 @@
 
 #include "remote.h"
 
+#include <QRegularExpression>
+#include <QSet>
+
 #include "../../logging.h"
 #include "../../util.h"
+#include "../repeatingButtons.h"
 
 namespace uc {
 namespace ui {
@@ -93,9 +97,43 @@ QString Remote::holdCommand(const QString &cmdId, const QVariantMap &params) con
     return command.trimmed().isEmpty() ? QString() : command;
 }
 
-bool Remote::isTapOrHold(const QString &cmdId, const QVariantMap &params) {
-    return HoldableEntity::isTapOrHold(cmdId, params) &&
-           (hasFeature(RemoteFeatures::Press_and_hold) || isSimpleCommand(cmdId));
+HoldableEntity::PressForm Remote::pressForm(const QString &button, const QString &cmdId, const QVariantMap &params) {
+    if (isIrRemote() && !isSimpleCommand(cmdId) && !isPowerCommand(cmdId, params)) {
+        return PressForm{false, isRepeatingButton(button)};
+    }
+    return HoldableEntity::pressForm(button, cmdId, params);
+}
+
+bool Remote::isSinglePressCommand(const QString &command) const {
+    static const QRegularExpression kBluetoothKey(QStringLiteral("^(KEY|KEYPAD|CONSUMER|SYSTEM)_"));
+    // every other key is sent once: there are too many to list them
+    static const QSet<QString> kRepeatingKeys{QStringLiteral("CONSUMER_VOLUME_INCREMENT"),
+                                              QStringLiteral("CONSUMER_VOLUME_DECREMENT"),
+                                              QStringLiteral("KEY_VOLUME_UP"),
+                                              QStringLiteral("KEY_VOLUME_DOWN"),
+                                              QStringLiteral("KEY_MEDIA_VOLUME_UP"),
+                                              QStringLiteral("KEY_MEDIA_VOLUME_DOWN"),
+                                              QStringLiteral("KEY_UP_ARROW"),
+                                              QStringLiteral("KEY_DOWN_ARROW"),
+                                              QStringLiteral("KEY_LEFT_ARROW"),
+                                              QStringLiteral("KEY_RIGHT_ARROW"),
+                                              QStringLiteral("CONSUMER_MENU_UP"),
+                                              QStringLiteral("CONSUMER_MENU_DOWN"),
+                                              QStringLiteral("CONSUMER_MENU_LEFT"),
+                                              QStringLiteral("CONSUMER_MENU_RIGHT"),
+                                              QStringLiteral("CONSUMER_CHANNEL_INCREMENT"),
+                                              QStringLiteral("CONSUMER_CHANNEL_DECREMENT"),
+                                              QStringLiteral("KEY_PAGE_UP"),
+                                              QStringLiteral("KEY_PAGE_DOWN"),
+                                              QStringLiteral("CONSUMER_FAST_FORWARD"),
+                                              QStringLiteral("CONSUMER_REWIND"),
+                                              QStringLiteral("KEY_BACKSPACE")};
+
+    // integrations use some of these prefixes for names of their own, e.g. KEY_VOLUP
+    if (m_integration == QLatin1String("uc_bt.main") && kBluetoothKey.match(command).hasMatch()) {
+        return !kRepeatingKeys.contains(command);
+    }
+    return HoldableEntity::isSinglePressCommand(command);
 }
 
 HoldableEntity::Command Remote::heldRepeat(const QString &command) {

@@ -25,12 +25,18 @@ _Changes in the next release_
   of a remote is now sent as a hold too (`press`), and the release names the command it ends
   ([#127](https://github.com/unfoldedcircle/remote-ui/issues/127)).
 - A held button works the same on every screen: the receiving device decides what is sent, also for the buttons of the
-  activity bar on the main screen and in the media browser. A held button of any remote or media player is sent as a
-  hold (`press`), followed by `stop_send` at the release; a short press no longer sends `remote.stop_send`. For media
-  players this requires the core of the same firmware release
+  activity bar on the main screen and in the media browser. A command that repeats is sent as a hold (`press`),
+  followed by `stop_send` at the release; a short press no longer sends `remote.stop_send`. For media players this
+  requires the core of the same firmware release
   ([#134](https://github.com/unfoldedcircle/remote-ui/issues/134)).
-- Only the volume, D-pad direction and channel buttons repeat while they are held, unless the device supports
-  press-and-hold or is an IR remote. Every other button sends its command once per press.
+- A button of a remote or media player sends its command when it is released, or repeats it from about 0.6 s on while it
+  is held. The command decides whether it repeats, not the button it is mapped to, and a button on an activity page
+  behaves like a physical button: volume, D-pad directions, channel, fast-forward and rewind repeat. Commands such as
+  mute, play, next, enter, home, back or a digit are sent once, unless the device supports press-and-hold or is an IR
+  remote. On a Bluetooth remote, page up, page down and backspace repeat as well.
+- A held button repeats the command of a media player without press-and-hold support only as fast as the device answers,
+  so that for example the volume of a slow device doesn't keep changing after the release.
+- On the other devices only the volume, D-pad direction and channel buttons repeat while they are held.
 - A power command (on, off, toggle, or a command with "power" in its name) is always sent once, on every button.
 
 ### Fixed

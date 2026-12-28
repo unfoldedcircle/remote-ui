@@ -17,16 +17,15 @@ namespace entity {
  * @brief An entity whose commands can be held by a physical button or by a touch on a page button: a remote and a
  * media player.
  *
- * The receiving entity decides what a held button sends, never the screen. Every place that sends a key or a held
- * touch to such an entity forwards the press, the auto-repeats and the release to it:
- * - A receiver that takes a tap or a hold (isTapOrHold()) gets nothing at the press: released before the first
- *   auto-repeat the command is sent once (the tap), held only the repeats and the stop are sent.
- * - Every other receiver gets the command at the press, and repeats only for a repeating button
- *   (isRepeatingButton()).
- * - Once a repeat went out, the repeats carry `press: true` and the release sends the entity's `stop_send`, whether
- *   or not the entity has the feature `press_and_hold`: the core drops both for an entity that doesn't take them.
- * - A power command and the POWER button are always a tap: the command is sent once, without a repeat or a stop. The
- *   POWER button sends it at the release, any other button when the receiver's tap is sent.
+ * The receiving entity and the command decide what a held button sends, never the screen or the button. Every place
+ * that sends a key or a held touch to such an entity forwards the press, the auto-repeats and the release to it:
+ * - Nothing is sent at the press. Released before the first auto-repeat, the command is sent once (the tap).
+ * - Held, a command that repeats (repeatingCommand()) is sent with `press: true` for every auto-repeat, and the release
+ *   sends the entity's `stop_send`. The core drops both for an entity without the feature `press_and_hold`.
+ * - Held, any other command is sent once, at the release.
+ * - The POWER button never repeats.
+ *
+ * An IR remote takes some commands at the press, see Remote::pressForm().
  *
  * The press decides the form of the whole press, up to its release.
  *
@@ -64,7 +63,7 @@ class HoldableEntity : public Base {
      * @brief A finger on a page button of this entity, on its own screen or in an activity.
      *
      * Nothing is sent: a touch can still turn into a page swipe, and a tap is sent by the button itself at the release.
-     * If the command repeats (touchHoldCommand()), the hold starts kTouchHoldDelayMs after the touch-down with
+     * If the command repeats (repeatingCommand()), the hold starts kTouchHoldDelayMs after the touch-down with
      * touchHoldStarted() and the repeats of a held button, one every kTouchRepeatPeriodMs. A hold ends at the latest
      * after kTouchHoldMaxMs. A touch on another page button first cancels the current one.
      *
@@ -91,10 +90,13 @@ class HoldableEntity : public Base {
     void cancelTouch();
 
     /**
-     * @return the command a held page button repeats, or an empty string if the button only taps: holdCommand()
-     * without the power commands
+     * @return the command a held button or touch repeats, or an empty string if the command is only sent once:
+     * - A power command, a command with its own params and a sequence never repeat.
+     * - An entity that takes a hold (takesHold()) repeats every other command: it decides what the hold means.
+     * - For any other entity a repeat is one more press, so commands that toggle, open or select something don't
+     * repeat.
      */
-    QString touchHoldCommand(const QString &cmdId, const QVariantMap &params) const;
+    QString repeatingCommand(const QString &cmdId, const QVariantMap &params);
 
     // Touch hold of a page button: the first repeat after the delay, then one every period. The same as the remote's
     // key repeat (firmware repeat-delay=600:repeat-rate=150), so a long touch feels like a long key press. The only
@@ -109,8 +111,9 @@ class HoldableEntity : public Base {
 
  signals:
     // A repeat or the stop of a held button or touch. It is stale the moment it fails, so unlike a command() it is
-    // never held back as a duplicate, never sent again and fails silently.
-    void heldCommand(QString entityId, QString command, QVariantMap params);
+    // never held back as a duplicate, never sent again and fails silently. With skipWhilePending, a repeat is dropped
+    // while the same command of the entity is unanswered.
+    void heldCommand(QString entityId, QString command, QVariantMap params, bool skipWhilePending);
     // the touch on a page button became a hold: its first repeat is being sent
     void touchHoldStarted(const QString &touchId);
 
@@ -118,6 +121,12 @@ class HoldableEntity : public Base {
     struct Command {
         QString     cmdId;
         QVariantMap params;
+    };
+
+    /// what a press of a physical button sends
+    struct PressForm {
+        bool tapAtRelease;  // false: the command is sent at the press
+        bool repeats;
     };
 
     HoldableEntity(const QString &id, QVariantMap nameI18n, const QString &language, const QString &icon,
@@ -129,16 +138,20 @@ class HoldableEntity : public Base {
      * that is only sent as configured, such as a sequence or a command with its own params
      */
     virtual QString holdCommand(const QString &cmdId, const QVariantMap &params) const = 0;
-    /// true if the entity takes a tap or a hold: the only place that asks for `press_and_hold`
-    virtual bool takesTapOrHold() = 0;
-    /// true if a button with this command is a tap or a hold on an entity that takes them
-    virtual bool isTapOrHold(const QString &cmdId, const QVariantMap &params) {
-        return takesTapOrHold() && !holdCommand(cmdId, params).isEmpty();
-    }
+    /// true if the entity knows a held button from repeated presses: the only place that asks for `press_and_hold`
+    virtual bool      takesHold() = 0;
+    virtual PressForm pressForm(const QString &button, const QString &cmdId, const QVariantMap &params);
+    /// true if an entity without the feature `press_and_hold` gets a held command only once
+    virtual bool isSinglePressCommand(const QString &command) const;
+    /// true if a repeat waits for the answer to the previous command, so that a slow device doesn't run on afterwards
+    virtual bool repeatsWaitForAnswer() { return false; }
     /// the repeat of a held command, a result of holdCommand()
     virtual Command heldRepeat(const QString &command) = 0;
     /// the entity's stop command
     virtual QString stopCommand() const = 0;
+
+    // a power command is recognised by its name: command names of integrations are free text
+    bool isPowerCommand(const QString &cmdId, const QVariantMap &params) const;
 
  private:
     struct HeldButton {
@@ -148,9 +161,6 @@ class HoldableEntity : public Base {
         bool    repeats = false;
         bool    repeated = false;
     };
-
-    // a power command is recognised by its name: command names of integrations are free text
-    static bool isPowerCommand(const QString &command);
 
     void emitRepeat(const QString &command);
     void emitStop(const QString &command);

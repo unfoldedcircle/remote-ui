@@ -10,20 +10,19 @@
  * A physical button mapped to a command of a media player in an activity goes through
  * MediaPlayer::mappedButtonPressed / Repeated / Released.
  *
- * For a media player with the feature `press_and_hold`, a command without params and without a long-press mapping is
- * sent as a tap at the release, or with `press: true` while the button is held and `media_player.stop_send` at the
- * release, never as a single command followed by a hold: a device with another function for a held key would always
- * run the single-press function first.
- * A media player without the feature gets the command on the press. It repeats for the volume, d-pad direction and
- * channel buttons only, with the same `press: true` repeats and the same stop on the release.
+ * Nothing is sent at the press. A command is sent once at the release, or with `press: true` while the button is held
+ * and `media_player.stop_send` at the release, never as a single command followed by a hold: a device with another
+ * function for a held key would always run the single-press function first.
+ * With the feature `press_and_hold` every command without params is held, except the power commands. Without it, a
+ * command is held if a repeated press of it makes sense, whichever button it is mapped to.
  */
 class testUiMediaPlayer : public QObject {
     Q_OBJECT
 
  private slots:
-    void withoutFeature_sendsCommandOnPressThenTheHold();
-    void withoutFeature_onlyRepeatingButtonsRepeat_data();
-    void withoutFeature_onlyRepeatingButtonsRepeat();
+    void heldCommand_repeatsByItsName_data();
+    void heldCommand_repeatsByItsName();
+    void repeats_waitForTheAnswerWithoutTheFeature();
 
     void tap_sendsCommandOnRelease_data();
     void tap_sendsCommandOnRelease();
@@ -92,55 +91,109 @@ class testUiMediaPlayer : public QObject {
     }
 };
 
-void testUiMediaPlayer::withoutFeature_sendsCommandOnPressThenTheHold() {
+void testUiMediaPlayer::heldCommand_repeatsByItsName_data() {
+    QTest::addColumn<QString>("cmdId");
+    QTest::addColumn<bool>("withoutFeature");
+    QTest::addColumn<bool>("withFeature");
+
+    const auto add = [](const QStringList& commands, bool withoutFeature, bool withFeature) {
+        for (const QString& command : commands) {
+            QTest::newRow(qPrintable(command)) << command << withoutFeature << withFeature;
+        }
+    };
+    const auto entityCommands = [](QStringList commands) {
+        return commands.replaceInStrings(QRegularExpression(QStringLiteral("^")), QStringLiteral("media_player."));
+    };
+
+    add(entityCommands({"volume_up", "volume_down", "cursor_up", "cursor_down", "cursor_left", "cursor_right",
+                        "channel_up", "channel_down", "fast_forward", "rewind"}),
+        true, true);
+    // every other command without params of the core's command list
+    add(entityCommands({"play_pause",    "stop",
+                        "next",          "previous",
+                        "mute_toggle",   "mute",
+                        "unmute",        "cursor_enter",
+                        "digit_0",       "digit_1",
+                        "digit_2",       "digit_3",
+                        "digit_4",       "digit_5",
+                        "digit_6",       "digit_7",
+                        "digit_8",       "digit_9",
+                        "function_red",  "function_green",
+                        "function_blue", "function_yellow",
+                        "home",          "menu",
+                        "context_menu",  "guide",
+                        "info",          "back",
+                        "eject",         "open_close",
+                        "audio_track",   "subtitle",
+                        "record",        "my_recordings",
+                        "live",          "settings",
+                        "clear_playlist"}),
+        false, true);
+    // simple commands: the same names behave the same, any other name repeats
+    add({"VOLUME_UP", "VOL_UP_FINE", "CURSOR_LEFT", "REWIND", "NETFLIX", "PLAYBACK_SPEED_UP", "HOMEPAGE_DOWN"}, true,
+        true);
+    add({"PLAY_PAUSE",  "PLAY",        "PAUSE",     "NEXT",      "HOME",
+         "Back",        "EXIT",        "MUTE",      "VOL_MUTE",  "SUBTITLE_TOGGLE",
+         "APP_NETFLIX", "INPUT_HDMI1", "MODE_GAME", "HOME_LONG", "DIGIT_5",
+         "DIGIT_10+",   "OK",          "Enter",     "SELECT",    "RED",
+         "GREEN",       "YELLOW",      "BLUE"},
+        false, true);
+    // power is a single command for every entity
+    add(entityCommands({"on", "off", "toggle"}), false, false);
+    add({"POWER", "KEY_POWER", "PowerOn", "POWER_LONG", "OFF"}, false, false);
+}
+
+void testUiMediaPlayer::heldCommand_repeatsByItsName() {
+    QFETCH(QString, cmdId);
+
+    for (bool pressAndHold : {false, true}) {
+        QFETCH(bool, withoutFeature);
+        QFETCH(bool, withFeature);
+        const bool repeats = pressAndHold ? withFeature : withoutFeature;
+
+        QObject         parent;
+        auto            player = makePlayer(&parent, pressAndHold);
+        CommandRecorder spy(player);
+
+        // the button doesn't matter
+        for (const QString& button : {QStringLiteral("VOLUME_UP"), QStringLiteral("RED")}) {
+            player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
+            QCOMPARE(takeSent(spy), QList<Sent>());
+            player->mappedButtonRepeated(button);
+            player->mappedButtonReleased(button);
+            QCOMPARE(takeSent(spy), repeats ? (QList<Sent>{pressOf(cmdId), stopSend(cmdId)})
+                                            : QList<Sent>{Sent(cmdId, QVariantMap())});
+        }
+        // a touch holds the same commands
+        QCOMPARE(player->repeatingCommand(cmdId, QVariantMap()), repeats ? cmdId : QString());
+    }
+
+    // whatever the command, the POWER button never repeats
     QObject         parent;
-    auto            player = makePlayer(&parent, false);
+    auto            player = makePlayer(&parent, true);
     CommandRecorder spy(player);
-    const QString   button = QStringLiteral("DPAD_UP");
-    const QString   cmdId = QStringLiteral("media_player.cursor_up");
-
-    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
-    QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
-
-    player->mappedButtonRepeated(button);
-    QCOMPARE(takeSent(spy), QList<Sent>{pressOf(cmdId)});
-
-    player->mappedButtonReleased(button);
-    QCOMPARE(takeSent(spy), QList<Sent>{stopSend(cmdId)});
-
-    // a tap sends no stop
-    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
-    player->mappedButtonReleased(button);
+    player->mappedButtonPressed(QStringLiteral("POWER"), cmdId, QVariantMap(), false);
+    player->mappedButtonRepeated(QStringLiteral("POWER"));
+    player->mappedButtonReleased(QStringLiteral("POWER"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmdId, QVariantMap())});
 }
 
-void testUiMediaPlayer::withoutFeature_onlyRepeatingButtonsRepeat_data() {
-    QTest::addColumn<QString>("button");
-    QTest::addColumn<bool>("repeats");
+void testUiMediaPlayer::repeats_waitForTheAnswerWithoutTheFeature() {
+    for (bool pressAndHold : {false, true}) {
+        QObject    parent;
+        auto       player = makePlayer(&parent, pressAndHold);
+        QSignalSpy held(player, &uc::ui::entity::MediaPlayer::heldCommand);
 
-    for (const char* button : {"VOLUME_UP", "VOLUME_DOWN", "DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT",
-                               "CHANNEL_UP", "CHANNEL_DOWN"}) {
-        QTest::newRow(button) << QString::fromLatin1(button) << true;
+        player->mappedButtonPressed(QStringLiteral("VOLUME_UP"), QStringLiteral("media_player.volume_up"),
+                                    QVariantMap(), false);
+        player->mappedButtonRepeated(QStringLiteral("VOLUME_UP"));
+        player->mappedButtonReleased(QStringLiteral("VOLUME_UP"));
+
+        QCOMPARE(held.count(), 2);
+        QCOMPARE(held.at(0).at(3).toBool(), !pressAndHold);
+        // the stop is always sent
+        QCOMPARE(held.at(1).at(3).toBool(), false);
     }
-    for (const char* button : {"MUTE", "PLAY", "NEXT", "PREV", "DPAD_MIDDLE", "RED", "HOME", "BACK"}) {
-        QTest::newRow(button) << QString::fromLatin1(button) << false;
-    }
-}
-
-void testUiMediaPlayer::withoutFeature_onlyRepeatingButtonsRepeat() {
-    QFETCH(QString, button);
-    QFETCH(bool, repeats);
-
-    QObject         parent;
-    auto            player = makePlayer(&parent, false);
-    CommandRecorder spy(player);
-    const QString   cmdId = QStringLiteral("media_player.next");
-    const Sent      plain(cmdId, QVariantMap());
-
-    player->mappedButtonPressed(button, cmdId, QVariantMap(), false);
-    player->mappedButtonRepeated(button);
-    player->mappedButtonReleased(button);
-    QCOMPARE(takeSent(spy), repeats ? (QList<Sent>{plain, pressOf(cmdId), stopSend(cmdId)}) : QList<Sent>{plain});
 }
 
 void testUiMediaPlayer::tap_sendsCommandOnRelease_data() {
@@ -201,18 +254,14 @@ void testUiMediaPlayer::otherCommand_sentAsConfigured() {
     CommandRecorder spy(player);
     const Sent      configured(cmdId, params);
 
-    // a button that doesn't repeat: once, a power command at the release
-    player->mappedButtonPressed(QStringLiteral("RED"), cmdId, params, false);
-    player->mappedButtonRepeated(QStringLiteral("RED"));
-    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>() : QList<Sent>{configured});
-    player->mappedButtonReleased(QStringLiteral("RED"));
-    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>{configured} : QList<Sent>());
-
-    // a repeating button repeats a command with params as configured, without a stop, and never a power command
-    player->mappedButtonPressed(QStringLiteral("VOLUME_UP"), cmdId, params, false);
-    player->mappedButtonRepeated(QStringLiteral("VOLUME_UP"));
-    player->mappedButtonReleased(QStringLiteral("VOLUME_UP"));
-    QCOMPARE(takeSent(spy), params.isEmpty() ? QList<Sent>{configured} : (QList<Sent>{configured, configured}));
+    // once, at the release
+    for (const QString& button : {QStringLiteral("RED"), QStringLiteral("VOLUME_UP")}) {
+        player->mappedButtonPressed(button, cmdId, params, false);
+        player->mappedButtonRepeated(button);
+        QCOMPARE(takeSent(spy), QList<Sent>());
+        player->mappedButtonReleased(button);
+        QCOMPARE(takeSent(spy), QList<Sent>{configured});
+    }
 }
 
 void testUiMediaPlayer::longPressMapping_sendsTheTapOnly() {

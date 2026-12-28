@@ -328,7 +328,7 @@ EntityComponents.BaseDetail {
                                                 let e = EntityController.get(buttonMap.short_press.entity_id);
 
                                                 // a remote and a media player decide what the press, the auto-repeats and the release send;
-                                                // every other entity gets the command at the press, and again while a repeating button is held
+                                                // every other entity type gets the command at the press, and again while a repeating button is held
                                                 const holds = !!e && (e.type === EntityTypes.Remote || e.type === EntityTypes.Media_player);
                                                 const cmdId = String(buttonMap.short_press.cmd_id);
                                                 const params = buttonMap.short_press.params ? buttonMap.short_press.params : {};

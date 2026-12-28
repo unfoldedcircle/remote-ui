@@ -58,6 +58,14 @@ class FakeCore {
     // the id of each requested entity, in order
     QStringList entityRequests;
 
+    // answers the execute_entity_command requests so far
+    void answerCommands() {
+        for (const QVariantMap& request : m_unanswered) {
+            answer(request, QStringLiteral("result"), QVariantMap());
+        }
+        m_unanswered.clear();
+    }
+
  private:
     void answer(const QVariantMap& request, const QString& msg, const QVariantMap& data) {
         const QVariantMap response{
@@ -73,6 +81,7 @@ class FakeCore {
             answer(request, QStringLiteral("authentication"), QVariantMap());
         } else if (msg == QLatin1String("execute_entity_command")) {
             commands.append(data);
+            m_unanswered.append(request);
         } else if (msg == QLatin1String("get_entity")) {
             const QString id = data.value("entity_id").toString();
             entityRequests.append(id);
@@ -86,6 +95,7 @@ class FakeCore {
 
     QWebSocketServer     m_server{QStringLiteral("core"), QWebSocketServer::NonSecureMode};
     QPointer<QWebSocket> m_socket;
+    QList<QVariantMap>   m_unanswered;
 };
 
 /**
@@ -108,6 +118,8 @@ class testEntityController : public QObject {
 
     void cancelTouchHolds_endsTheTouchHoldOfARemote();
     void heldPress_isNeverADuplicate();
+    void heldPress_waitsForTheAnswerOfAMediaPlayer_data();
+    void heldPress_waitsForTheAnswerOfAMediaPlayer();
     void loadFeatures_requestsUnknownFeaturesOnce();
 
     void voiceEnd_droppedPendingStart_reportsUnavailable();
@@ -1157,6 +1169,73 @@ void testEntityController::heldPress_isNeverADuplicate() {
         QCOMPARE(core.commands.at(i).value("params").toMap().value("press").toBool(), true);
     }
     QCOMPARE(core.commands.at(3).value("cmd_id").toString(), QStringLiteral("remote.stop_send"));
+}
+
+void testEntityController::heldPress_waitsForTheAnswerOfAMediaPlayer_data() {
+    QTest::addColumn<bool>("pressAndHold");
+
+    QTest::newRow("without press_and_hold") << false;
+    QTest::newRow("with press_and_hold") << true;
+}
+
+/**
+ * A media player without press_and_hold takes every repeat as one more press: a slow one must not get more than it
+ * can handle and run on after the release. One with it needs every repeat, and the stop is sent to both.
+ */
+void testEntityController::heldPress_waitsForTheAnswerOfAMediaPlayer() {
+    QFETCH(bool, pressAndHold);
+
+    FakeCore                 core;
+    uc::core::Api            api(core.url());
+    uc::ui::EntityController controller(&api, QStringLiteral("en"), uc::Config::UnitSystems::Metric, 0);
+    QSignalSpy               connected(&api, &uc::core::Api::connected);
+    QTRY_COMPARE(connected.count(), 1);
+
+    uc::core::Entity entity = makeEntity(QStringLiteral("hass.main.tv"));
+    entity.type = QStringLiteral("Media_player");
+    entity.integrationId = QStringLiteral("hass.main");
+    entity.attributes.insert(QStringLiteral("state"), QStringLiteral("ON"));
+    entity.features = QStringList{QStringLiteral("volume_up_down")};
+    if (pressAndHold) {
+        entity.features.append(QStringLiteral("press_and_hold"));
+    }
+    controller.onEntityAdded(entity);
+    auto* player = qobject_cast<uc::ui::entity::MediaPlayer*>(controller.get(entity.id));
+    QVERIFY(player);
+    QSignalSpy answered(player, &uc::ui::entity::Base::commandResult);
+
+    const QString button = QStringLiteral("VOLUME_UP");
+    const QString volumeUp = QStringLiteral("media_player.volume_up");
+    const auto    sent = [&core] {
+        QStringList ids;
+        for (const QVariantMap& command : core.commands) {
+            ids.append(command.value("cmd_id").toString());
+        }
+        return ids;
+    };
+
+    // a tap is unanswered when the hold starts
+    player->mappedButtonPressed(button, volumeUp, QVariantMap(), false);
+    player->mappedButtonReleased(button);
+    player->mappedButtonPressed(button, volumeUp, QVariantMap(), false);
+    player->mappedButtonRepeated(button);
+    QTRY_COMPARE(core.commands.size(), pressAndHold ? 2 : 1);
+    core.answerCommands();
+    QTRY_COMPARE(answered.count(), pressAndHold ? 2 : 1);
+
+    // answered: the next repeat goes out, the one after it waits again
+    player->mappedButtonRepeated(button);
+    player->mappedButtonRepeated(button);
+    player->mappedButtonReleased(button);
+
+    QStringList expected{volumeUp, volumeUp};
+    if (pressAndHold) {
+        expected << volumeUp << volumeUp;
+    }
+    expected << QStringLiteral("media_player.stop_send");
+    QTRY_COMPARE(core.commands.size(), expected.size());
+    QTest::qWait(50);
+    QCOMPARE(sent(), expected);
 }
 
 void testEntityController::loadFeatures_requestsUnknownFeaturesOnce() {

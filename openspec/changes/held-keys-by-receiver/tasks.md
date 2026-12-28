@@ -31,7 +31,17 @@
 - [ ] 3.5 Device: hold and tap on an IR remote, a Bluetooth remote, and an integration's remote and media
       player with and without `press_and_hold`, on their screens, in an activity and on the activity bar.
 
-## 4. Follow-up
+## 4. Repeats by the command (after the merge of #136)
 
-- [ ] 4.1 Archive after `ir-button-tap-and-hold`, `touch-button-hold`, `remote-button-press-and-hold`
+- [x] 4.1 `HoldableEntity`: `repeatingCommand` for buttons and touches, taps at the release (D1a);
+      `Remote::pressForm` keeps the entity commands of an IR remote on the press.
+- [x] 4.2 `EntityController::onHeldCommand`: a media player's repeats wait for the answer (D1b).
+- [x] 4.3 Tests, `CHANGELOG.md`, `docs/key-navigation.md`.
+- [x] 4.4 The tables and the single-press commands in the entity documentation of core-api.
+- [x] 4.5 `platform-constraints`: "Input-to-command latency" by the repeat mode.
+- [x] 4.6 `Remote::isSinglePressCommand`: the keys of a Bluetooth remote that repeat (D1a).
+
+## 5. Follow-up
+
+- [ ] 5.1 Archive after `ir-button-tap-and-hold`, `touch-button-hold`, `remote-button-press-and-hold`
       and `media-player-press-and-hold`.

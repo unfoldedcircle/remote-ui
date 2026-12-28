@@ -13,6 +13,7 @@
 #include <QRegularExpression>
 #include <QTimer>
 #include <QUuid>
+#include <algorithm>
 
 #include "../../logging.h"
 #include "../../util.h"
@@ -1061,8 +1062,21 @@ void EntityController::onEntityCommand(const QString& entityId, const QString& c
     executeCommand(entityId, command, params, false);
 }
 
-void EntityController::onHeldCommand(const QString& entityId, const QString& command, QVariantMap params) {
+void EntityController::onHeldCommand(const QString& entityId, const QString& command, QVariantMap params,
+                                     bool skipWhilePending) {
+    if (skipWhilePending && isCommandPending(entityId, command)) {
+        qCDebug(lcEntityController()) << "Skipping a repeat, the previous command is unanswered:" << entityId
+                                      << command;
+        return;
+    }
+
     executeCommand(entityId, command, params, true);
+}
+
+bool EntityController::isCommandPending(const QString& entityId, const QString& command) const {
+    return std::any_of(m_pendingCommands.cbegin(), m_pendingCommands.cend(), [&](const pendingCommand& pending) {
+        return pending.entityId == entityId && pending.command == command;
+    });
 }
 
 void EntityController::executeCommand(const QString& entityId, const QString& command, const QVariantMap& params,

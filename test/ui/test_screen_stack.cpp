@@ -944,8 +944,9 @@ void testScreenStack::mediaPlayerScreen_heldKeys() {
     CommandRecorder commands(player);
     QQuickItem     *item = openEntityScreen(player, screen);
     QVERIFY(item);
-    player->updateFeatures<uc::ui::entity::MediaPlayerFeatures::Enum>(
-        {QStringLiteral("on_off"), QStringLiteral("dpad"), QStringLiteral("context_menu")});
+    player->updateFeatures<uc::ui::entity::MediaPlayerFeatures::Enum>({QStringLiteral("on_off"), QStringLiteral("dpad"),
+                                                                       QStringLiteral("context_menu"),
+                                                                       QStringLiteral("fast_forward")});
 
     const auto tap = [](const char *command) { return Sent(QString::fromLatin1(command), QVariantMap()); };
     const auto press = [](const char *command) {
@@ -957,10 +958,14 @@ void testScreenStack::mediaPlayerScreen_heldKeys() {
     };
 
     holdButton(Qt::Key_Down, 1);
-    QCOMPARE(commands.take(), (QList<Sent>{tap("media_player.cursor_down"), press("media_player.cursor_down"),
-                                           stop("media_player.cursor_down")}));
+    QCOMPARE(commands.take(), (QList<Sent>{press("media_player.cursor_down"), stop("media_player.cursor_down")}));
     holdButton(Qt::Key_VolumeMute, 2);
     QCOMPARE(commands.take(), QList<Sent>{tap("media_player.mute_toggle")});
+    // NEXT repeats as fast-forward, and not as a skip
+    holdButton(Qt::Key_AudioForward, 1);
+    QCOMPARE(commands.take(), (QList<Sent>{press("media_player.fast_forward"), stop("media_player.fast_forward")}));
+    holdButton(Qt::Key_AudioRewind, 2);
+    QCOMPARE(commands.take(), QList<Sent>{tap("media_player.previous")});
     // a tap of a button with a long press
     pressButton(Qt::Key_Return);
     QCOMPARE(commands.take(), QList<Sent>{tap("media_player.cursor_enter")});
@@ -974,7 +979,7 @@ void testScreenStack::mediaPlayerScreen_heldKeys() {
     // the screen closes during a hold
     sendKey(QEvent::KeyPress, Qt::Key_VolumeUp);
     sendKey(QEvent::KeyPress, Qt::Key_VolumeUp, true);
-    QCOMPARE(commands.take(), (QList<Sent>{tap("media_player.volume_up"), press("media_player.volume_up")}));
+    QCOMPARE(commands.take(), QList<Sent>{press("media_player.volume_up")});
     QVERIFY(QMetaObject::invokeMethod(item, "close"));
     QCOMPARE(commands.take(), QList<Sent>{stop("media_player.volume_up")});
 }
@@ -998,8 +1003,7 @@ void testScreenStack::remoteScreen_heldKeys() {
                              {QStringLiteral("repeat"), 4},
                              {QStringLiteral("press"), true}};
     holdButton(Qt::Key_VolumeUp, 1);
-    QCOMPARE(commands.take(), (QList<Sent>{Sent(QStringLiteral("VOL+"), QVariantMap()),
-                                           Sent(heldCmd(QStringLiteral("remote.send_cmd")), repeat),
+    QCOMPARE(commands.take(), (QList<Sent>{Sent(heldCmd(QStringLiteral("remote.send_cmd")), repeat),
                                            Sent(heldCmd(QStringLiteral("remote.stop_send")),
                                                 QVariantMap{{QStringLiteral("command"), QStringLiteral("VOL+")}})}));
 }
@@ -1030,8 +1034,7 @@ void testScreenStack::activityScreen_heldKeys() {
 
     const QString channelUp = QStringLiteral("media_player.channel_up");
     holdButton(Qt::Key_ChannelUp, 1);
-    QCOMPARE(commands.take(), (QList<Sent>{Sent(channelUp, QVariantMap()),
-                                           Sent(heldCmd(channelUp), QVariantMap{{QStringLiteral("press"), true}}),
+    QCOMPARE(commands.take(), (QList<Sent>{Sent(heldCmd(channelUp), QVariantMap{{QStringLiteral("press"), true}}),
                                            Sent(heldCmd(QStringLiteral("media_player.stop_send")),
                                                 QVariantMap{{QStringLiteral("command"), channelUp}})}));
 
@@ -1055,7 +1058,7 @@ void testScreenStack::activityBar_mediaPlayer() {
     const Sent        stop(heldCmd(QStringLiteral("media_player.stop_send")), stopped);
 
     holdButton(Qt::Key_VolumeUp, 2);
-    QCOMPARE(commands.take(), (QList<Sent>{volumeUp, repeat, repeat, stop}));
+    QCOMPARE(commands.take(), (QList<Sent>{repeat, repeat, stop}));
     pressButton(Qt::Key_VolumeUp);
     QCOMPARE(commands.take(), QList<Sent>{volumeUp});
     holdButton(Qt::Key_VolumeMute, 2);
