@@ -54,8 +54,8 @@ The IR remote keeps its behaviour, also the entity commands on the press (`Remot
 Without `press_and_hold` a driver handles every repeat as a press. One that needs longer than the 150 ms
 between two repeats would run on after the release. `heldCommand` tells the controller to drop such a
 repeat while the same command is pending, as the duplicate check did before for plain commands. A driver
-with the feature must get every repeat: it ends a hold after 300 ms without one. Remotes were never
-paced, and drivers expect their `repeat` count, so they are not paced either.
+with the feature must get every repeat: it ends a hold if none arrives within its timeout, 500 ms by
+default. Remotes were never paced, and drivers expect their `repeat` count, so they are not paced either.
 
 ### D2 - The features at the press decide
 
