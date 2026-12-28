@@ -47,25 +47,25 @@ Sensor::Sensor(const QString& id, QVariantMap nameI18n, const QString& language,
     // set default unit based on device class
     switch (m_sensorDeviceClass) {
         case SensorDeviceClass::Battery:
-            m_unit = "%";
+            m_defaultUnit = "%";
             break;
         case SensorDeviceClass::Current:
-            m_unit = "A";
+            m_defaultUnit = "A";
             break;
         case SensorDeviceClass::Energy:
-            m_unit = "kWh";
+            m_defaultUnit = "kWh";
             break;
         case SensorDeviceClass::Humidity:
-            m_unit = "%";
+            m_defaultUnit = "%";
             break;
         case SensorDeviceClass::Power:
-            m_unit = "W";
+            m_defaultUnit = "W";
             break;
         case SensorDeviceClass::Temperature:
-            m_unit = "°C";
+            m_defaultUnit = "°C";
             break;
         case SensorDeviceClass::Voltage:
-            m_unit = "V";
+            m_defaultUnit = "V";
             break;
         case SensorDeviceClass::Binary: {
             // initialize binary device class from unit attribute
@@ -76,7 +76,7 @@ Sensor::Sensor(const QString& id, QVariantMap nameI18n, const QString& language,
             break;
         }
         case SensorDeviceClass::Duration:
-            m_unit = "s";
+            m_defaultUnit = "s";
             break;
         case SensorDeviceClass::Custom:
         case SensorDeviceClass::Date:
@@ -186,21 +186,28 @@ QString Sensor::getValue() {
     return m_value.toString();
 }
 
+QString Sensor::sensorUnit() const {
+    if (!m_unit.isEmpty()) {
+        return m_unit;
+    }
+    return m_customUnit.isEmpty() ? m_defaultUnit : m_customUnit;
+}
+
 QString Sensor::timeSpan() const {
     if (m_sensorDeviceClass != SensorDeviceClass::Duration || !isNumber(m_value)) {
         return QString();
     }
-    return ValueFormat::timeSpan(m_value.toDouble(), m_unit, m_userDecimals >= 0 ? m_userDecimals : m_decimals);
+    return ValueFormat::timeSpan(m_value.toDouble(), sensorUnit(), m_userDecimals >= 0 ? m_userDecimals : m_decimals);
 }
 
 void Sensor::applyOptions(const QVariantMap& options) {
     // the core delivers the complete options: a missing option has its default value
     m_customLabel = options.value("custom_label").toString();
-    // a timestamp and a date have no unit, and a duration is formatted with the unit it is measured in
-    const bool dateTimeClass = m_sensorDeviceClass == SensorDeviceClass::Date ||
-                               m_sensorDeviceClass == SensorDeviceClass::Duration ||
-                               m_sensorDeviceClass == SensorDeviceClass::Timestamp;
-    m_customUnit = dateTimeClass ? QString() : options.value("custom_unit").toString();
+    // a binary sensor, a timestamp and a date have no unit, and a duration is formatted with the unit it is measured in
+    const bool noCustomUnit =
+        m_sensorDeviceClass == SensorDeviceClass::Binary || m_sensorDeviceClass == SensorDeviceClass::Date ||
+        m_sensorDeviceClass == SensorDeviceClass::Duration || m_sensorDeviceClass == SensorDeviceClass::Timestamp;
+    m_customUnit = noCustomUnit ? QString() : options.value("custom_unit").toString();
     m_nativeUnit = options.value("native_unit").toString();
     m_decimals = ValueFormat::decimalsOption(options.value("decimals"));
     m_userDecimals = ValueFormat::decimalsOption(options.value("user").toMap().value("decimals"));
