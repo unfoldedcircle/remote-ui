@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QJsonDocument>
 #include <QtTest>
 
+#include "ui/entity/mediaPlayer.h"
 #include "ui/entity/select.h"
 
+using uc::ui::entity::MediaPlayer;
 using uc::ui::entity::Select;
 using uc::ui::entity::SelectStates;
 
@@ -18,6 +21,8 @@ class testUiEntities : public QObject {
     Q_OBJECT
 
  private slots:
+    void cleanup();
+
     void select_nextWrapsAround();
     void select_previousWrapsAround();
     void select_firstAndLastSendNoParameters();
@@ -28,10 +33,46 @@ class testUiEntities : public QObject {
     void select_stateInfoShowsTheStateWhenUnavailable();
     void select_stateInfoKeepsTheOptionAfterLanguageChange();
 
+    void mediaPlayer_loadedWhilePlaying_showsThePositionByItsTimestamp();
+    void mediaPlayer_nullPositionAndTimestamp_areNoPositionWithoutWarning();
+    void mediaPlayer_malformedTimestamp_isLoggedAndTheCountStartsAtArrival();
+    void mediaPlayer_off_clearsThePositionOfTheSameChange();
+
  private:
     static Select *createSelect(QObject *parent, const QString &currentOption = QStringLiteral("HDMI 1"),
                                 const QString &state = QStringLiteral("ON"));
+    static MediaPlayer *createMediaPlayer(QObject *parent, const QVariantMap &attributes);
 };
+
+// the clocks of the media players in a test, in milliseconds
+static qint64 s_bootMs = 0;
+static qint64 s_wallMs = 0;
+
+static QStringList      s_warnings;
+static QtMessageHandler s_previousHandler = nullptr;
+
+static void collectWarnings(QtMsgType type, const QMessageLogContext &context, const QString &message) {
+    if (type == QtWarningMsg) {
+        s_warnings.append(message);
+    }
+    if (s_previousHandler) {
+        s_previousHandler(type, context, message);
+    }
+}
+
+void testUiEntities::cleanup() {
+    MediaPlayer::setClocksForTest(nullptr, nullptr);
+}
+
+MediaPlayer *testUiEntities::createMediaPlayer(QObject *parent, const QVariantMap &attributes) {
+    s_bootMs = 5000000;
+    s_wallMs = QDateTime(QDate(2026, 12, 15), QTime(7, 30), Qt::UTC).toMSecsSinceEpoch();
+    MediaPlayer::setClocksForTest([] { return s_bootMs; }, [] { return s_wallMs; });
+
+    return new MediaPlayer(QStringLiteral("media_player.1"), QVariantMap(), QStringLiteral("en"), QString(), QString(),
+                           QString(), QStringList(), true, attributes, QVariantMap(), QStringLiteral("integration-1"),
+                           parent);
+}
 
 Select *testUiEntities::createSelect(QObject *parent, const QString &currentOption, const QString &state) {
     QVariantMap nameI18n;
@@ -139,6 +180,102 @@ void testUiEntities::select_stateInfoKeepsTheOptionAfterLanguageChange() {
     // the refresh is delayed until the new translations are installed
     QTRY_VERIFY_WITH_TIMEOUT(spy.count() > 0, 5000);
     QCOMPARE(select->getStateInfo(), QStringLiteral("HDMI 1"));
+}
+
+// regression test: the position of a player loaded in the middle of a track was shown as reported, ignoring that it was
+// reported 2 minutes earlier
+void testUiEntities::mediaPlayer_loadedWhilePlaying_showsThePositionByItsTimestamp() {
+    QVariantMap attributes;
+    attributes.insert(QStringLiteral("state"), QStringLiteral("PLAYING"));
+    attributes.insert(QStringLiteral("media_duration"), 600);
+    attributes.insert(QStringLiteral("media_position"), 0);
+    // two minutes before the wall clock of createMediaPlayer()
+    attributes.insert(QStringLiteral("media_position_updated_at"), QStringLiteral("2026-12-15T07:28:00.000000+00:00"));
+
+    QObject      parent;
+    MediaPlayer *player = createMediaPlayer(&parent, attributes);
+
+    QCOMPARE(player->getMediaPosition(), 120);
+
+    // and continues from there
+    s_bootMs += 3000;
+    QVERIFY(QMetaObject::invokeMethod(player, "onPositionTimerTimeout"));
+    QCOMPARE(player->getMediaPosition(), 123);
+}
+
+// The core and Home Assistant send null for a player that has no position; the timestamp is then missing, which is
+// not worth a warning, and the position is 0, as it was before timestamps
+void testUiEntities::mediaPlayer_nullPositionAndTimestamp_areNoPositionWithoutWarning() {
+    QVariantMap attributes;
+    attributes.insert(QStringLiteral("state"), QStringLiteral("PLAYING"));
+    attributes.insert(QStringLiteral("media_duration"), 600);
+    attributes.insert(QStringLiteral("media_position"), 30);
+
+    QObject      parent;
+    MediaPlayer *player = createMediaPlayer(&parent, attributes);
+    QCOMPARE(player->getMediaPosition(), 30);
+
+    s_warnings.clear();
+    s_previousHandler = qInstallMessageHandler(collectWarnings);
+
+    const QVariantMap change =
+        QJsonDocument::fromJson(R"({"media_position": null, "media_position_updated_at": null})").toVariant().toMap();
+    for (auto i = change.cbegin(); i != change.cend(); ++i) {
+        player->updateAttribute(uc::Util::FirstToUpper(i.key()), i.value());
+    }
+    player->attributesApplied();
+
+    qInstallMessageHandler(s_previousHandler);
+    s_previousHandler = nullptr;
+
+    QCOMPARE(player->getMediaPosition(), 0);
+    QVERIFY2(s_warnings.isEmpty(), qPrintable(s_warnings.join(QLatin1Char('\n'))));
+}
+
+void testUiEntities::mediaPlayer_malformedTimestamp_isLoggedAndTheCountStartsAtArrival() {
+    QVariantMap attributes;
+    attributes.insert(QStringLiteral("state"), QStringLiteral("PLAYING"));
+    attributes.insert(QStringLiteral("media_duration"), 600);
+    attributes.insert(QStringLiteral("media_position"), 30);
+
+    QObject      parent;
+    MediaPlayer *player = createMediaPlayer(&parent, attributes);
+
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("media_position_updated_at.*yesterday")));
+    player->updateAttribute(QStringLiteral("Media_position"), 90);
+    player->updateAttribute(QStringLiteral("Media_position_updated_at"), QStringLiteral("yesterday"));
+    player->attributesApplied();
+    QCOMPARE(player->getMediaPosition(), 90);
+
+    s_bootMs += 2000;
+    QVERIFY(QMetaObject::invokeMethod(player, "onPositionTimerTimeout"));
+    QCOMPARE(player->getMediaPosition(), 92);
+}
+
+// A change with the state off and a position: the position is cleared with the other media attributes, as before the
+// position was applied after the state
+void testUiEntities::mediaPlayer_off_clearsThePositionOfTheSameChange() {
+    QVariantMap attributes;
+    attributes.insert(QStringLiteral("state"), QStringLiteral("PLAYING"));
+    attributes.insert(QStringLiteral("media_duration"), 600);
+    attributes.insert(QStringLiteral("media_position"), 30);
+
+    QObject      parent;
+    MediaPlayer *player = createMediaPlayer(&parent, attributes);
+    QCOMPARE(player->getMediaPosition(), 30);
+
+    player->updateAttribute(QStringLiteral("Media_position"), 45);
+    player->updateAttribute(QStringLiteral("Media_position_updated_at"), QStringLiteral("2026-12-15T07:30:00Z"));
+    player->updateAttribute(QStringLiteral("State"), QStringLiteral("OFF"));
+    player->attributesApplied();
+
+    QCOMPARE(player->getMediaPosition(), 0);
+    QCOMPARE(player->getMediaDuration(), 0);
+
+    // created off with a position
+    attributes.insert(QStringLiteral("state"), QStringLiteral("OFF"));
+    MediaPlayer *off = createMediaPlayer(&parent, attributes);
+    QCOMPARE(off->getMediaPosition(), 0);
 }
 
 QTEST_GUILESS_MAIN(testUiEntities)

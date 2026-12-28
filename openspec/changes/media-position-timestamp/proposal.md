@@ -44,4 +44,5 @@ falls behind with every late or missed tick and stands still during standby.
 - **Third-party code:** none added.
 - **Code:** `src/ui/entity/mediaPosition.{h,cpp}` (new), `src/ui/entity/mediaPlayer.{h,cpp}`,
   `src/ui/entity/entity.h`, `src/ui/entity/entityController.cpp`, `remote-ui.pro`,
-  `test/ui/CMakeLists.txt`, `test/ui/test_media_position.cpp` (new), `CHANGELOG.md`.
+  `test/ui/CMakeLists.txt`, `test/webview/CMakeLists.txt`, `test/ui/test_media_position.cpp`
+  (new), `test/ui/test_entities.cpp`, `test/ui/test_entity_controller.cpp`, `CHANGELOG.md`.

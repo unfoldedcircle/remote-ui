@@ -137,6 +137,12 @@ class Base : public QObject {
     }
 
     /**
+     * @brief All attributes of one change from the core have been applied with updateAttribute(), the state last.
+     * For attributes that only make sense together, such as a media position and its timestamp.
+     */
+    virtual void attributesApplied() {}
+
+    /**
      * @brief A command of this entity has been answered: executed, or failed for good, after the last attempt.
      * A command that was never sent, such as a duplicate of a command still being executed, is not reported.
      * @param command the command as sent, with the entity type prefix, e.g. `number.set_value`

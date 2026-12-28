@@ -34,6 +34,11 @@ _Changes in the next release_
 - A power command (on, off, toggle, or a command with "power" in its name) is always sent once, on every button.
 
 ### Fixed
+- The playback position of a media player is right when the remote starts, reconnects, wakes up or loads the player
+  in the middle of a track: the position the player reported is advanced by the time since it was reported. Players
+  that report their position only at play, pause and seek, such as most Home Assistant players, are no longer behind,
+  and the position keeps up with the time during standby and when the remote is busy. The right position after a
+  start, reconnect or wakeup needs a core that reports the time of the position (`media_position_updated_at`).
 - Holding mute, play, enter, power or a colour button no longer toggles the device several times a second.
 - A held button is stopped when the screen closes or its release is lost, instead of leaving the device repeating.
 - A simple command on a page button or held button of a Bluetooth or integration remote is sent as `remote.send_cmd`,
