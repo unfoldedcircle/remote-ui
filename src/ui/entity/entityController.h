@@ -239,6 +239,7 @@ class EntityController : public QObject {
     /**
      * @brief Sends a repeat or the stop of a held button or touch: never suppressed as a duplicate, never sent again
      * after a wakeup, and silent when it fails.
+     * @param skipWhilePending drop a repeat while the same command of the entity is unanswered
      */
     void onHeldCommand(const QString& entityId, const QString& command, QVariantMap params, bool skipWhilePending);
 

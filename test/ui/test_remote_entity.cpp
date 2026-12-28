@@ -15,8 +15,8 @@
  * for a held key (skip on a press, search while held) would always run the single-press function first.
  * The same holds for a remote with the feature `press_and_hold`, a driver's remote that takes a held button, also for a
  * `remote.send` or `remote.send_cmd` whose only param is `command`.
- * Every other remote gets the command on the press. It repeats for the volume, d-pad direction and channel buttons
- * only, with the same repeats and the same `remote.stop_send` on the release.
+ * Every other remote gets the same tap at the release, and the same repeats and `remote.stop_send` for a command that
+ * repeats. A command that toggles, opens or selects something is sent once, at the release.
  */
 class testUiRemote : public QObject {
     Q_OBJECT
@@ -71,6 +71,8 @@ class testUiRemote : public QObject {
     void touchExcludedCommand_neverStartsAHold();
     void repeatingCommand_data();
     void repeatingCommand();
+    void bluetoothKeys_onlySomeRepeat_data();
+    void bluetoothKeys_onlySomeRepeat();
 
  private:
     static uc::ui::entity::Remote* makeRemote(QObject* parent, const QString& integrationId,
@@ -235,6 +237,7 @@ void testUiRemote::otherRemote_entityCommandSentAsConfigured() {
 
     remote->mappedButtonPressed(QStringLiteral("MENU"), cmd, params, false);
     remote->mappedButtonRepeated(QStringLiteral("MENU"));
+    QCOMPARE(takeSent(spy), QList<Sent>());
     remote->mappedButtonReleased(QStringLiteral("MENU"));
     QCOMPARE(takeSent(spy), QList<Sent>{Sent(cmd, params)});
 }
@@ -747,6 +750,92 @@ void testUiRemote::repeatingCommand() {
 
     QObject parent;
     QCOMPARE(makeRemote(&parent, QStringLiteral("hass.main"))->repeatingCommand(cmdId, params), holdCommand);
+}
+
+void testUiRemote::bluetoothKeys_onlySomeRepeat_data() {
+    QTest::addColumn<QString>("integrationId");
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<bool>("repeats");
+
+    const auto add = [](const char* integrationId, const QStringList& commands, bool repeats) {
+        for (const QString& command : commands) {
+            QTest::addRow("%s %s", integrationId, qPrintable(command))
+                << QString::fromLatin1(integrationId) << command << repeats;
+        }
+    };
+    add("uc_bt.main",
+        {"CONSUMER_VOLUME_INCREMENT",
+         "CONSUMER_VOLUME_DECREMENT",
+         "KEY_VOLUME_UP",
+         "KEY_VOLUME_DOWN",
+         "KEY_MEDIA_VOLUME_UP",
+         "KEY_MEDIA_VOLUME_DOWN",
+         "KEY_UP_ARROW",
+         "KEY_DOWN_ARROW",
+         "KEY_LEFT_ARROW",
+         "KEY_RIGHT_ARROW",
+         "CONSUMER_MENU_UP",
+         "CONSUMER_MENU_DOWN",
+         "CONSUMER_MENU_LEFT",
+         "CONSUMER_MENU_RIGHT",
+         "CONSUMER_CHANNEL_INCREMENT",
+         "CONSUMER_CHANNEL_DECREMENT",
+         "KEY_PAGE_UP",
+         "KEY_PAGE_DOWN",
+         "CONSUMER_FAST_FORWARD",
+         "CONSUMER_REWIND",
+         "KEY_BACKSPACE"},
+        true);
+    // the keys of enter, play, next, stop, home, back, menu, the colour buttons and digits, and any other one
+    add("uc_bt.main",
+        {"KEY_RETURN",
+         "KEYPAD_ENTER",
+         "CONSUMER_MENU_PICK",
+         "CONSUMER_PLAY_PAUSE",
+         "CONSUMER_PLAY",
+         "CONSUMER_SCAN_NEXT_TRACK",
+         "CONSUMER_SCAN_PREVIOUS_TRACK",
+         "CONSUMER_STOP",
+         "CONSUMER_RECORD",
+         "CONSUMER_AC_HOME",
+         "CONSUMER_AC_BACK",
+         "KEY_ESC",
+         "KEY_LEFT_GUI",
+         "CONSUMER_MENU",
+         "CONSUMER_MUTE",
+         "CONSUMER_RED_MENU_BUTTON",
+         "KEY_5",
+         "KEYPAD_5",
+         "KEY_A",
+         "SYSTEM_SLEEP",
+         "CONSUMER_POWER"},
+        false);
+    // a name that is no Bluetooth key: the rule of every other remote
+    add("uc_bt.main", {"VOLUME_UP", "VOL+"}, true);
+    add("uc_bt.main", {"HOME", "PLAY_PAUSE"}, false);
+    // an integration may use the same prefixes for names of its own
+    add("hass.main", {"KEY_VOLUP", "KEY_UP", "KEY_FF", "KEY_RETURN"}, true);
+}
+
+void testUiRemote::bluetoothKeys_onlySomeRepeat() {
+    QFETCH(QString, integrationId);
+    QFETCH(QString, command);
+    QFETCH(bool, repeats);
+
+    QObject         parent;
+    auto            remote = makeRemote(&parent, integrationId);
+    CommandRecorder spy(remote);
+    const QString   button = QStringLiteral("DPAD_MIDDLE");
+
+    remote->mappedButtonPressed(button, command, QVariantMap(), false);
+    remote->mappedButtonRepeated(button);
+    remote->mappedButtonReleased(button);
+    QCOMPARE(takeSent(spy), repeats ? (QList<Sent>{cmdRepeatOf(command), stopSend(command)})
+                                    : QList<Sent>{Sent(command, QVariantMap())});
+    // the same for a touch and for a single `remote.send_cmd`
+    QCOMPARE(
+        remote->repeatingCommand(QStringLiteral("remote.send_cmd"), QVariantMap{{QStringLiteral("command"), command}}),
+        repeats ? command : QString());
 }
 
 void testUiRemote::singleCommandOnARepeatingButton_isHeldByItsCommand_data() {

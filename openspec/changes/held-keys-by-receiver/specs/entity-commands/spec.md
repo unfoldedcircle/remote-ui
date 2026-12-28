@@ -42,7 +42,7 @@ Whether a held button or touch repeats SHALL depend on the command and its recei
 - **THEN** both send the same commands
 
 ### Requirement: Single-press commands
-A command SHALL be a single-press command by its name, in any letter case and without the prefix `media_player.`: when it contains `POWER`, `MUTE` or `TOGGLE`, starts with `APP_`, `INPUT_`, `MODE_` or `DIGIT_`, ends with `_LONG`, or is listed in "Names of single-press commands". Every other name SHALL NOT be a single-press command.
+A command SHALL be a single-press command by its name, in any letter case and without the prefix `media_player.`: when it contains `POWER`, `MUTE` or `TOGGLE`, starts with `APP_`, `INPUT_`, `MODE_` or `DIGIT_`, ends with `_LONG`, or is listed in "Names of single-press commands". Every other name SHALL NOT be a single-press command. The Bluetooth key names of the core's own Bluetooth remotes follow "Bluetooth keys that repeat" instead.
 
 #### Scenario: Name pattern
 - **WHEN** the user holds a button mapped to the simple command "VOL_MUTE" of a remote without the feature `press_and_hold`
@@ -58,6 +58,28 @@ These names SHALL be single-press commands: `PLAY_PAUSE`, `PLAY`, `PAUSE`, `STOP
 #### Scenario: Same name, same behaviour
 - **WHEN** the user holds a button mapped to the simple command "PLAY_PAUSE" and one mapped to `media_player.play_pause`, both of a media player without the feature `press_and_hold`
 - **THEN** each command is sent once, at the release
+
+### Requirement: Bluetooth keys that repeat
+A command of a Bluetooth remote of the core (integration `uc_bt.main`) whose name starts with `KEY_`, `KEYPAD_`, `CONSUMER_` or `SYSTEM_` SHALL be a single-press command, unless it is listed in "Names of Bluetooth keys that repeat". The remotes of integrations SHALL NOT be affected: they use such prefixes for names of their own.
+
+#### Scenario: Enter key of a Bluetooth remote
+- **WHEN** the user holds DPAD_MIDDLE mapped to "KEY_RETURN" of a Bluetooth remote
+- **THEN** "KEY_RETURN" is sent once, at the release
+
+#### Scenario: Volume of a Bluetooth remote
+- **WHEN** the user holds VOLUME_UP mapped to "CONSUMER_VOLUME_INCREMENT" of a Bluetooth remote
+- **THEN** it repeats
+
+#### Scenario: Same prefix in an integration
+- **WHEN** the user holds VOLUME_UP mapped to the simple command "KEY_VOLUP" of an integration's remote without the feature `press_and_hold`
+- **THEN** it repeats
+
+### Requirement: Names of Bluetooth keys that repeat
+These Bluetooth keys SHALL repeat: `CONSUMER_VOLUME_` and `CONSUMER_CHANNEL_` with `INCREMENT` and `DECREMENT`, `KEY_VOLUME_`, `KEY_MEDIA_VOLUME_` and `KEY_PAGE_` with `UP` and `DOWN`, `KEY_UP_ARROW`, `KEY_DOWN_ARROW`, `KEY_LEFT_ARROW`, `KEY_RIGHT_ARROW`, `CONSUMER_MENU_` with `UP`, `DOWN`, `LEFT` and `RIGHT`, `CONSUMER_FAST_FORWARD`, `CONSUMER_REWIND` and `KEY_BACKSPACE`.
+
+#### Scenario: Arrow key
+- **WHEN** the user holds DPAD_DOWN mapped to "KEY_DOWN_ARROW" of a Bluetooth remote
+- **THEN** it repeats
 
 ### Requirement: Buttons that repeat for other entities
 An entity that is neither a remote nor a media player SHALL get the command on the press. It SHALL repeat for VOLUME_UP/DOWN, DPAD_UP/DOWN/LEFT/RIGHT and CHANNEL_UP/DOWN only; every other button SHALL send its command once per press.

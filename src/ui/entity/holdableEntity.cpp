@@ -11,12 +11,10 @@ namespace uc {
 namespace ui {
 namespace entity {
 
-namespace {
-
 /// true if repeating the command is no use to an entity that takes every repeat as one more press: it would toggle the
 /// device, open and close a menu, or run into the double press of e.g. HOME. The rule goes by the name, the same for an
 /// entity command and a simple command. The documentation of the Core-API lists these names: keep both in step.
-bool isSinglePressCommand(const QString &command) {
+bool HoldableEntity::isSinglePressCommand(const QString &command) const {
     static const QSet<QString> kNames{
         // playback
         QStringLiteral("PLAY_PAUSE"), QStringLiteral("PLAY"), QStringLiteral("PAUSE"), QStringLiteral("STOP"),
@@ -43,8 +41,6 @@ bool isSinglePressCommand(const QString &command) {
            name.startsWith(QLatin1String("INPUT_")) || name.startsWith(QLatin1String("MODE_")) ||
            name.startsWith(QLatin1String("DIGIT_")) || name.endsWith(QLatin1String("_LONG"));
 }
-
-}  // namespace
 
 HoldableEntity::HoldableEntity(const QString &id, QVariantMap nameI18n, const QString &language, const QString &icon,
                                const QString &area, Type type, bool enabled, QVariantMap attributes,

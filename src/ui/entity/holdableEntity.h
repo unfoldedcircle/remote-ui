@@ -141,6 +141,8 @@ class HoldableEntity : public Base {
     /// true if the entity knows a held button from repeated presses: the only place that asks for `press_and_hold`
     virtual bool      takesHold() = 0;
     virtual PressForm pressForm(const QString &button, const QString &cmdId, const QVariantMap &params);
+    /// true if an entity without the feature `press_and_hold` gets a held command only once
+    virtual bool isSinglePressCommand(const QString &command) const;
     /// true if a repeat waits for the answer to the previous command, so that a slow device doesn't run on afterwards
     virtual bool repeatsWaitForAnswer() { return false; }
     /// the repeat of a held command, a result of holdCommand()

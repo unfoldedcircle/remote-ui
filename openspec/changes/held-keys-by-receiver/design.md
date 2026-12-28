@@ -47,6 +47,10 @@ switcher.
 
 - *Alternative: a list of the commands that repeat.* No simple command of an integration would repeat.
 
+The core's Bluetooth remotes are the exception. Their commands are Bluetooth key names such as `KEY_RETURN`,
+a fixed set of over 300 of which few make sense to repeat, so here the list names the keys that do
+(`Remote::isSinglePressCommand`). It is limited to `uc_bt.main`: integrations use names such as `KEY_VOLUP`.
+
 The IR remote keeps its behaviour, also the entity commands on the press (`Remote::pressForm`).
 
 ### D1b - A media player's repeats wait for the answer

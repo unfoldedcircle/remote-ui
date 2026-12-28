@@ -39,6 +39,7 @@
 - [x] 4.3 Tests, `CHANGELOG.md`, `docs/key-navigation.md`.
 - [x] 4.4 The tables and the single-press commands in the entity documentation of core-api.
 - [x] 4.5 `platform-constraints`: "Input-to-command latency" by the repeat mode.
+- [x] 4.6 `Remote::isSinglePressCommand`: the keys of a Bluetooth remote that repeat (D1a).
 
 ## 5. Follow-up
 

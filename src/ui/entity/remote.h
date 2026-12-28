@@ -118,6 +118,8 @@ class Remote : public HoldableEntity {
     bool takesHold() override { return hasFeature(RemoteFeatures::Press_and_hold) || isIrRemote(); }
     // an IR remote gets an entity command, such as a sequence, at the press, and again while a repeating button is held
     PressForm pressForm(const QString &button, const QString &cmdId, const QVariantMap &params) override;
+    // a Bluetooth remote names its commands by the Bluetooth key codes
+    bool      isSinglePressCommand(const QString &command) const override;
     Command   heldRepeat(const QString &command) override;
     QString   stopCommand() const override { return QStringLiteral("remote.stop_send"); }
 
