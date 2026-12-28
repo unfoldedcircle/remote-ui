@@ -60,6 +60,8 @@ None.
 - `activities`: the button mapping, the page items and the activity bar by the common rule.
 - `pages`: held keys of the activity bar.
 - `key-navigation`: the repeat fallback of `pressed` on a control screen and on the activity bar.
+- `platform-constraints`: "Input-to-command latency" counts from the release for a command that is
+  sent at the release, depending on how the button repeats. The target of 20 ms is unchanged.
 
 ## Impact
 
