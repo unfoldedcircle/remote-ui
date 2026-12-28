@@ -41,6 +41,9 @@ _Changes in the next release_
   ([#135](https://github.com/unfoldedcircle/remote-ui/issues/135)).
 - A configured `remote.send` command with a repeat count is no longer sent twice on a double tap, is sent again after a
   wakeup like any other command, and shows a failure.
+- The unit an integration defines for a sensor (option `custom_unit`) is also shown on the entity tile and on the
+  sensor's screen, not only on activity pages. A unit that is reported with the value takes precedence on activity
+  pages too.
 
 ---
 

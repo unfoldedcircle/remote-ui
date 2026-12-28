@@ -49,6 +49,9 @@ class testSensorEntity : public QObject {
     void duration_unitFollowsTheValue();
     void duration_decimalsRoundBeforeFormatting();
     void duration_ignoresCustomUnit();
+    void unit_data();
+    void unit();
+    void unit_customUnitIsShownInTheStateInfo();
     void timestamp_followsDateTimeFormat();
     void timestamp_invalidValueIsShownAsReported();
     void date_isShownInTheLanguageFormat();
@@ -421,6 +424,58 @@ void testSensorEntity::duration_ignoresCustomUnit() {
     auto sensor = makeSensor(&parent, options, QStringLiteral("duration"));
 
     QCOMPARE(sensor->getCustomUnit(), QString());
+}
+
+void testSensorEntity::unit_data() {
+    QTest::addColumn<QString>("deviceClass");
+    QTest::addColumn<QString>("customUnit");
+    QTest::addColumn<QVariant>("reportedUnit");
+    QTest::addColumn<QString>("expected");
+
+    QTest::newRow("default") << "power" << "" << QVariant() << "W";
+    QTest::newRow("custom unit replaces the default") << "power" << "MW" << QVariant() << "MW";
+    QTest::newRow("reported unit replaces the default") << "power" << "" << QVariant("kW") << "kW";
+    QTest::newRow("reported unit wins over the custom unit") << "power" << "MW" << QVariant("kW") << "kW";
+    QTest::newRow("empty reported unit counts as none") << "power" << "MW" << QVariant("") << "MW";
+    QTest::newRow("empty reported unit: default") << "power" << "" << QVariant("") << "W";
+    QTest::newRow("custom class") << "custom" << "kHz" << QVariant() << "kHz";
+    QTest::newRow("custom class without a unit") << "custom" << "" << QVariant() << "";
+    QTest::newRow("binary class has no unit") << "binary" << "x" << QVariant("door") << "";
+    QTest::newRow("date has no unit") << "date" << "x" << QVariant() << "";
+    QTest::newRow("duration ignores the custom unit") << "duration" << "hours" << QVariant() << "s";
+}
+
+/**
+ * @see https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_sensor.md#attributes
+ */
+void testSensorEntity::unit() {
+    QFETCH(QString, deviceClass);
+    QFETCH(QString, customUnit);
+    QFETCH(QVariant, reportedUnit);
+    QFETCH(QString, expected);
+
+    QObject     parent;
+    QVariantMap options;
+    if (!customUnit.isEmpty()) {
+        options.insert(QStringLiteral("custom_unit"), customUnit);
+    }
+    auto sensor = makeSensor(&parent, options, deviceClass);
+    if (reportedUnit.isValid()) {
+        sensor->updateAttribute(QStringLiteral("unit"), reportedUnit);
+    }
+
+    QCOMPARE(sensor->getUnit(), expected);
+}
+
+void testSensorEntity::unit_customUnitIsShownInTheStateInfo() {
+    QObject parent;
+    auto    sensor =
+        makeSensor(&parent, {{QStringLiteral("custom_unit"), QStringLiteral("kHz")}}, QStringLiteral("custom"));
+    sensor->updateAttribute(QStringLiteral("value"), 48);
+    QCOMPARE(sensor->getStateInfo(), QStringLiteral("48 kHz"));
+
+    sensor->updateOptions(QVariantMap{{QStringLiteral("custom_unit"), QStringLiteral("Hz")}});
+    QCOMPARE(sensor->getStateInfo(), QStringLiteral("48 Hz"));
 }
 
 void testSensorEntity::timestamp_followsDateTimeFormat() {

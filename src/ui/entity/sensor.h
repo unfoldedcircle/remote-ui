@@ -342,8 +342,9 @@ class Sensor : public Base {
     // in d, h or min are formatted as date, time or time span; a value that is not in their format is shown as any
     // other value.
     QString getValue();
-    // The unit to show after the value: empty for a duration that is shown as a time span, which names its units.
-    QString getUnit() { return timeSpan().isEmpty() ? m_unit : QString(); }
+    // The unit to show after the value: the reported unit, else the custom_unit option, else the default unit of the
+    // device class. Empty for a duration that is shown as a time span, which names its units.
+    QString getUnit() { return timeSpan().isEmpty() ? sensorUnit() : QString(); }
 
     // options
     QString getCustomLabel() { return m_customLabel; }
@@ -378,9 +379,14 @@ class Sensor : public Base {
  private:
     // The duration as time span, empty if the sensor is not a duration or the value is not shown as a time span.
     QString timeSpan() const;
+    // The unit the value is measured in.
+    QString sensorUnit() const;
 
     QVariant m_value;
-    QString  m_unit;
+    // reported with the value, empty if not reported
+    QString m_unit;
+    // of the device class
+    QString m_defaultUnit;
 
     // format of a timestamp and a date
     QLocale   m_locale;

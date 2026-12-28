@@ -56,11 +56,7 @@ Item {
             return;
         }
 
-        if (entityObj.customUnit !== "") {
-            sensorValueText.text = entityObj.value + " "  + (sensorWidget.showUnit ? entityObj.customUnit : "");
-        } else {
-            sensorValueText.text = entityObj.value + " "  + (sensorWidget.showUnit ? entityObj.unit : "");
-        }
+        sensorValueText.text = entityObj.value + " "  + (sensorWidget.showUnit ? entityObj.unit : "");
     }
 
     ColumnLayout {
