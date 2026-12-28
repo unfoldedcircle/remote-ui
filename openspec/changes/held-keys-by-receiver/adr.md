@@ -5,6 +5,7 @@
 - Date: 2026-12-24
 - Reviewer: Markus Zehnder (drafted with Claude Code)
 - Change: held-keys-by-receiver
+- Extended on 2026-12-28 by "Repeats by the command" (tasks.md 4), which adds no ADR
 
 ## In-Force ADR Context Reviewed
 

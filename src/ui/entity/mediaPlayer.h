@@ -471,7 +471,8 @@ class MediaPlayer : public HoldableEntity {
  protected:
     // an entity command or a simple command without params that is no power command
     QString holdCommand(const QString &cmdId, const QVariantMap &params) const override;
-    bool    takesTapOrHold() override { return hasFeature(MediaPlayerFeatures::Press_and_hold); }
+    bool    takesHold() override { return hasFeature(MediaPlayerFeatures::Press_and_hold); }
+    bool    repeatsWaitForAnswer() override { return !takesHold(); }
     Command heldRepeat(const QString &command) override;
     QString stopCommand() const override { return QStringLiteral("media_player.stop_send"); }
 

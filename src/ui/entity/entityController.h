@@ -240,7 +240,7 @@ class EntityController : public QObject {
      * @brief Sends a repeat or the stop of a held button or touch: never suppressed as a duplicate, never sent again
      * after a wakeup, and silent when it fails.
      */
-    void onHeldCommand(const QString& entityId, const QString& command, QVariantMap params);
+    void onHeldCommand(const QString& entityId, const QString& command, QVariantMap params, bool skipWhilePending);
 
     void onLanguageChanged(QString language);
     void onUnitSystemChanged(Config::UnitSystems unitSystem);
@@ -297,6 +297,8 @@ class EntityController : public QObject {
     };
 
     void executeCommand(const QString& entityId, const QString& command, const QVariantMap& params, bool heldPress);
+    // true if the entity has not answered a command with this cmd_id yet, whatever its params
+    bool isCommandPending(const QString& entityId, const QString& command) const;
 
     QHash<QString, pendingCommand> m_pendingCommands;
     quint64                        m_commandEpoch = 0;

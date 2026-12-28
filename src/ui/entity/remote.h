@@ -115,11 +115,11 @@ class Remote : public HoldableEntity {
     // a simple command, or the `command` of a `remote.send` or `remote.send_cmd` that has no other params
     QString holdCommand(const QString &cmdId, const QVariantMap &params) const override;
     // a remote with the feature `press_and_hold`, and an IR remote, which doesn't announce it
-    bool takesTapOrHold() override { return hasFeature(RemoteFeatures::Press_and_hold) || isIrRemote(); }
-    // of an IR remote only a simple command
-    bool    isTapOrHold(const QString &cmdId, const QVariantMap &params) override;
-    Command heldRepeat(const QString &command) override;
-    QString stopCommand() const override { return QStringLiteral("remote.stop_send"); }
+    bool takesHold() override { return hasFeature(RemoteFeatures::Press_and_hold) || isIrRemote(); }
+    // an IR remote gets an entity command, such as a sequence, at the press, and again while a repeating button is held
+    PressForm pressForm(const QString &button, const QString &cmdId, const QVariantMap &params) override;
+    Command   heldRepeat(const QString &command) override;
+    QString   stopCommand() const override { return QStringLiteral("remote.stop_send"); }
 
  private:
     static bool isSimpleCommand(const QString &cmdId);

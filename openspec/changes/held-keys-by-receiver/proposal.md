@@ -25,10 +25,16 @@ A further step to native key repeat ([#69](https://github.com/unfoldedcircle/rem
 ## What Changes
 
 - **The receiving entity decides**, on every screen, what the press, the auto-repeats and the release
-  send. A remote or media player with `press_and_hold` and an IR remote take a tap or a hold; every
-  other receiver gets the command on the press.
-- **Only eight buttons repeat** for a receiver without hold support: volume, D-pad directions and
-  channel. Every other button sends its command once per press.
+  send. A remote or media player gets nothing on the press: a tap is sent at the release, a hold as
+  repeats and a stop.
+- **The command decides what repeats**, not the button, the same for a physical button and a touch. A
+  remote or media player with `press_and_hold`, and an IR remote, can hold every command except a power
+  command. For the others a repeat is one more press, so a command that toggles, opens or selects
+  something is sent once.
+- **A slow media player isn't flooded**: without `press_and_hold`, a repeat is dropped while the previous
+  command is unanswered.
+- **Other entity types** repeat for eight buttons only: volume, D-pad directions and channel.
+- **An IR remote is unchanged**: it gets an entity command, e.g. a sequence, on the press as before.
 - **`press` and `stop_send` for every remote and media player** that repeats a held command, with or
   without the feature. A tap sends no stop.
 - **A hold always ends**, also when the screen closes or the release is lost.

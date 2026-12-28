@@ -25,11 +25,15 @@ On the detail screen VOLUME_UP/VOLUME_DOWN SHALL send `volume_up`/`volume_down` 
 
 #### Scenario: Held key without press_and_hold
 - **WHEN** the user holds DPAD_DOWN on the detail screen of a media player with the feature `dpad` and without `press_and_hold`
-- **THEN** `media_player.cursor_down` is sent on the press, `media_player.cursor_down {press: true}` per auto-repeat and `media_player.stop_send {command: "media_player.cursor_down"}` on release
+- **THEN** nothing is sent on the press, `media_player.cursor_down {press: true}` per auto-repeat and `media_player.stop_send {command: "media_player.cursor_down"}` on release
 
 #### Scenario: Held MUTE
 - **WHEN** the user holds MUTE on the detail screen
-- **THEN** a media player without `press_and_hold` gets `media_player.mute_toggle` once on the press, and one with it gets `media_player.mute_toggle {press: true}` per auto-repeat and the stop command on release
+- **THEN** a media player without `press_and_hold` gets `media_player.mute_toggle` once at the release, and one with it gets `media_player.mute_toggle {press: true}` per auto-repeat and the stop command on release
+
+#### Scenario: Held NEXT
+- **WHEN** the user holds NEXT on the detail screen of a media player without `press_and_hold`
+- **THEN** `media_player.fast_forward` repeats if the player has the `fast_forward` feature, otherwise `media_player.next` is sent once at the release
 
 ### Requirement: Media browser opening and navigation
 The browse button (or a long press on the media widget artwork of an activity page) SHALL open the media browser as a popup sliding up over 300 ms and request `browse_media` for the root with `paging` {limit 20, page 1}. The header SHALL read "Browse" at the root and the container title deeper, with a ✕ at the root and ← deeper. Tapping an item with `can_browse` SHALL push a new level and request `browse_media` with the item's `media_id` and `media_type` and `paging` {limit 20, page 1}; an item with `can_play` but not `can_browse` SHALL be played. BACK SHALL hide the keyboard if it is up, else leave search mode, else go one level up, else close the browser; HOME SHALL close it. DPAD_UP/DOWN SHALL move the selection, DPAD_MIDDLE SHALL open or play the selected item. PLAY SHALL send `play_pause` and VOLUME_UP/DOWN SHALL send `volume_up/down` and show the volume overlay while the browser is open; held, they SHALL behave as on the detail screen, and closing the browser SHALL end the hold.

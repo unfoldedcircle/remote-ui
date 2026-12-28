@@ -25,7 +25,7 @@ The activity's `button_mapping` SHALL be applied while its screen is open. A `sh
 
 #### Scenario: Held button on a media player without press_and_hold
 - **WHEN** the user holds DPAD_UP mapped to `media_player.cursor_up` of a media player without the feature `press_and_hold`
-- **THEN** `media_player.cursor_up` is sent on the press, `media_player.cursor_up {press: true}` per auto-repeat and `media_player.stop_send {command: "media_player.cursor_up"}` on release
+- **THEN** nothing is sent on the press, `media_player.cursor_up {press: true}` per auto-repeat that is not dropped while the previous command is pending, and `media_player.stop_send {command: "media_player.cursor_up"}` on release
 
 #### Scenario: Held button that doesn't repeat
 - **WHEN** the user holds DPAD_MIDDLE mapped to `light.toggle`
@@ -44,7 +44,7 @@ The activity's `button_mapping` SHALL be applied while its screen is open. A `sh
 - **THEN** nothing is sent, and BACK or HOME closes the activity screen
 
 ### Requirement: Holding a page button of a remote
-A text or icon item of an activity page whose command goes to a remote entity SHALL behave on a long touch like the remote's own page buttons ("Holding a page button", "Cancelled page button touch", "Page button commands that don't repeat" and "A touch hold always ends" in `remote-entity`). A text or icon item whose command goes to a media player, has no `params` and is not a power command (see `entity-commands`) SHALL, on a long touch, send its command with `press` = true 600 ms after the touch-down and every 150 ms after, and `media_player.stop_send` with `command` = cmd_id when the finger is lifted; a hold SHALL end at the latest after 30 s, and when the touch is cancelled or touch input is discarded. A short touch SHALL send the command once at the release. Items of other entities SHALL send their command once, at the release.
+A text or icon item of an activity page whose command goes to a remote entity SHALL behave on a long touch like the remote's own page buttons ("Holding a page button", "Cancelled page button touch", "Page button commands that don't repeat" and "A touch hold always ends" in `remote-entity`). A text or icon item whose command goes to a media player, and repeats for that media player (see "Commands that repeat" in `entity-commands`) SHALL, on a long touch, send its command with `press` = true 600 ms after the touch-down and every 150 ms after, and `media_player.stop_send` with `command` = cmd_id when the finger is lifted; a hold SHALL end at the latest after 30 s, and when the touch is cancelled or touch input is discarded. A short touch SHALL send the command once at the release. Items of other entities SHALL send their command once, at the release.
 
 #### Scenario: Volume button of an IR remote held
 - **WHEN** the user keeps the finger on an activity item that sends the simple command "VOLUME_UP" to an IR remote for 1 s
@@ -53,6 +53,10 @@ A text or icon item of an activity page whose command goes to a remote entity SH
 #### Scenario: Item of a media player held
 - **WHEN** the user keeps the finger on an activity item that sends `media_player.volume_up` to a media player, with or without the feature `press_and_hold`, for 1 s
 - **THEN** `media_player.volume_up {press: true}` is sent at 600 ms and every 150 ms after, and `media_player.stop_send {command: "media_player.volume_up"}` when the finger is lifted, and no command without `press`
+
+#### Scenario: Mute item of a media player held
+- **WHEN** the user keeps the finger on an activity item that sends `media_player.mute_toggle` to a media player without the feature `press_and_hold` for 1 s
+- **THEN** `media_player.mute_toggle` is sent once, at the release
 
 #### Scenario: Short touch on a remote item
 - **WHEN** the user touches an activity item that sends the simple command "MENU" to a remote and lifts the finger after 200 ms

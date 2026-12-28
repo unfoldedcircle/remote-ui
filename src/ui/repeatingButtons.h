@@ -10,8 +10,11 @@ namespace uc {
 namespace ui {
 
 /**
- * @brief true if a held physical button repeats a command its receiver does not hold: volume, the d-pad directions
- * and channel. Every other button sends such a command once per press, on every screen.
+ * @brief true if a held physical button repeats a command that its receiver has no rule for: volume, the d-pad
+ * directions and channel. Every other button sends such a command once per press, on every screen.
+ *
+ * Remotes and media players decide by the command instead (HoldableEntity::repeatingCommand()), except for the entity
+ * commands of an IR remote.
  * @param button the button name, e.g. "VOLUME_UP"
  */
 inline bool isRepeatingButton(const QString &button) {

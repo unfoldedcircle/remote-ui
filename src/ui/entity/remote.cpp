@@ -5,6 +5,7 @@
 
 #include "../../logging.h"
 #include "../../util.h"
+#include "../repeatingButtons.h"
 
 namespace uc {
 namespace ui {
@@ -93,9 +94,11 @@ QString Remote::holdCommand(const QString &cmdId, const QVariantMap &params) con
     return command.trimmed().isEmpty() ? QString() : command;
 }
 
-bool Remote::isTapOrHold(const QString &cmdId, const QVariantMap &params) {
-    return HoldableEntity::isTapOrHold(cmdId, params) &&
-           (hasFeature(RemoteFeatures::Press_and_hold) || isSimpleCommand(cmdId));
+HoldableEntity::PressForm Remote::pressForm(const QString &button, const QString &cmdId, const QVariantMap &params) {
+    if (isIrRemote() && !isSimpleCommand(cmdId) && !isPowerCommand(cmdId, params)) {
+        return PressForm{false, isRepeatingButton(button)};
+    }
+    return HoldableEntity::pressForm(button, cmdId, params);
 }
 
 HoldableEntity::Command Remote::heldRepeat(const QString &command) {
