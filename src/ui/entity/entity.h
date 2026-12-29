@@ -31,6 +31,9 @@ class Base : public QObject {
     Q_PROPERTY(bool enabled READ isEnabled NOTIFY entityEnabledChanged)
     Q_PROPERTY(QString integrationId READ getIntegration CONSTANT)
     Q_PROPERTY(bool commandInProgress READ getCommandInProgress NOTIFY commandInProgressChanged)
+    // The features can change at any time, for example with the content a media player plays. A QML binding reads this
+    // property to follow them: hasFeature() and the like are functions, a binding that calls one is not updated.
+    Q_PROPERTY(QVariantList features READ getFeatures NOTIFY featuresChanged)
 
  public:
     enum Type {
@@ -74,6 +77,7 @@ class Base : public QObject {
     Q_INVOKABLE QString getDeviceClass() { return m_deviceClass; }
     bool                isEnabled() { return m_enabled; }
     bool                getCommandInProgress() { return m_commandInProgress; }
+    QVariantList        getFeatures() const { return QVariantList(m_features.cbegin(), m_features.cend()); }
 
     void setCommandInProgress(bool value) {
         if (m_commandInProgress == value) {

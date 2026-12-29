@@ -55,6 +55,9 @@ _Changes in the next release_
 - The unit an integration defines for a sensor (option `custom_unit`) is also shown on the entity tile and on the
   sensor's screen, not only on activity pages. A unit that is reported with the value takes precedence on activity
   pages too.
+- The shuffle, repeat, browse and sources buttons and the seek bar of a media player follow the features of the player
+  while an activity page or the media player's screen is open, for example when the content changes from an album to a
+  radio station. They were updated only when the page or screen was opened again.
 
 ---
 

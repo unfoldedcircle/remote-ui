@@ -666,6 +666,42 @@ target_link_libraries(testNumberWidget
     Qt5::Test
     )
 
+# The real media widget and media player screens with a real entity::MediaPlayer (offscreen platform)
+add_executable (testMediaPlayerControls
+    "test_media_player_controls.cpp"
+    "../../resources/qrc/main.qrc"
+    # the spinner of the screen title (loader_small.png)
+    "../../resources/qrc/images.qrc"
+    "../../src/ui/colors.cpp"
+    "../../src/ui/inputController.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    # header only: contains the Q_OBJECT / Q_GADGET classes moc has to process
+    "../../src/ui/fonts.h"
+    "../../src/core/enums.h"
+    "../../src/hardware/hardwareModel.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testMediaPlayerControls
+         COMMAND testMediaPlayerControls)
+
+target_link_libraries(testMediaPlayerControls
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::Test
+    )
+
 # The colour tokens of the design system: values, the old names as aliases and the contrast pairs.
 add_executable (testDesignTokens
     "test_design_tokens.cpp"
