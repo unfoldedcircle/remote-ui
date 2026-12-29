@@ -58,6 +58,11 @@ _Changes in the next release_
 - The shuffle, repeat, browse and sources buttons and the seek bar of a media player follow the features of the player
   while an activity page or the media player's screen is open, for example when the content changes from an album to a
   radio station. They were updated only when the page or screen was opened again.
+- The media browser leaves a search when the media player no longer supports searching, instead of sending further
+  searches the player can't answer.
+- The media browser of a media player that can be searched but not browsed opens with the search. It requested the
+  content to browse, which such a player doesn't support. Leaving the search closes the browser.
+- The media browser shows the search results also when the coverflow is on (setting "Coverflow in media browser").
 
 ---
 

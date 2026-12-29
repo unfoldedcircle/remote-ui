@@ -6,6 +6,9 @@
 - [x] 1.3 `MediaComponent.qml`, `MediaBrowser.qml` and the media player screens: bind to `features`.
 - [x] 1.4 `CHANGELOG.md`.
 
+- [x] 1.5 `MediaBrowser.qml`: end the search with `search_media`, open in search mode without `browse_media`,
+      show the results as a list with the coverflow on; cases in `testMediaPlayerControls` that fail before.
+
 ## 2. Verification
 
 - [x] 2.1 `make test`, `./cpplint.sh`, `./design-check.sh`, desktop build.

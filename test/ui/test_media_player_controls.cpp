@@ -3,6 +3,7 @@
 
 // The controls of the real media widget (MediaComponent.qml) and the real media player screens (deviceclass/*.qml)
 // with a real entity::MediaPlayer and stubs for the rest: they follow the features of the entity while they are shown.
+// So does the search of the real media browser (MediaBrowser.qml).
 //
 // Regression: a player that gained or lost shuffle and repeat with the content it plays (an album, then a radio
 // station) kept the buttons of the moment the widget or screen was created, until it was opened again.
@@ -34,6 +35,7 @@ using uc::ui::entity::MediaPlayerStates;
 namespace {
 
 const char kWidget[] = "qrc:/components/entities/activity/MediaComponent.qml";
+const char kBrowser[] = "qrc:/components/entities/media_player/MediaBrowser.qml";
 
 // The `ui` context property as far as the widget and the screens use it (uiController.h)
 class UiStub : public QObject {
@@ -68,6 +70,43 @@ class HapticStub : public QObject {
     Q_INVOKABLE void play(int) {}
 };
 
+// `keyboard` (main.qml)
+class KeyboardStub : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool active MEMBER m_active NOTIFY activeChanged)
+
+ public:
+    Q_INVOKABLE void show() {
+        m_active = true;
+        emit activeChanged();
+        emit opened();
+    }
+    Q_INVOKABLE void hide() {
+        if (m_active) {
+            m_active = false;
+            emit activeChanged();
+            emit closed();
+        }
+    }
+    bool active() const { return m_active; }
+
+ signals:
+    void activeChanged();
+    void opened();
+    void closed();
+
+ private:
+    bool m_active = false;
+};
+
+// `loading` (main.qml)
+class LoadingStub : public QObject {
+    Q_OBJECT
+ public:
+    Q_INVOKABLE void start() {}
+    Q_INVOKABLE void stop() {}
+};
+
 // Entity.Controller: the widget gets its entity by the id
 class EntityControllerStub : public QObject {
     Q_OBJECT
@@ -89,10 +128,14 @@ QObject* singleton(QQmlEngine*, QJSEngine*) {
     return new T;
 }
 
+// the setting "Coverflow in media browser" of the current test
+bool s_coverflow = false;
+
 // the settings and device information the screens read
 QObject* values(QQmlEngine*, QJSEngine*) {
     auto* map = new QQmlPropertyMap;
     map->insert(QStringLiteral("shrinkPausedArtwork"), false);
+    map->insert(QStringLiteral("mediaCoverflowDefault"), s_coverflow);
     map->insert(QStringLiteral("showBatteryEveryWhere"), false);
     map->insert(QStringLiteral("showBatteryPercentage"), false);
     map->insert(QStringLiteral("modelNumber"), QStringLiteral("DEV"));
@@ -120,6 +163,11 @@ class testMediaPlayerControls : public QObject {
     void progressFollowsTheFeatures();
     void widgetRowFollowsTheFeatures();
 
+    void searchEndsWithTheFeature();
+    void searchAndBrowseEndTogether();
+    void playerWithoutBrowsing_data();
+    void playerWithoutBrowsing();
+
  private:
     static void addViews();
     // the features as the core reports them in an entity_change event
@@ -132,10 +180,25 @@ class testMediaPlayerControls : public QObject {
     static QStringList buttons(QQuickItem* view);
     static QQuickItem* progressSlider(QQuickItem* view);
 
+    // the media browser, opened in the window
+    QObject* openBrowser();
+    // all items of the media browser
+    static QList<QQuickItem*> browserItems(QObject* browser);
+    static QQuickItem*        searchInput(QObject* browser);
+    // whether the media browser shows a text, for example the title of an item
+    static bool showsText(QObject* browser, const QString& text);
+    // a tap on the button at the right of the header: the magnifier, or the ✕ of a running search
+    void             tapSearchButton(QObject* browser);
+    void             pressBack() { emit input() -> keyPressedFor(input()->activeItem(), QStringLiteral("BACK")); }
+    void             releaseBack() { emit input() -> keyReleasedFor(input()->activeItem(), QStringLiteral("BACK")); }
+    InputController* input() { return qobject_cast<InputController*>(ui.inputController()); }
+
     QQmlEngine*   engine = nullptr;
     QQuickWindow* window = nullptr;
     UiStub        ui;
     ResourceStub  resource;
+    KeyboardStub  keyboard;
+    LoadingStub   loading;
     Colors        colors;
     Fonts         fonts;
     MediaPlayer*  player = nullptr;
@@ -178,6 +241,8 @@ void testMediaPlayerControls::init() {
     engine->rootContext()->setContextProperty("colors", &colors);
     engine->rootContext()->setContextProperty("fonts", &fonts);
     engine->rootContext()->setContextProperty("resource", &resource);
+    engine->rootContext()->setContextProperty("keyboard", &keyboard);
+    engine->rootContext()->setContextProperty("loading", &loading);
 
     window = new QQuickWindow;
     window->resize(480, 850);
@@ -193,6 +258,8 @@ void testMediaPlayerControls::cleanup() {
     EntityControllerStub::s_entity = nullptr;
     delete player;
     player = nullptr;
+    keyboard.hide();
+    s_coverflow = false;
 }
 
 QQuickItem* testMediaPlayerControls::createView(const QString& url) {
@@ -331,6 +398,160 @@ void testMediaPlayerControls::widgetRowFollowsTheFeatures() {
 
     setFeatures({QStringLiteral("Repeat")});
     QCOMPARE(view->property("controlsContainerHeight").toInt(), 80);
+}
+
+QObject* testMediaPlayerControls::openBrowser() {
+    QQmlComponent component(engine, QUrl(QString::fromLatin1(kBrowser)));
+    QObject*      browser = component.createWithInitialProperties(
+        QVariantMap{{QStringLiteral("parent"), QVariant::fromValue(window->contentItem())},
+                         {QStringLiteral("entityObj"), QVariant::fromValue<QObject*>(player)}});
+    if (!browser) {
+        qWarning() << component.errors();
+        return nullptr;
+    }
+    QMetaObject::invokeMethod(browser, "open");
+    return browser;
+}
+
+QList<QQuickItem*> testMediaPlayerControls::browserItems(QObject* browser) {
+    return items(browser->property("contentItem").value<QQuickItem*>());
+}
+
+QQuickItem* testMediaPlayerControls::searchInput(QObject* browser) {
+    for (QQuickItem* item : browserItems(browser)) {
+        if (item->inherits("QQuickTextField")) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
+bool testMediaPlayerControls::showsText(QObject* browser, const QString& text) {
+    for (QQuickItem* item : browserItems(browser)) {
+        if (item->isVisible() && item->property("text").toString() == text) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void testMediaPlayerControls::tapSearchButton(QObject* browser) {
+    for (QQuickItem* item : browserItems(browser)) {
+        const QString icon = item->property("icon").toString();
+        if (item->isVisible() && item->mapToScene(QPointF(0, 0)).x() > 400 &&
+            (icon == QLatin1String("uc:magnifying-glass") || icon == QLatin1String("uc:xmark"))) {
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+            return;
+        }
+    }
+    QFAIL("no search button");
+}
+
+// Regression: the ✕ disappeared with search_media, but the browser stayed in search mode and sent what was typed
+void testMediaPlayerControls::searchEndsWithTheFeature() {
+    setFeatures({QStringLiteral("Browse_media"), QStringLiteral("Search_media")});
+    QSignalSpy browseSpy(player, &MediaPlayer::browseMediaRequested);
+    QSignalSpy searchSpy(player, &MediaPlayer::searchMediaRequested);
+
+    QScopedPointer<QObject> browser(openBrowser());
+    QVERIFY(browser);
+    QTRY_VERIFY(browser->property("opened").toBool());
+    QCOMPARE(browseSpy.count(), 1);
+    QVERIFY(!browser->property("searchMode").toBool());
+
+    tapSearchButton(browser.data());
+    QVERIFY(browser->property("searchMode").toBool());
+    QVERIFY(keyboard.active());
+    searchInput(browser.data())->setProperty("text", QStringLiteral("beat"));
+    QTRY_COMPARE(searchSpy.count(), 1);
+
+    // features that still contain search_media don't disturb the search
+    setFeatures({QStringLiteral("Browse_media"), QStringLiteral("Search_media"), QStringLiteral("Shuffle")});
+    QVERIFY(browser->property("searchMode").toBool());
+
+    // the term is changed, and the feature is gone before it is sent
+    searchInput(browser.data())->setProperty("text", QStringLiteral("beatles"));
+    setFeatures({QStringLiteral("Browse_media")});
+    QVERIFY(!browser->property("searchMode").toBool());
+    QVERIFY(!keyboard.active());
+    QCOMPARE(searchInput(browser.data())->property("text").toString(), QString());
+    QCOMPARE(browseSpy.count(), 2);
+    QVERIFY(browser->property("opened").toBool());
+
+    // neither the debounce nor the Retry of an earlier error sends a search
+    QTest::qWait(1000);
+    QMetaObject::invokeMethod(browser.data(), "doSearch", Q_ARG(QVariant, QStringLiteral("beat")));
+    QCOMPARE(searchSpy.count(), 1);
+}
+
+// nothing is left to show
+void testMediaPlayerControls::searchAndBrowseEndTogether() {
+    setFeatures({QStringLiteral("Browse_media"), QStringLiteral("Search_media")});
+    QSignalSpy browseSpy(player, &MediaPlayer::browseMediaRequested);
+
+    QScopedPointer<QObject> browser(openBrowser());
+    QVERIFY(browser);
+    QTRY_VERIFY(browser->property("opened").toBool());
+    tapSearchButton(browser.data());
+    QVERIFY(browser->property("searchMode").toBool());
+
+    setFeatures({QStringLiteral("Play_pause")});
+    QTRY_VERIFY(!browser->property("visible").toBool());
+    QVERIFY(!keyboard.active());
+    QCOMPARE(browseSpy.count(), 1);
+}
+
+void testMediaPlayerControls::playerWithoutBrowsing_data() {
+    QTest::addColumn<bool>("coverflow");
+    QTest::addColumn<bool>("back");
+
+    QTest::newRow("list, left with the button") << false << false;
+    QTest::newRow("list, left with BACK") << false << true;
+    QTest::newRow("coverflow setting") << true << false;
+}
+
+// Regression: a player with search_media, but without browse_media, got a browse_media request it doesn't support
+void testMediaPlayerControls::playerWithoutBrowsing() {
+    QFETCH(bool, coverflow);
+    QFETCH(bool, back);
+
+    s_coverflow = coverflow;
+    setFeatures({QStringLiteral("Search_media")});
+    QSignalSpy browseSpy(player, &MediaPlayer::browseMediaRequested);
+    QSignalSpy searchSpy(player, &MediaPlayer::searchMediaRequested);
+
+    QScopedPointer<QObject> browser(openBrowser());
+    QVERIFY(browser);
+    QTRY_VERIFY(browser->property("opened").toBool());
+    QCOMPARE(browser->property("coverFlowMode").toBool(), coverflow);
+    QVERIFY(browser->property("searchMode").toBool());
+    QVERIFY(keyboard.active());
+    QVERIFY(!browser->property("isLoading").toBool());
+
+    searchInput(browser.data())->setProperty("text", QStringLiteral("beat"));
+    QTRY_COMPARE(searchSpy.count(), 1);
+    uc::core::BrowseMediaItem album;
+    album.mediaId = QStringLiteral("album-1");
+    album.title = QStringLiteral("Abbey Road");
+    player->onSearchMediaRequested(1);
+    player->onSearchMediaResult(1, {album}, uc::core::Pagination());
+    QTRY_VERIFY(showsText(browser.data(), album.title));
+
+    if (back) {
+        // the first press hides the keyboard only
+        pressBack();
+        releaseBack();
+        QVERIFY(!keyboard.active());
+        QVERIFY(browser->property("searchMode").toBool());
+        pressBack();
+        releaseBack();
+    } else {
+        tapSearchButton(browser.data());
+    }
+    QTRY_VERIFY(!browser->property("visible").toBool());
+    QVERIFY(!keyboard.active());
+    QCOMPARE(browseSpy.count(), 0);
 }
 
 int main(int argc, char* argv[]) {

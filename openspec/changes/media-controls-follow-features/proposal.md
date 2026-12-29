@@ -11,6 +11,12 @@ stayed, and a newly supported one was missing, until the activity or the screen 
   features of the entity while they are shown: shuffle, repeat, browse, sources, the progress area and
   seeking.
 - The search button and the play buttons of the media browser follow them as well.
+- A running search in the media browser ends when the player loses `search_media`: the button that ends it
+  disappears with the feature, but the browser stayed in search mode and kept sending searches.
+- A player with `search_media` and without `browse_media` opens the media browser in search mode. The browse
+  button was already shown for it, but the browser requested the root, which the player doesn't support.
+- Search results are a list also while the coverflow is on; they were not visible there, and a browser that
+  opens in search mode has no way to switch.
 
 ## Capabilities
 
@@ -20,7 +26,8 @@ None.
 
 ### Modified Capabilities
 
-- `media-player`: new requirement "Controls follow the features".
+- `media-player`: new requirements "Controls follow the features", "Media search follows the features" and
+  "Media browser of a player that can only be searched"; "Media search" and "Coverflow view" are changed.
 
 ## Impact
 
