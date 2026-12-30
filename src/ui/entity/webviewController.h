@@ -43,6 +43,8 @@ class EntityController;
  *   sends only that setting, or that button, and the property changes when the core answers, like the settings of
  *   Config. A refused change is told with a notification, and the property reports its value again so that the
  *   control shows the setting as it is.
+ * - Sound of the pages: the background playback setting and the page volume, a sound setting of the core
+ *   (setPageVolume()), go to the library (0.12.0).
  * - Clearing from the Settings page: clearData() runs the clear of the `clear_cache` and `clear_data` commands and
  *   reports its end with dataCleared().
  * - The fullscreen web view: QML records which web view it shows (fullscreenEntityId); while it is open the web view
@@ -62,6 +64,10 @@ class WebViewController : public QObject {
                    webviewCfgChanged)
     // "keep", "clear_cache_on_close" or "clear_all_on_close"
     Q_PROPERTY(QString websiteData READ websiteData WRITE setWebsiteData NOTIFY webviewCfgChanged)
+    // audio and video of a page keep playing while the page is not shown, for the pages loaded after a change; and
+    // whether the setting works: the core reports it and the library has the function (0.12.0)
+    Q_PROPERTY(bool backgroundPlayback READ backgroundPlayback WRITE setBackgroundPlayback NOTIFY webviewCfgChanged)
+    Q_PROPERTY(bool backgroundPlaybackSupported READ isBackgroundPlaybackSupported NOTIFY webviewCfgChanged)
     // The buttons of the fullscreen web view (core-api "Button settings", entity::WebviewButtons): the buttons of this
     // remote model that a mapping changes, in the order of the settings page, and every one of them with its action,
     // the core's or the default (button identifier -> {"action": ..., "function"/"key": ...}). A web view's own buttons
@@ -90,6 +96,15 @@ class WebViewController : public QObject {
     using GlobalSettings = std::function<void(const QString &colorScheme, bool allowInvalidCertificates)>;
     // whether the library can clear website data (library 0.8.0), loading it on the first call
     using ClearSupported = std::function<bool()>;
+
+    // the sound of the web pages in the library: a function each to set it, and to tell whether the library has it
+    // (0.12.0), loading it on the first call
+    struct PageSound {
+        std::function<bool()>       canSetVolume;
+        std::function<void(double)> setVolume;  // 0.0..1.0
+        std::function<bool()>       canSetBackgroundPlayback;
+        std::function<void(bool)>   setBackgroundPlayback;
+    };
 
     // the outcome of clearData()
     enum ClearResult {
@@ -126,6 +141,8 @@ class WebViewController : public QObject {
     QString colorScheme() const { return m_cfg.colorScheme; }
     bool    allowInvalidCertificates() const { return m_cfg.allowInvalidCertificates; }
     QString websiteData() const { return m_cfg.websiteData; }
+    bool        backgroundPlayback() const { return m_cfg.backgroundPlayback; }
+    bool        isBackgroundPlaybackSupported() const;
     QStringList buttonIds() const;
     QVariantMap buttons() const { return m_buttons; }
     QStringList buttonFunctions() const;
@@ -134,6 +151,13 @@ class WebViewController : public QObject {
     void setColorScheme(const QString &colorScheme);
     void setAllowInvalidCertificates(bool allow);
     void setWebsiteData(const QString &websiteData);
+    void setBackgroundPlayback(bool allowed);
+
+    // The volume of all web pages in percent, a sound setting of the core (Config::webviewVolume), for the library.
+    void setPageVolume(int percent);
+    // The Sound settings page: whether the library has a page volume.
+    Q_INVOKABLE bool canSetPageVolume() const { return m_pageSound.canSetVolume(); }
+
     /**
      * @brief set_webview_cfg with the action of this one button, which the core merges into its buttons. A button that
      * is not one of this model's, an invalid action or the button's action as it is sends nothing.
@@ -164,6 +188,7 @@ class WebViewController : public QObject {
     void setAvailabilityForTest(Availability availability) { m_available = std::move(availability); }
     void setClearWebsiteDataForTest(ClearWebsiteData clear) { m_clearWebsiteData = std::move(clear); }
     void setGlobalSettingsForTest(GlobalSettings settings) { m_globalSettings = std::move(settings); }
+    void setPageSoundForTest(PageSound pageSound) { m_pageSound = std::move(pageSound); }
     void setClearSupportedForTest(ClearSupported supported) { m_clearSupported = std::move(supported); }
 
     // the answer to an entity_command request: the result code and its message
@@ -208,6 +233,7 @@ class WebViewController : public QObject {
     ClearWebsiteData m_clearWebsiteData;
     GlobalSettings   m_globalSettings;
     ClearSupported   m_clearSupported;
+    PageSound        m_pageSound;
 
     // the library's load: none yet (the installation check decides the declaration), or its outcome, which stays for
     // the process (a failed library is not loaded again)

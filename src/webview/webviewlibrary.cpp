@@ -77,6 +77,8 @@ UC_WEBVIEW_CHECK_SIGNATURE(global_set_tls_errors_policy, uc_webview_global_set_t
 UC_WEBVIEW_CHECK_SIGNATURE(global_set_color_scheme, uc_webview_global_set_color_scheme);
 UC_WEBVIEW_CHECK_SIGNATURE(global_clear_data, uc_webview_global_clear_data);
 UC_WEBVIEW_CHECK_SIGNATURE(library_version, uc_webview_library_version);
+UC_WEBVIEW_CHECK_SIGNATURE(global_set_volume, uc_webview_global_set_volume);
+UC_WEBVIEW_CHECK_SIGNATURE(global_set_background_playback, uc_webview_global_set_background_playback);
 
 #undef UC_WEBVIEW_CHECK_SIGNATURE
 
@@ -261,6 +263,12 @@ bool WebViewLibrary::load() {
         qCInfo(lcWebView()) << m_library.fileName()
                             << "has no uc_webview_set_device_api (older than 0.9.0): no device state for web pages";
     }
+    if (!m_functions.global_set_volume || !m_functions.global_set_background_playback) {
+        qCInfo(lcWebView())
+            << m_library.fileName()
+            << "has no page volume or background playback setting (older than 0.12.0): pages play at the "
+               "system's level, also while they are hidden";
+    }
     return true;
 }
 
@@ -345,6 +353,11 @@ bool WebViewLibrary::resolveAll(QString *missing) {
     // library 0.11.0: its version, logged once by isAvailable()
     m_functions.library_version =
         reinterpret_cast<decltype(m_functions.library_version)>(m_library.resolve("uc_webview_library_version"));
+    // library 0.12.0: the sound of the pages
+    m_functions.global_set_volume =
+        reinterpret_cast<decltype(m_functions.global_set_volume)>(m_library.resolve("uc_webview_global_set_volume"));
+    m_functions.global_set_background_playback = reinterpret_cast<decltype(m_functions.global_set_background_playback)>(
+        m_library.resolve("uc_webview_global_set_background_playback"));
     return ok;
 }
 
@@ -393,6 +406,8 @@ bool WebViewLibrary::ensureInitialized() {
                         << (valid ? "(reported by the library)"
                                   : "(not reported by the library: UC_WEBVIEW_DRAG_THRESHOLD or WPE's default)");
     applyGlobalSettings();
+    applyPageVolume();
+    applyBackgroundPlayback();
     return true;
 }
 
@@ -428,6 +443,49 @@ void WebViewLibrary::applyGlobalSettings() {
     } else if (m_allowInvalidCertificates) {
         qCInfo(lcWebView()) << "The web view library cannot accept invalid certificates of all hosts (older than "
                                "0.8.0): the certificate check stays on";
+    }
+}
+
+void WebViewLibrary::setPageVolume(double volume) {
+    Q_ASSERT(QThread::currentThread() == QCoreApplication::instance()->thread());
+
+    if (volume == m_pageVolume) {
+        return;
+    }
+    m_pageVolume = volume;
+    if (m_initialized) {
+        applyPageVolume();
+    }
+}
+
+void WebViewLibrary::applyPageVolume() {
+    if (m_functions.global_set_volume && m_functions.global_set_volume(m_pageVolume) != 0 &&
+        !m_pageVolumeRefusalLogged) {
+        m_pageVolumeRefusalLogged = true;
+        qCWarning(lcWebView()) << "The web view library refused the volume" << m_pageVolume
+                               << "of the web pages: this system has no page volume, or it could not be set";
+    }
+}
+
+void WebViewLibrary::setBackgroundPlayback(bool allowed) {
+    Q_ASSERT(QThread::currentThread() == QCoreApplication::instance()->thread());
+
+    if (allowed == m_backgroundPlayback) {
+        return;
+    }
+    m_backgroundPlayback = allowed;
+    if (m_initialized) {
+        applyBackgroundPlayback();
+    }
+}
+
+void WebViewLibrary::applyBackgroundPlayback() {
+    if (m_functions.global_set_background_playback &&
+        m_functions.global_set_background_playback(m_backgroundPlayback ? 1 : 0) != 0 &&
+        !m_backgroundPlaybackRefusalLogged) {
+        m_backgroundPlaybackRefusalLogged = true;
+        qCWarning(lcWebView()) << "The web view library refused the background playback setting: web pages keep "
+                                  "playing while they are hidden";
     }
 }
 
@@ -544,6 +602,10 @@ void WebViewLibrary::setFunctionsForTest(const WebViewFunctions &functions) {
     m_reason.clear();
     m_colorScheme = QStringLiteral("light");
     m_allowInvalidCertificates = false;
+    m_pageVolume = kDefaultPageVolume;
+    m_backgroundPlayback = false;
+    m_pageVolumeRefusalLogged = false;
+    m_backgroundPlaybackRefusalLogged = false;
     m_clearCacheGapLogged = false;
     m_clearAllGapLogged = false;
     m_certificateExceptions.clear();

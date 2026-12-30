@@ -3,7 +3,8 @@
 
 // Settings > Sound & Haptic: the page as the settings menu loads it (qrc:/settings/settings/Sound.qml) with the real
 // Config on a core on a local WebSocket. The sound settings follow the core, a change sends only that setting, and a
-// core without the speech volume gets the sound effects settings together, as before, and shows no slider for it.
+// core without the speech and web page volumes gets the sound effects settings together, as before, and shows no slider
+// for them. The web page volume also needs a web view library that has one.
 
 #include <QPointer>
 #include <QQmlContext>
@@ -33,7 +34,7 @@ using uc::ui::InputController;
 namespace {
 
 const QVariantMap kOlderCore{{"enabled", true}, {"volume", 50}};
-const QVariantMap kCore{{"enabled", true}, {"volume", 50}, {"speech_volume", 60}};
+const QVariantMap kCore{{"enabled", true}, {"volume", 50}, {"speech_volume", 60}, {"webview_volume", 70}};
 
 /**
  * A core on a local WebSocket: authenticates the UI, records every set_sound_cfg request, accepts it or refuses it
@@ -135,6 +136,16 @@ class SoundEffectsStub : public QObject {
 };
 int SoundEffectsStub::played = 0;
 
+// WebViewController as far as the page uses it
+class WebViewControllerStub : public QObject {
+    Q_OBJECT
+ public:
+    Q_INVOKABLE bool canSetPageVolume() const { return pageVolume; }
+
+    static bool pageVolume;
+};
+bool WebViewControllerStub::pageVolume = true;
+
 }  // namespace
 
 class testSoundSettings : public QObject {
@@ -150,6 +161,7 @@ class testSoundSettings : public QObject {
     void anOlderCoreGetsTheSoundEffectsSettingsTogether();
     void aRefusedVolumeKeepsTheSettingAndTellsWhy();
     void pageShowsTheVolumesTheCoreReports();
+    void webPageVolumeNeedsALibraryWithAPageVolume();
     void dpadPassesOverHiddenSliders();
     void aSliderSendsItsVolumeAndPlaysNoSound();
 
@@ -192,6 +204,7 @@ void testSoundSettings::init() {
     resource.reset(new uc::ui::Resources(QString(), QString()));
     resource->setIconFont(iconFamily);
     SoundEffectsStub::played = 0;
+    WebViewControllerStub::pageVolume = true;
 }
 
 void testSoundSettings::cleanup() {
@@ -236,16 +249,22 @@ void testSoundSettings::soundCfg_isParsed() {
     QVERIFY(cfg.enabled);
     QCOMPARE(cfg.volume, 50);
     QCOMPARE(cfg.speechVolume, 60);
+    QCOMPARE(cfg.webviewVolume, 70);
     QCOMPARE(Api::parseSoundCfg({{"speech_volume", 0}}).speechVolume, 0);
     QCOMPARE(Api::parseSoundCfg({{"speech_volume", 180}}).speechVolume, 100);
 
     // not reported: no setting, and the core's default to play at
     QCOMPARE(Api::parseSoundCfg(kOlderCore).speechVolume, -1);
+    QCOMPARE(Api::parseSoundCfg(kOlderCore).webviewVolume, -1);
     QVERIFY(!config->isSpeechVolumeSupported());
     QCOMPARE(config->getSpeechVolume(), 80);
+    QVERIFY(!config->isWebviewVolumeSupported());
+    QCOMPARE(config->getWebviewVolume(), 80);
     report(kCore);
     QVERIFY(config->isSpeechVolumeSupported());
     QCOMPARE(config->getSpeechVolume(), 60);
+    QVERIFY(config->isWebviewVolumeSupported());
+    QCOMPARE(config->getWebviewVolume(), 70);
 }
 
 void testSoundSettings::aChangeSendsOnlyThatSetting() {
@@ -255,16 +274,21 @@ void testSoundSettings::aChangeSendsOnlyThatSetting() {
     // the setting follows the core's answer
     QCOMPARE(config->getSpeechVolume(), 60);
     QTRY_COMPARE(config->getSpeechVolume(), 40);
+    config->setWebviewVolume(0);
+    QTRY_COMPARE(config->getWebviewVolume(), 0);
     config->setSoundVolume(30);
     QTRY_COMPARE(config->getSoundVolume(), 30);
     config->setSoundEnabled(false);
     QTRY_VERIFY(!config->getSoundEnabled());
-    QCOMPARE(core->updates, (QList<QVariantMap>{{{"speech_volume", 40}}, {{"volume", 30}}, {{"enabled", false}}}));
+    QCOMPARE(
+        core->updates,
+        (QList<QVariantMap>{{{"speech_volume", 40}}, {{"webview_volume", 0}}, {{"volume", 30}}, {{"enabled", false}}}));
 }
 
 void testSoundSettings::anOlderCoreGetsTheSoundEffectsSettingsTogether() {
     report(kOlderCore);
-    config->setSpeechVolume(40);  // no such setting
+    config->setSpeechVolume(40);  // no such settings
+    config->setWebviewVolume(40);
     config->setSoundVolume(30);
     QTRY_COMPARE(config->getSoundVolume(), 30);
     config->setSoundEnabled(false);
@@ -293,20 +317,33 @@ void testSoundSettings::pageShowsTheVolumesTheCoreReports() {
     showPage();
     QVERIFY(item("soundEffectsVolumeSlider")->isVisible());
     QVERIFY(!item("speechVolumeSlider")->isVisible());
+    QVERIFY(!item("webPageVolumeSlider")->isVisible());
     const qreal hapticY = item("buttonBacklightSwitch")->mapToScene(QPointF()).y();
 
     // the row takes its room between the neighbours only while it shows
     report(kCore);
     QVERIFY(item("speechVolumeSlider")->isVisible());
     QCOMPARE(item("speechVolumeSlider")->property("value").toInt(), 60);
+    QVERIFY(item("webPageVolumeSlider")->isVisible());
+    QCOMPARE(item("webPageVolumeSlider")->property("value").toInt(), 70);
     QTRY_VERIFY(item("buttonBacklightSwitch")->mapToScene(QPointF()).y() > hapticY);
 
     // changed in the web configurator
     QVariantMap changed = kCore;
     changed["speech_volume"] = 20;
+    changed["webview_volume"] = 0;
     report(changed);
     QCOMPARE(item("speechVolumeSlider")->property("value").toInt(), 20);
+    QCOMPARE(item("webPageVolumeSlider")->property("value").toInt(), 0);
     QVERIFY(core->updates.isEmpty());
+}
+
+void testSoundSettings::webPageVolumeNeedsALibraryWithAPageVolume() {
+    WebViewControllerStub::pageVolume = false;
+    report(kCore);
+    showPage();
+    QVERIFY(item("speechVolumeSlider")->isVisible());
+    QVERIFY(!item("webPageVolumeSlider")->isVisible());
 }
 
 void testSoundSettings::dpadPassesOverHiddenSliders() {
@@ -324,7 +361,8 @@ void testSoundSettings::dpadPassesOverHiddenSliders() {
     report(kOlderCore);
     walk({"soundEffectsSwitch", "soundEffectsVolumeSlider", "buttonBacklightSwitch"});
     report(kCore);
-    walk({"soundEffectsSwitch", "soundEffectsVolumeSlider", "speechVolumeSlider", "buttonBacklightSwitch"});
+    walk({"soundEffectsSwitch", "soundEffectsVolumeSlider", "speechVolumeSlider", "webPageVolumeSlider",
+          "buttonBacklightSwitch"});
 }
 
 void testSoundSettings::aSliderSendsItsVolumeAndPlaysNoSound() {
@@ -333,7 +371,10 @@ void testSoundSettings::aSliderSendsItsVolumeAndPlaysNoSound() {
     item("speechVolumeSlider")->forceActiveFocus();
     QTest::keyClick(view.data(), Qt::Key_Left);
     QTRY_COMPARE(config->getSpeechVolume(), 59);
-    QCOMPARE(core->updates, (QList<QVariantMap>{{{"speech_volume", 59}}}));
+    item("webPageVolumeSlider")->forceActiveFocus();
+    QTest::keyClick(view.data(), Qt::Key_Right);
+    QTRY_COMPARE(config->getWebviewVolume(), 71);
+    QCOMPARE(core->updates, (QList<QVariantMap>{{{"speech_volume", 59}}, {{"webview_volume", 71}}}));
     QCOMPARE(SoundEffectsStub::played, 0);
 }
 
@@ -354,6 +395,10 @@ int main(int argc, char* argv[]) {
                                          [](QQmlEngine*, QJSEngine*) -> QObject* { return new HapticStub; });
     qmlRegisterSingletonType<SoundEffectsStub>(
         "SoundEffects", 1, 0, "SoundEffects", [](QQmlEngine*, QJSEngine*) -> QObject* { return new SoundEffectsStub; });
+
+    qmlRegisterSingletonType<WebViewControllerStub>(
+        "WebView.Controller", 1, 0, "WebViewController",
+        [](QQmlEngine*, QJSEngine*) -> QObject* { return new WebViewControllerStub; });
 
     testSoundSettings test;
     QTEST_SET_MAIN_SOURCE_PATH

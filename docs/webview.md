@@ -23,7 +23,7 @@ records why the web engine comes from a firmware library loaded at runtime. Both
 ## The ABI dependency
 
 - `src/webview/uc_webview.h` is a verbatim copy of the public header of the firmware's libucwebview library (MIT;
-  currently the one of library 0.8.0) with one comment line on top. Keep it identical to the firmware's header;
+  currently the one of library 0.12.0) with one comment line on top. Keep it identical to the firmware's header;
   `src/webview/CPPLINT.cfg` excludes it from the lint because it keeps its C include guard.
 - `WebViewLibrary` (`webviewlibrary.{h,cpp}`) loads `libucwebview.so.1` on first use (GUI thread), resolves every
   function once into a table (`static_assert`ed against the header), and refuses the library unless
@@ -42,6 +42,7 @@ records why the web engine comes from a firmware library loaded at runtime. Both
   | `uc_webview_request_reply()`, `uc_webview_request_auth()` | 0.7.0 | no dialogs and logins of the page |
   | `uc_webview_set_origin_headers()`, `uc_webview_set_user_agent()`, `uc_webview_global_set_cookies()`, `uc_webview_global_allow_certificate()`, `uc_webview_global_set_tls_errors_policy()`, `uc_webview_global_set_color_scheme()`, `uc_webview_global_clear_data()` | 0.8.0 | the site settings of web view entities, each function on its own: what is missing is ignored, the load logs it once by name (see "Web view entity") |
   | `uc_webview_library_version()` | 0.11.0 | the log line "Web view available" names no library version |
+  | `uc_webview_global_set_volume()`, `uc_webview_global_set_background_playback()` | 0.12.0 | pages play at the system's level, also while they are hidden; the load logs it once, and the settings pages hide "Web page volume" and "Background playback" (see "Sound of the pages") |
 
 - The item creates its view with `uc_webview_new_sized(..., sizeof(uc_webview_callbacks), ...)` when the library has
   it, else with `uc_webview_new()`; both read the nine callbacks of API version 1. The two callbacks library 0.6.0
@@ -500,6 +501,7 @@ the d-pad from top to bottom (QML focus chain, `initialFocusItem` the first row)
 | Color scheme: Dark, Light ("For pages that support it") | `color_scheme` of the core's global web view settings: a picker list (`PopupList`) |
 | Website data on close: Keep, Clear cache, Clear all ("What closing a page deletes") | `website_data`: `keep`, `clear_cache_on_close`, `clear_all_on_close`, a picker list whose rows say what each one means ("Signs you out of pages") |
 | Buttons ("In a full-screen web page") | `buttons`: opens the page of the remote's buttons in the fullscreen web view (below) |
+| Background playback (a help text), only with a core and a library that have it | `background_playback`: a switch, on for `continue`, off for `pause` |
 | Allow invalid certificates (a help text that names the risk) | `allow_invalid_certificates`: a switch |
 | Cache and website data: Clear cache, Clear website data (a help text) | clear the HTTP cache or all website data of every web view now; Clear website data asks first |
 | Web view test ("Load any web address to try it") | opens the test page (below) |
@@ -1471,6 +1473,7 @@ the page loads without what the library lacks (see "With an older library").
 | `buttons`, the user override `buttons` | the UI: the button mapping of the fullscreen web view (see "Buttons of the fullscreen web view") |
 | `color_scheme` (global, Settings > Web view) | `uc_webview_global_set_color_scheme()`, `light` 0, `dark` 1: `WebViewLibrary::setGlobalSettings()` keeps it until the library is initialised and passes it then and on every change |
 | `allow_invalid_certificates` (global, Settings > Web view) | `uc_webview_global_set_tls_errors_policy()`, the same way |
+| `background_playback` (global, Settings > Web view), the web page volume (Settings > Sound & Haptic) | library 0.12.0: `uc_webview_global_set_background_playback()`, `uc_webview_global_set_volume()` (see "Sound of the pages") |
 | `buttons` (global, Settings > Web view > Buttons) | the UI: the button mapping of the fullscreen web view, where the web view sets nothing |
 | the keys of `buttons` | `uc_webview_key()` with the keysym and keycode of the key (see "Keys of the page"); the scroll steps `uc_webview_scroll()` |
 | `clear_cache`, `clear_data`, `website_data` (global, Settings > Web view), Clear cache and Clear website data of Settings > Web view | `uc_webview_global_clear_data()` with `UC_WEBVIEW_DATA_CACHE` (0x1) or `UC_WEBVIEW_DATA_ALL` (0xffffffff): `WebViewLibrary::clearWebsiteData()`, which initialises the library first (the data of an earlier run is on disk) |
@@ -1519,6 +1522,25 @@ the page loads without what the library lacks (see "With an older library").
   the next request: the page loads its start page again when the site changes.
 - **Colour scheme.** Pages that support `prefers-color-scheme` follow a change at once; other pages keep their look,
   with the `background_color` behind them where they are transparent.
+
+### Sound of the pages
+
+Two settings of the core apply to the sound of every page (library 0.12.0):
+
+- **Web page volume**, `webview_volume` of the core's sound settings, 0 to 100: `Config::webviewVolume`, the slider in
+  Settings > Sound & Haptic. `WebViewController::setPageVolume()` passes it on as the linear factor value / 100
+  (`uc_webview_global_set_volume()`). It applies at once, also to a page that plays. Sound effects and spoken answers
+  have their own volumes.
+- **Background playback**, `background_playback` of the global web view settings: `pause` (default) or `continue`.
+  With `pause`, video and audio of a page pause while the page is not shown and go on when it is shown again. A change
+  applies to the pages loaded afterwards. Sound that a page makes with the Web Audio API alone doesn't pause.
+
+`WebViewLibrary` keeps both until the library is initialised, passes them then, before the first view is created, and on
+every change. Without a setting of the core it passes the core's defaults, 80 % and `pause`. The library refuses a
+volume when the system has no volume control for the pages; a refusal is logged once and changes nothing else.
+
+The settings pages show the slider and the switch only when the core reports the setting and the library has the
+function.
 
 ### With an older library
 

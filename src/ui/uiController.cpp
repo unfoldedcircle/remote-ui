@@ -115,6 +115,8 @@ Controller::Controller(HardwareModel::Enum model, int width, int height, QQmlApp
     m_webViewController = new WebViewController(m_core, m_entityController, APP_VERSION, m_model, this);
     qmlRegisterSingletonType<WebViewController>("WebView.Controller", 1, 0, "WebViewController",
                                                 &WebViewController::qmlInstance);
+    m_webViewController->setPageVolume(m_config->getWebviewVolume());
+    QObject::connect(m_config, &Config::webviewVolumeChanged, m_webViewController, &WebViewController::setPageVolume);
 
     qmlRegisterSingletonType<entity::SliderStyle>(
         "SliderStyle", 1, 0, "SliderStyle",

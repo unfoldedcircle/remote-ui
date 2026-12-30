@@ -348,6 +348,10 @@ void Config::setSpeechVolume(int volume) {
     changeVolume("speech_volume", &Config::m_speechVolume, volume, &Config::speechVolumeChanged);
 }
 
+void Config::setWebviewVolume(int volume) {
+    changeVolume("webview_volume", &Config::m_webviewVolume, volume, &Config::webviewVolumeChanged);
+}
+
 void Config::changeVolume(const char* key, int Config::* held, int volume, void (Config::*changed)(int)) {
     if (this->*held < 0 || this->*held == volume) {
         return;
@@ -1203,6 +1207,9 @@ void Config::onSoundCfgChanged(core::cfgSound cfgSound) {
 
     m_speechVolume = cfgSound.speechVolume;
     emit speechVolumeChanged(getSpeechVolume());
+
+    m_webviewVolume = cfgSound.webviewVolume;
+    emit webviewVolumeChanged(getWebviewVolume());
 }
 
 void Config::onVoiceControlCfgChanged(core::cfgVoiceControl cfgVoiceControl) {

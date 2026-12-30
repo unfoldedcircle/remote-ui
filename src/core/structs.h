@@ -229,8 +229,10 @@ struct cfgSound {
 
     bool enabled = false;
     int  volume = 0;  // of the sound effects
-    // 0..100: the volume of the spoken answers of a voice assistant, -1: a core without the setting
+    // 0..100: the volume of the spoken answers of a voice assistant and of the web pages, -1: a core without the
+    // setting
     int speechVolume = -1;
+    int webviewVolume = -1;
 };
 
 struct VoiceAssistantProfile {
@@ -267,6 +269,9 @@ struct cfgWebview {
     bool    allowInvalidCertificates = false;
     QString colorScheme = QStringLiteral("dark");  // "light" or "dark"
     QString websiteData = QStringLiteral("keep");  // "keep", "clear_cache_on_close" or "clear_all_on_close"
+    // audio and video of a page keep playing while the page is not shown ("continue"); the core has the setting
+    bool backgroundPlayback = false;
+    bool hasBackgroundPlayback = false;
     // the function of the physical buttons in the fullscreen web view as the core delivers it: button identifier ->
     // action object (core-api "Button settings"); WebViewController validates it and adds the defaults
     QVariantMap buttons;

@@ -6,7 +6,8 @@
 // and the web view test page. Listed in the settings menu only when the firmware provides libucwebview
 // (ui.webViewAvailable), see docs/webview.md.
 //
-// - Colour scheme and website data are picker rows (PopupList), invalid certificates a switch. A change goes to the
+// - Colour scheme and website data are picker rows (PopupList), background playback (only with a core and a library
+//   that have it) and invalid certificates are switches. A change goes to the
 //   core (WebViewController, set_webview_cfg, admin scope) and the row shows the core's answer; a refused change is
 //   told with a notification and the row keeps the setting as it is. A change made elsewhere (the web configurator)
 //   shows at once (configuration_change).
@@ -255,10 +256,35 @@ Settings.Page {
 
                 /** KEYBOARD NAVIGATION **/
                 KeyNavigation.up: websiteDataRow
-                KeyNavigation.down: certificatesSwitch
+                KeyNavigation.down: backgroundPlaybackSwitch
             }
 
             Components.Divider {}
+
+            /** BACKGROUND PLAYBACK **/
+            Components.SettingRow {
+                // hidden with a core or a web view library without the setting; the d-pad passes over it
+                visible: WebViewController.backgroundPlaybackSupported
+                //: Web view settings: switch that lets web pages keep playing while they are not shown
+                title: qsTr("Background playback")
+                //: Web view settings: help text of "Background playback"; another screen: another page of the remote's user interface
+                help: qsTr("Pages keep playing video and audio while the display is off or another screen covers the page.")
+
+                Components.Switch {
+                    id: backgroundPlaybackSwitch
+                    objectName: "backgroundPlaybackSwitch"
+                    icon: "uc:check"
+                    checked: WebViewController.backgroundPlayback
+                    trigger: function() {
+                        WebViewController.backgroundPlayback = !WebViewController.backgroundPlayback;
+                    }
+
+                    /** KEYBOARD NAVIGATION **/
+                    highlight: activeFocus && ui.keyNavigationActive
+                    KeyNavigation.up: buttonsRow
+                    KeyNavigation.down: certificatesSwitch
+                }
+            }
 
             /** INVALID CERTIFICATES **/
             Components.SettingRow {
@@ -278,7 +304,7 @@ Settings.Page {
 
                     /** KEYBOARD NAVIGATION **/
                     highlight: activeFocus && ui.keyNavigationActive
-                    KeyNavigation.up: buttonsRow
+                    KeyNavigation.up: backgroundPlaybackSwitch
                     KeyNavigation.down: clearCacheButton
                 }
             }

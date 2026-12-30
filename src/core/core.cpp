@@ -964,6 +964,9 @@ cfgWebview Api::parseWebviewCfg(const QVariantMap& map) {
         websiteData == QLatin1String("clear_all_on_close")) {
         cfg.websiteData = websiteData;
     }
+    const QVariant backgroundPlayback = map.value("background_playback");
+    cfg.hasBackgroundPlayback = !backgroundPlayback.isNull();
+    cfg.backgroundPlayback = backgroundPlayback.toString() == QLatin1String("continue");
     // the actions are validated button by button where they are used (WebViewController)
     cfg.buttons = map.value("buttons").toMap();
     return cfg;
@@ -980,6 +983,7 @@ cfgSound Api::parseSoundCfg(const QVariantMap& map) {
     cfg.enabled = map.value("enabled").toBool();
     cfg.volume = map.value("volume").toInt();
     cfg.speechVolume = volumeOf("speech_volume");
+    cfg.webviewVolume = volumeOf("webview_volume");
     return cfg;
 }
 

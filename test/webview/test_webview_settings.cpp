@@ -261,6 +261,7 @@ class testWebViewSettings : public QObject {
     void settingsShowWhatTheCoreReports();
     void dpadWalksTheRowsAndButtons();
     void colorSchemeAndWebsiteDataArePickedFromAList();
+    void backgroundPlaybackShowsWithACoreThatHasIt();
     void refusedSwitchShowsTheSettingAsItIs();
     void clearCacheRunsTheClearAndTellsTheOutcome();
     void clearWebsiteDataAsksFirst();
@@ -334,6 +335,7 @@ void testWebViewSettings::createController(uc::hw::HardwareModel::Enum model) {
     controller.reset();
     controller.reset(new WebViewController(api.data(), entities.data(), QStringLiteral("1.2.3"), model));
     controller->setGlobalSettingsForTest([](const QString &, bool) {});
+    controller->setPageSoundForTest({[] { return true; }, [](double) {}, [] { return true; }, [](bool) {}});
     controller->setAvailabilityForTest([] { return true; });
     controller->setClearSupportedForTest([this] { return clearSupported; });
     controller->setClearWebsiteDataForTest([this](bool all, std::function<void(bool)> done) {
@@ -480,6 +482,38 @@ void testWebViewSettings::colorSchemeAndWebsiteDataArePickedFromAList() {
     reportSettings(R"({"color_scheme": "light", "website_data": "clear_all_on_close"})");
     QCOMPARE(row("colorSchemeRow")->property("value").toString(), QStringLiteral("Light"));
     QCOMPARE(row("websiteDataRow")->property("value").toString(), QStringLiteral("Clear all data"));
+}
+
+void testWebViewSettings::backgroundPlaybackShowsWithACoreThatHasIt() {
+    showPage();
+    QQuickItem* playback = row("backgroundPlaybackSwitch");
+    QVERIFY(playback);
+    // a core without the setting: no row and no gap, and the d-pad passes over it (dpadWalksTheRowsAndButtons)
+    QVERIFY(!playback->isVisible());
+    const qreal certificatesY = row("certificatesSwitch")->mapToScene(QPointF()).y();
+
+    reportSettings(R"({"background_playback": "pause"})");
+    QVERIFY(playback->isVisible());
+    QVERIFY(!playback->property("checked").toBool());
+    QVERIFY(hasText(page, QStringLiteral("Pages keep playing video and audio while the display is off or another "
+                                         "screen covers the page.")));
+    QTRY_VERIFY(row("certificatesSwitch")->mapToScene(QPointF()).y() > certificatesY);
+    row("buttonsRow")->forceActiveFocus();
+    QTest::keyClick(view, Qt::Key_Down);
+    QTRY_VERIFY(playback->hasActiveFocus());
+
+    // OK toggles it: the controller cannot send the change here, the switch shows the setting again
+    QSignalSpy changed(controller.data(), &WebViewController::webviewCfgChanged);
+    QTest::keyClick(view, Qt::Key_Return);
+    QCOMPARE(changed.count(), 1);
+    QTRY_VERIFY(!playback->property("checked").toBool());
+    reportSettings(R"({"background_playback": "continue"})");
+    QVERIFY(playback->property("checked").toBool());
+
+    QTest::keyClick(view, Qt::Key_Down);
+    QTRY_VERIFY(row("certificatesSwitch")->hasActiveFocus());
+    QTest::keyClick(view, Qt::Key_Up);
+    QTRY_VERIFY(playback->hasActiveFocus());
 }
 
 void testWebViewSettings::refusedSwitchShowsTheSettingAsItIs() {
@@ -668,7 +702,10 @@ void testWebViewSettings::noTitleOrTextIsCutOff_data() {
                                            R"({"color_scheme": "light", "website_data": "clear_cache_on_close"})")
                                     << true;
     QTest::newRow("clear all, older library")
-        << QByteArray(R"({"website_data": "clear_all_on_close", "allow_invalid_certificates": true})") << false;
+        << QByteArray(
+               R"({"website_data": "clear_all_on_close", "allow_invalid_certificates": true,
+                   "background_playback": "continue"})")
+        << false;
 }
 
 void testWebViewSettings::noTitleOrTextIsCutOff() {

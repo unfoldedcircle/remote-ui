@@ -54,6 +54,9 @@ class Config : public QObject {
     // the volume of the spoken answers of a voice assistant, 0..100, and whether the core has the setting
     Q_PROPERTY(int speechVolume READ getSpeechVolume WRITE setSpeechVolume NOTIFY speechVolumeChanged)
     Q_PROPERTY(bool speechVolumeSupported READ isSpeechVolumeSupported NOTIFY speechVolumeChanged)
+    // the same for the volume of the web pages
+    Q_PROPERTY(int webviewVolume READ getWebviewVolume WRITE setWebviewVolume NOTIFY webviewVolumeChanged)
+    Q_PROPERTY(bool webviewVolumeSupported READ isWebviewVolumeSupported NOTIFY webviewVolumeChanged)
 
     Q_PROPERTY(bool displayAutoBrightness READ getDisplayAutoBrightness WRITE setDisplayAutoBrightness NOTIFY
                    displayAutoBrightnessChanged)
@@ -182,6 +185,9 @@ class Config : public QObject {
     int  getSpeechVolume() { return isSpeechVolumeSupported() ? m_speechVolume : core::cfgSound::DEFAULT_VOLUME; }
     bool isSpeechVolumeSupported() { return m_speechVolume >= 0; }
     void setSpeechVolume(int volume);
+    int  getWebviewVolume() { return isWebviewVolumeSupported() ? m_webviewVolume : core::cfgSound::DEFAULT_VOLUME; }
+    bool isWebviewVolumeSupported() { return m_webviewVolume >= 0; }
+    void setWebviewVolume(int volume);
 
     bool getDisplayAutoBrightness() { return m_displayAutoBrightness; }
     void setDisplayAutoBrightness(bool enabled);
@@ -356,6 +362,7 @@ class Config : public QObject {
     void soundVolumeChanged(int volume);
     // the volume, or whether the core has the setting; also after a refused change, with the volume as it is
     void speechVolumeChanged(int volume);
+    void webviewVolumeChanged(int volume);
 
     void displayAutoBrightnessChanged(bool value);
     void displayBrightnessChanged(int brightness);
@@ -452,6 +459,7 @@ class Config : public QObject {
     bool m_soundEnabled = false;
     int  m_soundVolume = 0;
     int  m_speechVolume = -1;  // -1: the core reports no such setting
+    int  m_webviewVolume = -1;
 
     bool m_displayAutoBrightness = false;
     int  m_displayBrightness = 50;

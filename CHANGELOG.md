@@ -14,6 +14,9 @@ _Changes in the next release_
 ### Added
 - Settings > Sound & Haptic has a "Speech volume" slider for the spoken answers of a voice assistant, apart from the
   volume of the sound effects. It needs a core with this setting.
+- Settings > Sound & Haptic has a "Web page volume" slider for the sound of all web pages, and Settings > Web view the
+  switch "Background playback": video and audio of a page pause while the display is off or another screen covers the
+  page, unless it is on. Both need a core with these settings and the web view library 0.12.0.
 
 ### Changed
 - The spoken answers of a voice assistant play at the speech volume, 80 % by default, instead of always at full volume.

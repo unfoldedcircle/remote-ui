@@ -3721,23 +3721,29 @@ the Web Configurator</translation>
 <context>
     <name>Sound</name>
     <message>
-        <location filename="../../src/qml/settings/settings/Sound.qml" line="45"/>
+        <location filename="../../src/qml/settings/settings/Sound.qml" line="48"/>
         <source>Sound effects</source>
         <translation>Sound effects</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Sound.qml" line="64"/>
+        <location filename="../../src/qml/settings/settings/Sound.qml" line="67"/>
         <source>Sound effects volume</source>
         <translation>Sound effects volume</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Sound.qml" line="94"/>
+        <location filename="../../src/qml/settings/settings/Sound.qml" line="97"/>
         <source>Speech volume</source>
         <extracomment>Sound settings: slider of the volume of the spoken answers of a voice assistant</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Sound.qml" line="119"/>
+        <location filename="../../src/qml/settings/settings/Sound.qml" line="124"/>
+        <source>Web page volume</source>
+        <extracomment>Sound settings: slider of the volume of the sound that web pages play</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Sound.qml" line="149"/>
         <source>Haptic feedback</source>
         <translation>Haptic feedback</translation>
     </message>
@@ -4501,54 +4507,54 @@ Select the QR code to read them on the screen.</translation>
 <context>
     <name>WebView</name>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="59"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="60"/>
         <source>Light</source>
         <extracomment>Web view settings: the web pages are asked to use their light colour scheme</extracomment>
         <translation>Light</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="62"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="63"/>
         <source>Dark</source>
         <extracomment>Web view settings: the web pages are asked to use their dark colour scheme</extracomment>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="70"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="71"/>
         <source>Clear cache</source>
         <comment>website data on close</comment>
         <extracomment>Web view settings: the cached files of the web pages are deleted whenever a web page is closed (a setting, not the button that clears them now)</extracomment>
         <translation>Clear cache</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="74"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="75"/>
         <source>Clear all data</source>
         <comment>website data on close</comment>
         <extracomment>Web view settings: all website data (cookies, cache, storage) is deleted whenever a web page is closed (a setting); the short form shown in the settings row, keep it short</extracomment>
         <translation>Clear all data</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="77"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="78"/>
         <source>Clear all website data</source>
         <comment>website data on close</comment>
         <extracomment>Web view settings: all website data (cookies, cache, storage) is deleted whenever a web page is closed (a setting)</extracomment>
         <translation>Clear all website data</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="80"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="81"/>
         <source>Keep</source>
         <comment>website data on close</comment>
         <extracomment>Web view settings: the website data (cookies, cache, storage) of the web pages is kept when a web page is closed (a setting)</extracomment>
         <translation>Keep</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="100"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="101"/>
         <source>Select color scheme</source>
         <extracomment>Title of the list to choose the colour scheme of the web pages (Settings &gt; Web view)</extracomment>
         <translation>Select color scheme</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="110"/>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="227"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="111"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="228"/>
         <source>Website data on close</source>
         <extracomment>Title of the list to choose what happens with the website data when a web page is closed (Settings &gt; Web view)
 ----------
@@ -4556,26 +4562,26 @@ Web view settings: what happens with the website data (cookies, cache, storage) 
         <translation>Website data on close</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="112"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="113"/>
         <source>Stay signed in to pages</source>
         <extracomment>Web view settings: second line of &quot;Keep&quot; in the list of what happens with the website data when a web page closes; keep it short</extracomment>
         <translation>Stay signed in to pages</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="114"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="115"/>
         <source>Delete cached files</source>
         <extracomment>Web view settings: second line of &quot;Clear cache&quot; in the list of what happens with the website data when a web page closes; keep it short</extracomment>
         <translation>Delete cached files</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="116"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="117"/>
         <source>Signs you out of pages</source>
         <extracomment>Web view settings: second line of &quot;Clear all website data&quot; in the list of what happens with the website data when a web page closes: cookies and stored data are deleted too; keep it short</extracomment>
         <translation>Signs you out of pages</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="141"/>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="324"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="142"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="350"/>
         <source>Clear website data</source>
         <extracomment>Title of the question before all website data of the web pages is deleted (Settings &gt; Web view)
 ----------
@@ -4583,121 +4589,133 @@ Web view settings: button that deletes the cookies, cache and stored data of all
         <translation>Clear website data</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="143"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="144"/>
         <source>This deletes the cookies, the cache and the stored data of all web pages. Pages you signed in to ask you to sign in again.</source>
         <extracomment>Question before all website data of the web pages is deleted (Settings &gt; Web view)</extracomment>
         <translation>This deletes the cookies, the cache and the stored data of all web pages. Pages you signed in to ask you to sign in again.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="149"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="150"/>
         <source>Clear</source>
         <extracomment>Button of the question before all website data of the web pages is deleted</extracomment>
         <translation>Clear</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="160"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="161"/>
         <source>Website data cleared</source>
         <extracomment>Notification: all website data of the web pages was deleted (Settings &gt; Web view)</extracomment>
         <translation>Website data cleared</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="162"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="163"/>
         <source>Cache cleared</source>
         <extracomment>Notification: the cache of the web pages was deleted (Settings &gt; Web view)</extracomment>
         <translation>Cache cleared</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="165"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="166"/>
         <source>Clearing website data is not supported by this firmware</source>
         <extracomment>Notification: the firmware&apos;s web view cannot delete website data</extracomment>
         <translation>Clearing website data is not supported by this firmware</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="169"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="170"/>
         <source>The website data could not be cleared</source>
         <extracomment>Notification: deleting all website data of the web pages failed (Settings &gt; Web view)</extracomment>
         <translation>The website data could not be cleared</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="171"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="172"/>
         <source>The cache could not be cleared</source>
         <extracomment>Notification: deleting the cache of the web pages failed (Settings &gt; Web view)</extracomment>
         <translation>The cache could not be cleared</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="207"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="208"/>
         <source>Color scheme</source>
         <extracomment>Web view settings: the colour scheme (light or dark) the web pages are asked to use</extracomment>
         <translation>Color scheme</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="209"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="210"/>
         <source>For pages with a dark design</source>
         <extracomment>Web view settings: second line of &quot;Color scheme&quot;: only web pages that also have a dark design follow the setting; keep it short (one line)</extracomment>
         <translation>For pages with a dark design</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="229"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="230"/>
         <source>What closing a page deletes</source>
         <extracomment>Web view settings: second line of &quot;Website data on close&quot;: what is deleted when a web page closes (nothing, the cache or all website data); keep it short (one line)</extracomment>
         <translation>What closing a page deletes</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="248"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="249"/>
         <source>Buttons</source>
         <extracomment>Web view settings: opens the page of what the remote&apos;s buttons do in a full-screen web page</extracomment>
         <translation>Buttons</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="250"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="251"/>
         <source>In a full-screen web page</source>
         <extracomment>Web view settings: second line of &quot;Buttons&quot;; keep it short (one line)</extracomment>
         <translation>In a full-screen web page</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="266"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="269"/>
+        <source>Background playback</source>
+        <extracomment>Web view settings: switch that lets web pages keep playing while they are not shown</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="271"/>
+        <source>Pages keep playing video and audio while the display is off or another screen covers the page.</source>
+        <extracomment>Web view settings: help text of &quot;Background playback&quot;; another screen: another page of the remote&apos;s user interface</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="292"/>
         <source>Allow invalid certificates</source>
         <extracomment>Web view settings: switch that lets every web page load with a self-signed, expired or otherwise invalid TLS certificate</extracomment>
         <translation>Allow invalid certificates</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="268"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="294"/>
         <source>Accept self-signed, expired and other invalid certificates on all web pages. Their connections are then not protected against attackers.</source>
         <extracomment>Web view settings: help text of &quot;Allow invalid certificates&quot;</extracomment>
         <translation>Accept self-signed, expired and other invalid certificates on all web pages. Their connections are then not protected against attackers.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="289"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="315"/>
         <source>Cache and website data</source>
         <extracomment>Web view settings: section with the buttons that delete the cache and the website data of all web pages</extracomment>
         <translation>Cache and website data</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="292"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="318"/>
         <source>All web pages share their cache, cookies and stored data.</source>
         <extracomment>Web view settings: help text of the buttons that delete the cache and the website data</extracomment>
         <translation>All web pages share their cache, cookies and stored data.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="294"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="320"/>
         <source>Clearing needs a newer firmware.</source>
         <extracomment>Web view settings: the firmware&apos;s web view cannot delete the cache and the website data</extracomment>
         <translation>Clearing needs a newer firmware.</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="307"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="333"/>
         <source>Clear cache</source>
         <extracomment>Web view settings: button that deletes the cached files of all web pages</extracomment>
         <translation>Clear cache</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="341"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="367"/>
         <source>Web view test</source>
         <extracomment>Web view settings: opens a test page to load any web address in the web view</extracomment>
         <translation>Web view test</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/WebView.qml" line="343"/>
+        <location filename="../../src/qml/settings/settings/WebView.qml" line="369"/>
         <source>Load any web address to try it</source>
         <extracomment>Web view settings: second line of &quot;Web view test&quot;, which opens a page with an address field; keep it short (one line)</extracomment>
         <translation>Load any web address to try it</translation>
@@ -5756,112 +5774,112 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Error setting sound config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="383"/>
+        <location filename="../../src/config/config.cpp" line="387"/>
         <source>Error setting sound volume: %1</source>
         <extracomment>Notification: a volume (of the sound effects, the spoken answers or the web pages) could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting sound volume: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="401"/>
-        <location filename="../../src/config/config.cpp" line="421"/>
+        <location filename="../../src/config/config.cpp" line="405"/>
+        <location filename="../../src/config/config.cpp" line="425"/>
         <source>Error setting display config: %1</source>
         <extracomment>Notification: the display brightness could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting display config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="441"/>
-        <location filename="../../src/config/config.cpp" line="461"/>
+        <location filename="../../src/config/config.cpp" line="445"/>
+        <location filename="../../src/config/config.cpp" line="465"/>
         <source>Error setting button backlight: %1</source>
         <extracomment>Notification: the button backlight could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting button backlight: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="625"/>
+        <location filename="../../src/config/config.cpp" line="629"/>
         <source>Error setting wakeup sensitivity: %1</source>
         <extracomment>Notification: the wakeup sensitivity could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting wakeup sensitivity: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="645"/>
+        <location filename="../../src/config/config.cpp" line="649"/>
         <source>Error setting sleep timeout: %1</source>
         <extracomment>Notification: the sleep timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="665"/>
+        <location filename="../../src/config/config.cpp" line="669"/>
         <source>Error setting display sleep timeout: %1</source>
         <extracomment>Notification: the display timeout could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting display sleep timeout: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="685"/>
-        <location filename="../../src/config/config.cpp" line="705"/>
+        <location filename="../../src/config/config.cpp" line="689"/>
+        <location filename="../../src/config/config.cpp" line="709"/>
         <source>Error setting update config: %1</source>
         <extracomment>Notification: a software update setting could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting update config: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="725"/>
+        <location filename="../../src/config/config.cpp" line="729"/>
         <source>Error setting Bluetooth: %1</source>
         <extracomment>Notification: Bluetooth could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting Bluetooth: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="745"/>
+        <location filename="../../src/config/config.cpp" line="749"/>
         <source>Error setting WiFi: %1</source>
         <extracomment>Notification: WiFi could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="765"/>
+        <location filename="../../src/config/config.cpp" line="769"/>
         <source>Error setting WiFi in standby: %1</source>
         <extracomment>Notification: &quot;Keep WiFi connected in standby&quot; could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi in standby: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="784"/>
+        <location filename="../../src/config/config.cpp" line="788"/>
         <source>Error setting WiFi band: %1</source>
         <extracomment>Notification: the WiFi band could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi band: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="803"/>
+        <location filename="../../src/config/config.cpp" line="807"/>
         <source>Error setting WiFi scan interval: %1</source>
         <extracomment>Notification: the WiFi scan interval could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting WiFi scan interval: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="840"/>
+        <location filename="../../src/config/config.cpp" line="844"/>
         <source>Error getting country list: %1</source>
         <extracomment>Notification: the list of countries could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting country list: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="857"/>
+        <location filename="../../src/config/config.cpp" line="861"/>
         <source>Error getting timezones: %1</source>
         <extracomment>Notification: the list of time zones could not be loaded. %1 is the core&apos;s error message</extracomment>
         <translation>Error getting timezones: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="900"/>
+        <location filename="../../src/config/config.cpp" line="904"/>
         <source>Could not set the admin PIN: %1</source>
         <extracomment>Notification: the administrator PIN could not be set. %1 is the core&apos;s error message</extracomment>
         <translation>Could not set the admin PIN: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="920"/>
+        <location filename="../../src/config/config.cpp" line="924"/>
         <source>Error enabling the web configurator</source>
         <extracomment>Notification: the state of the web configurator could not be read</extracomment>
         <translation>Error enabling the web configurator</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="968"/>
+        <location filename="../../src/config/config.cpp" line="972"/>
         <source>Error enabling the web configurator: %1</source>
         <extracomment>Notification: the web configurator could not be switched on or off. %1 is the core&apos;s error message</extracomment>
         <translation>Error enabling the web configurator: %1</translation>
     </message>
     <message>
-        <location filename="../../src/config/config.cpp" line="1046"/>
+        <location filename="../../src/config/config.cpp" line="1050"/>
         <source>Error while loading configuration. Trying again.</source>
         <translation>Error while loading configuration. Trying again.</translation>
     </message>
@@ -5936,17 +5954,17 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::core::Api</name>
     <message>
-        <location filename="../../src/core/core.cpp" line="1486"/>
+        <location filename="../../src/core/core.cpp" line="1490"/>
         <source>Connection error</source>
         <translation>Connection error</translation>
     </message>
     <message>
-        <location filename="../../src/core/core.cpp" line="1487"/>
+        <location filename="../../src/core/core.cpp" line="1491"/>
         <source>There was an error connecting to the core. If the issue persists, restart the remote.</source>
         <translation>There was an error connecting to the core. If the issue persists, restart the remote.</translation>
     </message>
     <message>
-        <location filename="../../src/core/core.cpp" line="1963"/>
+        <location filename="../../src/core/core.cpp" line="1967"/>
         <source>Authentication to core failed</source>
         <translation>Authentication to core failed</translation>
     </message>
@@ -6219,69 +6237,69 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::Controller</name>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="338"/>
+        <location filename="../../src/ui/uiController.cpp" line="340"/>
         <source>Error adding profile: %1</source>
         <extracomment>Notification: a profile could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="357"/>
+        <location filename="../../src/ui/uiController.cpp" line="359"/>
         <source>Error</source>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="358"/>
+        <location filename="../../src/ui/uiController.cpp" line="360"/>
         <source>Deleting a current profile is not permitted. Please switch to another profile and try again.</source>
         <translation>Deleting a current profile is not permitted. Please switch to another profile and try again.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="375"/>
+        <location filename="../../src/ui/uiController.cpp" line="377"/>
         <source>Error deleting profile: %1</source>
         <extracomment>Notification: a profile could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting profile: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="395"/>
+        <location filename="../../src/ui/uiController.cpp" line="397"/>
         <source>Error adding page: %1</source>
         <extracomment>Notification: a page could not be created. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="418"/>
+        <location filename="../../src/ui/uiController.cpp" line="420"/>
         <source>Error renaming page: %1</source>
         <extracomment>Notification: a page could not be renamed. %1 is the core&apos;s error message</extracomment>
         <translation>Error renaming page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="437"/>
+        <location filename="../../src/ui/uiController.cpp" line="439"/>
         <source>Error deleting page: %1</source>
         <extracomment>Notification: a page could not be deleted. %1 is the core&apos;s error message</extracomment>
         <translation>Error deleting page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="536"/>
+        <location filename="../../src/ui/uiController.cpp" line="538"/>
         <source>Error during factory reset: %1</source>
         <extracomment>Notification: the factory reset failed. %1 is the core&apos;s error message</extracomment>
         <translation>Error during factory reset: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="681"/>
+        <location filename="../../src/ui/uiController.cpp" line="683"/>
         <source>Profile update error</source>
         <translation>Profile update error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="743"/>
+        <location filename="../../src/ui/uiController.cpp" line="745"/>
         <source>Error updating page: %1</source>
         <extracomment>Notification: a change to a page could not be saved. %1 is the core&apos;s error message</extracomment>
         <translation>Error updating page: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="817"/>
+        <location filename="../../src/ui/uiController.cpp" line="819"/>
         <source>%1 error</source>
         <translation>%1 error</translation>
     </message>
     <message>
-        <location filename="../../src/ui/uiController.cpp" line="817"/>
+        <location filename="../../src/ui/uiController.cpp" line="819"/>
         <source>Error while connecting to %1, with id %2</source>
         <translation>Error while connecting to %1, with id %2</translation>
     </message>
@@ -6402,7 +6420,7 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::ui::WebViewController</name>
     <message>
-        <location filename="../../src/ui/entity/webviewController.cpp" line="349"/>
+        <location filename="../../src/ui/entity/webviewController.cpp" line="370"/>
         <source>Error setting web view settings: %1</source>
         <extracomment>Notification: a setting of the web pages (Settings &gt; Web view) could not be changed. %1 is the core&apos;s error message</extracomment>
         <translation>Error setting web view settings: %1</translation>

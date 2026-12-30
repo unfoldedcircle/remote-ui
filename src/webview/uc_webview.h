@@ -232,6 +232,18 @@
  * Pages of a view without it have none of these. The package README ("Device
  * state for web pages") has the page side. Independent of it, every view's
  * hidden page (uc_webview_set_mapped(0)) is throttled since 0.9.0.
+ *
+ * Page sound (library 0.12.0)
+ * ===========================
+ * Two settings of the process for what pages play:
+ *  - uc_webview_global_set_volume(): one volume for the sound of all pages,
+ *    apart from the host's own sound. It needs a system whose sound
+ *    configuration provides it (three environment variables); elsewhere the
+ *    function returns -1 and nothing changes;
+ *  - uc_webview_global_set_background_playback(): whether audio and video
+ *    with sound keep playing while their page is hidden. By default they
+ *    pause and go on when the page is shown again.
+ * Since 0.12.0 uc_webview_set_mapped(0) also ends the page's fullscreen mode.
  */
 #ifndef UC_WEBVIEW_H
 #define UC_WEBVIEW_H
@@ -608,7 +620,11 @@ void uc_webview_resize(uc_webview *, int width, int height);
 /* UI thread. mapped=0 tells WebKit the view is hidden (display off, item invisible): the page's document becomes
  * hidden (visibilitychange), rendering and requestAnimationFrame stop, and since library 0.9.0 its timers fire at most
  * once a second and its CSS animations stop (WebKit's hidden page throttling; up to 0.8.x it was off on WPE and a
- * hidden page's timers kept their rate). mapped=1 resumes and triggers a new frame. */
+ * hidden page's timers kept their rate). mapped=1 resumes and triggers a new frame.
+ * Since library 0.12.0 mapped=0 first ends the page's fullscreen mode (an element shown with requestFullscreen()):
+ * WebKit never treats a video in fullscreen as hidden, so it would play on behind a display that is off
+ * (HTMLMediaElement.cpp:7118-7130). The element is back in the page when the view is mapped again. Sound of a hidden
+ * page: see uc_webview_global_set_background_playback(). */
 void uc_webview_set_mapped(uc_webview *, int mapped);
 
 /* UI thread. Keyboard focus of the view: unfocused views do not get IME focus and their caret blinks off. */
@@ -953,6 +969,50 @@ int uc_webview_global_set_color_scheme(int scheme);
  * not one of the two values (a bit a later release defines).
  */
 int uc_webview_global_clear_data(unsigned types, uc_webview_done_cb cb, void *user);
+
+/* ---- page sound (library 0.12.0) ---------------------------------------------- */
+/*
+ * Both functions were added in library 0.12.0 within API version 1: hosts resolve each with dlsym(). With an older
+ * library pages play at the level of the system's playback chain, and audio and video with sound keep playing while
+ * their page is hidden.
+ */
+
+/*
+ * Any thread, any time, also before uc_webview_global_init(). The volume of everything the web pages of all views
+ * play (media elements, Media Source Extensions, Web Audio, frames): a linear factor, 0.0 silent .. 1.0 unchanged
+ * (0.5 is -6 dB); values outside are clamped. The sound of the host application is not affected, and a page cannot
+ * see or change the level (its volume and muted properties stay as they are).
+ * WebKit has no such volume, so it is a control of the system's sound configuration (ALSA), which the system
+ * describes to the library in three environment variables: UC_WEBVIEW_AUDIO_PCM (the PCM the pages play to, with a
+ * volume control of its own), UC_WEBVIEW_AUDIO_CONTROL_PCM (a PCM with the same control that needs no sound card:
+ * the library opens it to have the control created) and UC_WEBVIEW_AUDIO_VOLUME_CONTROL (the control's name); the
+ * package README, "Page sound", has the configuration. The library writes the control: at once when this function is
+ * called, and at every uc_webview_global_init(), where a host that never called this function gets 0.8. A change
+ * applies to sound that is playing, within the latency of the system's playback chain, as a step (no ramp).
+ * Returns 0 when the control has the level. -1 when the system has no page volume (one of the variables is not set,
+ * or the library was built without ALSA: nothing changes then, pages play as without this function), when the
+ * control could not be created or written (a warning names the reason), or when volume is not a number. The value is
+ * kept in every case and written again by uc_webview_global_init().
+ */
+int uc_webview_global_set_volume(double volume);
+
+/*
+ * UI thread (may be called before uc_webview_global_init(); the value is kept for it). Whether audio and video with
+ * sound may play while their page is hidden (uc_webview_set_mapped(0): the display is off, another screen covers the
+ * view). allowed=0, the default, also for a host that never calls this function: such a media element pauses when
+ * its page is hidden (the page gets a pause event) and plays on when the page is shown again (play, playing), and
+ * play() of a hidden page is rejected with NotAllowedError. allowed=1: they keep playing, as with libraries before
+ * 0.12.0. Muted or silent media pause while hidden in both cases (WebKit's own rule,
+ * MediaElementSession.cpp:316-326).
+ * It is WebKit's setting RequiresPageVisibilityToPlayAudio (MediaElementSession.cpp:329-337, 533), which a media
+ * element reads when it is created (HTMLMediaElement.cpp:724-725): a change applies to the elements created after
+ * it, in practice to the pages loaded afterwards; elements that exist keep the behaviour they were created with.
+ * Not covered: sound a page makes with the Web Audio API alone, which WebKit does not pause for a hidden page, and a
+ * video a page draws into a canvas while it plays (WebKit counts it as visible).
+ * Returns 0, -1 when refused: another thread, or after uc_webview_global_init() when this WebKit has no such setting
+ * (pages then keep playing while hidden).
+ */
+int uc_webview_global_set_background_playback(int allowed);
 
 /* ---- device state for web pages (library 0.9.0) ------------------------------ */
 /*

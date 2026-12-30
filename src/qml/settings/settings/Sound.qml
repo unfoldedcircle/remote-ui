@@ -9,6 +9,7 @@ import QtQuick.Layouts 1.15
 import Haptic 1.0
 import Config 1.0
 import SoundEffects 1.0
+import WebView.Controller 1.0
 
 import "qrc:/settings" as Settings
 import "qrc:/components" as Components
@@ -17,6 +18,8 @@ Settings.Page {
     id: soundPageContent
     scrollTarget: flickable
     initialFocusItem: soundEffectsSwitch
+
+    readonly property bool pageVolumeAvailable: WebViewController.canSetPageVolume()
 
     Flickable {
         id: flickable
@@ -108,6 +111,33 @@ Settings.Page {
 
                     /** KEYBOARD NAVIGATION **/
                     KeyNavigation.up: soundEffectsVolumeSlider
+                    KeyNavigation.down: webPageVolumeSlider
+                    highlight: activeFocus && ui.keyNavigationActive
+                }
+            }
+
+            /** WEB PAGE VOLUME **/
+            Components.SettingRow {
+                // hidden with a core without the setting or a firmware whose web view has no page volume
+                visible: Config.webviewVolumeSupported && soundPageContent.pageVolumeAvailable
+                //: Sound settings: slider of the volume of the sound that web pages play
+                title: qsTr("Web page volume")
+                controlBelow: true
+
+                Components.Slider {
+                    id: webPageVolumeSlider
+                    objectName: "webPageVolumeSlider"
+                    height: 60
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    value: Config.webviewVolume
+                    live: true
+
+                    onUserInteractionEnded: Config.webviewVolume = value
+
+                    /** KEYBOARD NAVIGATION **/
+                    KeyNavigation.up: speechVolumeSlider
                     KeyNavigation.down: buttonBacklightSwitch
                     highlight: activeFocus && ui.keyNavigationActive
                 }
@@ -128,7 +158,7 @@ Settings.Page {
                     }
 
                     /** KEYBOARD NAVIGATION **/
-                    KeyNavigation.up: speechVolumeSlider
+                    KeyNavigation.up: webPageVolumeSlider
                     highlight: activeFocus && ui.keyNavigationActive
                 }
             }
