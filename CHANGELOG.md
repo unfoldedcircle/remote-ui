@@ -40,6 +40,8 @@ _Changes in the next release_
 - A power command (on, off, toggle, or a command with "power" in its name) is always sent once, on every button.
 
 ### Fixed
+- The "Sound effects volume" slider in Settings > Sound & Haptic goes back to the stored volume when a change could not
+  be saved, instead of showing the volume that was refused.
 - The playback position of a media player is right when the remote starts, reconnects, wakes up or loads the player
   in the middle of a track: the position the player reported is advanced by the time since it was reported. Players
   that report their position only at play, pause and seek, such as most Home Assistant players, are no longer behind,

@@ -320,6 +320,12 @@ void Config::setSoundVolume(int volume) {
     if (m_soundVolume != volume) {
         int id = m_core->setSoundCfg(getSoundEnabled(), volume);
 
+        if (id < 0) {
+            // not connected: the slider shows the setting as it is
+            emit soundVolumeChanged(m_soundVolume);
+            return;
+        }
+
         m_core->onResult(
             id,
             [=]() {
@@ -332,6 +338,8 @@ void Config::setSoundVolume(int volume) {
                 qCWarning(lcConfig()) << "Error setting sound volume:" << code << message;
                 //: Notification: the sound effect volume could not be changed. %1 is the core's error message
                 ui::Notification::createNotification(tr("Error setting sound volume: %1").arg(message), true);
+                // the slider shows the setting as it is
+                emit soundVolumeChanged(m_soundVolume);
             });
     }
 }

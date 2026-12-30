@@ -346,6 +346,66 @@ target_link_libraries(testEntityController
     Qt5::Test
     )
 
+add_executable (testConfig
+    "test_config.cpp"
+    "../../src/ui/entity/entityController.cpp"
+    "../../src/ui/entity/entity.cpp"
+    "../../src/ui/entity/activity.cpp"
+    "../../src/ui/entity/availableEntities.cpp"
+    "../../src/ui/entity/button.cpp"
+    "../../src/ui/entity/climate.cpp"
+    "../../src/ui/entity/commandRetryPolicy.cpp"
+    "../../src/ui/entity/configuredEntities.cpp"
+    "../../src/ui/entity/cover.cpp"
+    "../../src/ui/entity/light.cpp"
+    "../../src/ui/entity/macro.cpp"
+    "../../src/ui/entity/holdableEntity.cpp"
+    "../../src/ui/entity/mediaPlayer.cpp"
+    "../../src/ui/entity/mediaPosition.cpp"
+    "../../src/ui/entity/number.cpp"
+    "../../src/ui/entity/remote.cpp"
+    "../../src/ui/entity/select.cpp"
+    "../../src/ui/entity/sensor.cpp"
+    "../../src/ui/entity/sequenceReadinessReport.cpp"
+    "../../src/ui/entity/switch.cpp"
+    "../../src/ui/entity/valueFormat.cpp"
+    "../../src/ui/entity/voiceAssistant.cpp"
+    "../../src/ui/entity/voiceSession.cpp"
+    "../../src/ui/entity/webview.cpp"
+    "../../src/ui/entity/webviewButtons.cpp"
+    "../../src/webview/webviewsite.cpp"
+    "../../src/ui/entity/entities.cpp"
+    "../../src/ui/entity/entitiesProxy.cpp"
+    "../../src/ui/entity/entityCommandPolicy.cpp"
+    "../../src/ui/entity/entityScreens.cpp"
+    # header only: contains the Q_GADGET class moc has to process
+    "../../src/ui/entity/sequenceStep.h"
+    "../../src/ui/imageDecoder.cpp"
+    "../../src/ui/mediaImageProvider.cpp"
+    "../../src/ui/notification.cpp"
+    "../../src/config/config.cpp"
+    "../../src/translation/translation.cpp"
+    "../../src/core/core.cpp"
+    # header only: contains the Q_GADGET enums moc has to process
+    "../../src/core/enums.h"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testConfig
+         COMMAND testConfig)
+
+target_link_libraries(testConfig
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::Quick
+    Qt5::WebSockets
+    Qt5::Test
+    )
+
 add_executable (testUiEntities
     "test_entities.cpp"
     "../../src/ui/entity/entity.cpp"
