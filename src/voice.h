@@ -39,7 +39,14 @@ class Voice : public QObject {
     Q_INVOKABLE void stopSpeechResponse();
 
     /// The player the answer is streamed into, on its standard input. ffplay by default; for the unit tests.
+    /// VOLUME_ARGUMENT in the arguments stands for the volume.
     void setPlayer(const QString& program, const QStringList& arguments);
+    static constexpr const char* VOLUME_ARGUMENT = "{volume}";
+
+    /// The volume of the answers, 0..100 as a linear factor; an answer that is playing keeps its volume.
+    void setVolume(int volume);
+    /// The arguments an answer that starts now gives to the player.
+    QStringList playerArguments() const;
 
     static QObject* qmlInstance(QQmlEngine* engine, QJSEngine* scriptEngine);
 
@@ -69,6 +76,7 @@ class Voice : public QObject {
 
     QString     m_playerProgram;
     QStringList m_playerArguments;
+    int         m_volume = core::cfgSound::DEFAULT_VOLUME;
     // A player and a download per playback: the previous player is killed and deleted once it has exited, no
     // waiting on the UI thread, and nothing of the previous playback can reach the current one.
     QPointer<QProcess>      m_player;

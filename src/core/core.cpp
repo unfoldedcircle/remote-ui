@@ -850,11 +850,8 @@ int Api::getSoundCfg() {
     return sendRequest(RequestTypes::get_sound_cfg);
 }
 
-int Api::setSoundCfg(bool enabled, int volume) {
-    QVariantMap msgData;
-    msgData.insert("enabled", enabled);
-    msgData.insert("volume", volume);
-    return sendRequest(RequestTypes::set_sound_cfg, msgData);
+int Api::setSoundCfg(const QVariantMap& update) {
+    return sendRequest(RequestTypes::set_sound_cfg, update);
 }
 
 int Api::getVoiceControlCfg() {
@@ -969,6 +966,20 @@ cfgWebview Api::parseWebviewCfg(const QVariantMap& map) {
     }
     // the actions are validated button by button where they are used (WebViewController)
     cfg.buttons = map.value("buttons").toMap();
+    return cfg;
+}
+
+cfgSound Api::parseSoundCfg(const QVariantMap& map) {
+    // a volume the core does not report is -1
+    const auto volumeOf = [&map](const char* key) {
+        const QVariant value = map.value(QLatin1String(key));
+        return value.isNull() ? -1 : qBound(0, value.toInt(), 100);
+    };
+
+    cfgSound cfg;
+    cfg.enabled = map.value("enabled").toBool();
+    cfg.volume = map.value("volume").toInt();
+    cfg.speechVolume = volumeOf("speech_volume");
     return cfg;
 }
 
@@ -2628,10 +2639,7 @@ void Api::processResponseConfig(int reqId, int code, QVariant msgData) {
         msgData.toMap().value("software_update").toMap().value("channel").toString());
     config.softwareUpdateCfg = softwareUpdate;
 
-    struct cfgSound sound;
-    sound.enabled = msgData.toMap().value("sound").toMap().value("enabled").toBool();
-    sound.volume = msgData.toMap().value("sound").toMap().value("volume").toInt();
-    config.soundCfg = sound;
+    config.soundCfg = parseSoundCfg(msgData.toMap().value("sound").toMap());
 
     struct cfgVoiceControl voiceControl;
     voiceControl.microphoneEnabled = msgData.toMap().value("voice").toMap().value("microphone").toBool();
@@ -2805,13 +2813,7 @@ void Api::processConfigChange(QVariant msgData) {
     }
 
     if (newState.contains("sound")) {
-        auto data = newState.value("sound").toMap();
-
-        struct cfgSound sound;
-        sound.enabled = data.value("enabled").toBool();
-        sound.volume = data.value("volume").toInt();
-
-        emit cfgSoundChanged(sound);
+        emit cfgSoundChanged(parseSoundCfg(newState.value("sound").toMap()));
     }
 
     if (newState.contains("voice")) {

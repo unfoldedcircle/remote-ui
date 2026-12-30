@@ -11,7 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Settings > Sound & Haptic has a "Speech volume" slider for the spoken answers of a voice assistant, apart from the
+  volume of the sound effects. It needs a core with this setting.
+
 ### Changed
+- The spoken answers of a voice assistant play at the speech volume, 80 % by default, instead of always at full volume.
 - A button of an integration's media player that supports press-and-hold (feature `press_and_hold`) sends its command
   once when the button is released, and a held button is sent only as a hold (`press`), followed by
   `media_player.stop_send` at the release. Devices with a different function for a held key can use it. This applies

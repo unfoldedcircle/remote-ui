@@ -189,7 +189,13 @@ class Api : public QObject {
     int getSoftwareUpdateCfg();
     int setSoftwareUpdateCfg(bool checkForUpdates, bool autoUpdate);
     int getSoundCfg();
-    int setSoundCfg(bool enabled, int volume);
+    /**
+     * @brief Change sound settings (set_sound_cfg): update holds only the settings to change, `enabled`, `volume` or
+     * `speech_volume`; a missing one keeps its value. A core that reports no `speech_volume` takes only `enabled` and
+     * `volume` together.
+     * @return request id, or -1 if the request could not be sent
+     */
+    int setSoundCfg(const QVariantMap& update);
     int getVoiceControlCfg();
     int setVoiceControlCfg(bool microphoneEnabled, const QString& entityId, const QString& profileId, bool speechResponse);
     int getVoiceAssistants();
@@ -234,6 +240,11 @@ class Api : public QObject {
      * Public for the unit tests.
      */
     static cfgWebview parseWebviewCfg(const QVariantMap &map);
+    /**
+     * @brief Parse the sound settings (`sound` of the configuration and of a configuration change).
+     * Public for the unit tests.
+     */
+    static cfgSound parseSoundCfg(const QVariantMap& map);
     /**
      * @brief Dispatches a request message of the core. Public for the unit tests, which have no core to send one.
      */

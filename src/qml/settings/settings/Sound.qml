@@ -46,6 +46,7 @@ Settings.Page {
 
                 Components.Switch {
                     id: soundEffectsSwitch
+                    objectName: "soundEffectsSwitch"
                     icon: "uc:check"
                     checked: Config.soundEnabled
                     trigger: function() {
@@ -65,6 +66,7 @@ Settings.Page {
 
                 Components.Slider {
                     id: soundEffectsVolumeSlider
+                    objectName: "soundEffectsVolumeSlider"
                     height: 60
                     from: 0
                     to: 100
@@ -79,6 +81,33 @@ Settings.Page {
 
                     /** KEYBOARD NAVIGATION **/
                     KeyNavigation.up: soundEffectsSwitch
+                    KeyNavigation.down: speechVolumeSlider
+                    highlight: activeFocus && ui.keyNavigationActive
+                }
+            }
+
+            /** SPEECH VOLUME **/
+            Components.SettingRow {
+                // hidden with a core without the setting; the d-pad passes over it
+                visible: Config.speechVolumeSupported
+                //: Sound settings: slider of the volume of the spoken answers of a voice assistant
+                title: qsTr("Speech volume")
+                controlBelow: true
+
+                Components.Slider {
+                    id: speechVolumeSlider
+                    objectName: "speechVolumeSlider"
+                    height: 60
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    value: Config.speechVolume
+                    live: true
+
+                    onUserInteractionEnded: Config.speechVolume = value
+
+                    /** KEYBOARD NAVIGATION **/
+                    KeyNavigation.up: soundEffectsVolumeSlider
                     KeyNavigation.down: buttonBacklightSwitch
                     highlight: activeFocus && ui.keyNavigationActive
                 }
@@ -91,6 +120,7 @@ Settings.Page {
 
                 Components.Switch {
                     id: buttonBacklightSwitch
+                    objectName: "buttonBacklightSwitch"
                     icon: "uc:check"
                     checked: Config.hapticEnabled
                     trigger: function() {
@@ -98,7 +128,7 @@ Settings.Page {
                     }
 
                     /** KEYBOARD NAVIGATION **/
-                    KeyNavigation.up: soundEffectsVolumeSlider
+                    KeyNavigation.up: speechVolumeSlider
                     highlight: activeFocus && ui.keyNavigationActive
                 }
             }

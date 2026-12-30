@@ -224,8 +224,13 @@ struct cfgSoftwareUpdate {
 };
 
 struct cfgSound {
+    // the core's default for the volumes below, used while the core reports none
+    static constexpr int DEFAULT_VOLUME = 80;
+
     bool enabled = false;
-    int  volume = 0;
+    int  volume = 0;  // of the sound effects
+    // 0..100: the volume of the spoken answers of a voice assistant, -1: a core without the setting
+    int speechVolume = -1;
 };
 
 struct VoiceAssistantProfile {

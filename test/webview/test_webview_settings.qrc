@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/test">
         <file alias="SettingsHost.qml">qml/SettingsHost.qml</file>
+        <file alias="SoundSettingsHost.qml">qml/SoundSettingsHost.qml</file>
     </qresource>
 </RCC>

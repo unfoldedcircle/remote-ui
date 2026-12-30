@@ -22,7 +22,7 @@ Voice::Voice(core::Api *core, QObject *parent) : QObject(parent), m_core(core) {
     QObject::connect(m_core, &core::Api::assistantEventFinished, this, &Voice::onAssistantEventFinished);
     QObject::connect(m_core, &core::Api::assistantEventError, this, &Voice::onAssistantEventError);
 
-    setPlayer(QStringLiteral("/usr/bin/ffplay"), {"-nodisp", "-autoexit", "-"});
+    setPlayer(QStringLiteral("/usr/bin/ffplay"), {"-nodisp", "-autoexit", "-volume", VOLUME_ARGUMENT, "-"});
 
     qmlRegisterSingletonType<Voice>("Voice", 1, 0, "Voice", &Voice::qmlInstance);
 }
@@ -40,6 +40,15 @@ int Voice::getSessionId()
 void Voice::setPlayer(const QString &program, const QStringList &arguments) {
     m_playerProgram = program;
     m_playerArguments = arguments;
+}
+
+void Voice::setVolume(int volume) {
+    m_volume = volume;
+}
+
+QStringList Voice::playerArguments() const {
+    QStringList arguments = m_playerArguments;
+    return arguments.replaceInStrings(QLatin1String(VOLUME_ARGUMENT), QString::number(m_volume));
 }
 
 void Voice::playSpeechResponse(const QString &url, const QString &mimeType) {
@@ -129,7 +138,7 @@ void Voice::playSpeechResponse(const QString &url, const QString &mimeType) {
         });
     });
 
-    player->start(m_playerProgram, m_playerArguments);
+    player->start(m_playerProgram, playerArguments());
 }
 
 void Voice::stopSpeechResponse() {
