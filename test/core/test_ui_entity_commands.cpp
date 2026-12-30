@@ -119,29 +119,37 @@ void testUiEntityCommands::result_error_carriesCodeWordAndMessage() {
 void testUiEntityCommands::webviewCfg_isParsed() {
     const cfgWebview cfg = Api::parseWebviewCfg(fromJson(R"({
         "allow_invalid_certificates": true, "color_scheme": "light", "website_data": "clear_all_on_close",
+        "background_playback": "continue",
         "buttons": {"VOLUME_UP": {"action": "pass"}, "CHANNEL_UP": {"action": "key", "key": "ChannelUp"}}
     })"));
     QVERIFY(cfg.allowInvalidCertificates);
     QCOMPARE(cfg.colorScheme, QStringLiteral("light"));
     QCOMPARE(cfg.websiteData, QStringLiteral("clear_all_on_close"));
+    QVERIFY(cfg.hasBackgroundPlayback);
+    QVERIFY(cfg.backgroundPlayback);
     // the buttons as the core sent them: WebViewController validates them and adds the defaults
     QCOMPARE(cfg.buttons, fromJson(R"({"VOLUME_UP": {"action": "pass"},
                                        "CHANNEL_UP": {"action": "key", "key": "ChannelUp"}})"));
 }
 
 void testUiEntityCommands::webviewCfg_unknownValuesKeepTheDefaults() {
-    const cfgWebview cfg =
-        Api::parseWebviewCfg(fromJson(R"({"color_scheme": "sepia", "website_data": "forget", "buttons": "none"})"));
+    const cfgWebview cfg = Api::parseWebviewCfg(fromJson(R"({"color_scheme": "sepia", "website_data": "forget",
+                                         "background_playback": "sometimes", "buttons": "none"})"));
     QVERIFY(!cfg.allowInvalidCertificates);
     QCOMPARE(cfg.colorScheme, QStringLiteral("dark"));
     QCOMPARE(cfg.websiteData, QStringLiteral("keep"));
     QVERIFY(cfg.buttons.isEmpty());
+    // the core has the setting, with a value of a newer version
+    QVERIFY(cfg.hasBackgroundPlayback);
+    QVERIFY(!cfg.backgroundPlayback);
 
     // a core without the fields: the defaults
     const cfgWebview empty = Api::parseWebviewCfg(QVariantMap());
     QCOMPARE(empty.colorScheme, QStringLiteral("dark"));
     QCOMPARE(empty.websiteData, QStringLiteral("keep"));
     QVERIFY(empty.buttons.isEmpty());
+    QVERIFY(!empty.hasBackgroundPlayback);
+    QVERIFY(!empty.backgroundPlayback);
 }
 
 void testUiEntityCommands::webviewCfg_responseIsSignalled() {

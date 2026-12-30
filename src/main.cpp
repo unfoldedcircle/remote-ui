@@ -186,6 +186,9 @@ int main(int argc, char *argv[]) {
     QObject::connect(&integrationController, &uc::integration::IntegrationController::integrationDeleted, &uiController,
                      &uc::ui::Controller::onIntegrationDeleted);
 
+    voice.setVolume(config.getSpeechVolume());
+    QObject::connect(&config, &uc::Config::speechVolumeChanged, &voice, &uc::Voice::setVolume);
+
     QObject::connect(&config, &uc::Config::languageChanged, &softwareUpdate, &uc::SoftwareUpdate::onLanguageChanged);
     QObject::connect(&config, &uc::Config::languageChanged, &translation, &uc::ui::Translation::onLanguageChanged);
     QObject::connect(&config, &uc::Config::languageChanged, &integrationController,

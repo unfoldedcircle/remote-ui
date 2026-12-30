@@ -298,7 +298,12 @@ void Config::setVoiceAssistantSpeechResponse(bool value) {
 
 void Config::setSoundEnabled(bool enabled) {
     if (m_soundEnabled != enabled) {
-        int id = m_core->setSoundCfg(enabled, getSoundVolume());
+        QVariantMap update{{"enabled", enabled}};
+        if (!isSpeechVolumeSupported()) {
+            // an older core takes both settings only together
+            update.insert("volume", getSoundVolume());
+        }
+        int id = m_core->setSoundCfg(update);
 
         m_core->onResult(
             id,
@@ -318,7 +323,12 @@ void Config::setSoundEnabled(bool enabled) {
 
 void Config::setSoundVolume(int volume) {
     if (m_soundVolume != volume) {
-        int id = m_core->setSoundCfg(getSoundEnabled(), volume);
+        QVariantMap update{{"volume", volume}};
+        if (!isSpeechVolumeSupported()) {
+            // an older core takes both settings only together
+            update.insert("enabled", getSoundEnabled());
+        }
+        int id = m_core->setSoundCfg(update);
 
         m_core->onResult(
             id,
@@ -329,11 +339,52 @@ void Config::setSoundVolume(int volume) {
             },
             [=](int code, QString message) {
                 // fail
-                qCWarning(lcConfig()) << "Error setting sound volume:" << code << message;
-                //: Notification: the sound effect volume could not be changed. %1 is the core's error message
-                ui::Notification::createNotification(tr("Error setting sound volume: %1").arg(message), true);
+                notifyVolumeError(code, message);
             });
     }
+}
+
+void Config::setSpeechVolume(int volume) {
+    changeVolume("speech_volume", &Config::m_speechVolume, volume, &Config::speechVolumeChanged);
+}
+
+void Config::setWebviewVolume(int volume) {
+    changeVolume("webview_volume", &Config::m_webviewVolume, volume, &Config::webviewVolumeChanged);
+}
+
+void Config::changeVolume(const char* key, int Config::* held, int volume, void (Config::*changed)(int)) {
+    if (this->*held < 0 || this->*held == volume) {
+        return;
+    }
+
+    int id = m_core->setSoundCfg({{key, volume}});
+
+    if (id < 0) {
+        // not connected: the slider shows the setting as it is
+        emit(this->*changed)(this->*held);
+        return;
+    }
+
+    m_core->onResult(
+        id,
+        [=]() {
+            // success
+            this->*held = volume;
+            emit(this->*changed)(volume);
+        },
+        [=](int code, QString message) {
+            // fail
+            notifyVolumeError(code, message);
+            // the slider shows the setting as it is
+            emit(this->*changed)(this->*held);
+        });
+}
+
+void Config::notifyVolumeError(int code, const QString& message) {
+    qCWarning(lcConfig()) << "Error setting sound volume:" << code << message;
+    //: Notification: a volume (of the sound effects, the spoken answers or the web pages) could not be changed. %1 is
+    //: the core's error message
+    ui::Notification::createNotification(tr("Error setting sound volume: %1").arg(message), true);
 }
 
 void Config::setDisplayAutoBrightness(bool enabled) {
@@ -1153,6 +1204,12 @@ void Config::onSoundCfgChanged(core::cfgSound cfgSound) {
 
     m_soundVolume = cfgSound.volume;
     emit soundVolumeChanged(m_soundVolume);
+
+    m_speechVolume = cfgSound.speechVolume;
+    emit speechVolumeChanged(getSpeechVolume());
+
+    m_webviewVolume = cfgSound.webviewVolume;
+    emit webviewVolumeChanged(getWebviewVolume());
 }
 
 void Config::onVoiceControlCfgChanged(core::cfgVoiceControl cfgVoiceControl) {

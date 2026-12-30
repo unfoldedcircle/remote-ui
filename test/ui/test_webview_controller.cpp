@@ -163,6 +163,9 @@ class testWebviewController : public QObject {
     void settings_aRefusedChangeKeepsTheSettingAndTellsWhy();
     void settings_unknownOrUnchangedValuesSendNothing();
     void settings_aChangeMadeElsewhereShowsAtOnce();
+    void settings_backgroundPlaybackGoesToTheCoreAndTheLibrary();
+    void settings_backgroundPlaybackNeedsACoreAndALibraryWithIt();
+    void settings_pageVolumeGoesToTheLibraryAsAFactor();
     void buttons_areTheModelsWithTheCoresActionOrTheDefault_data();
     void buttons_areTheModelsWithTheCoresActionOrTheDefault();
     void buttons_aChangeSendsOnlyThatButtonAndFollowsTheAnswer();
@@ -212,6 +215,9 @@ class testWebviewController : public QObject {
                 }
                 return clearStart;
             });
+            controller.setPageSoundForTest(
+                {[this] { return pageSoundSupported; }, [this](double volume) { pageVolumes.append(volume); },
+                 [this] { return pageSoundSupported; }, [this](bool allowed) { backgroundPlayback.append(allowed); }});
             controller.setGlobalSettingsForTest([this](const QString &colorScheme, bool allowInvalidCertificates) {
                 globalSettings.append(colorScheme +
                                       (allowInvalidCertificates ? QStringLiteral(" true") : QStringLiteral(" false")));
@@ -221,6 +227,10 @@ class testWebviewController : public QObject {
 
         // the global settings passed to the library: "<colour scheme> <allow invalid certificates>"
         QStringList globalSettings;
+        // the sound of the pages passed to the library, and whether the library has it (0.12.0)
+        QList<double> pageVolumes;
+        QList<bool>   backgroundPlayback;
+        bool          pageSoundSupported = true;
 
         // executes a command: its code when it was answered at once, else 0 (the answer comes later, in `codes`)
         int run(const UiEntityCommand &command, QString *message = nullptr) {
@@ -627,6 +637,59 @@ void testWebviewController::settings_aChangeMadeElsewhereShowsAtOnce() {
     QCOMPARE(f.controller.websiteData(), QStringLiteral("clear_all_on_close"));
     QCOMPARE(f.globalSettings.last(), QStringLiteral("light false"));
     QVERIFY(core.settingsUpdates.isEmpty());
+}
+
+void testWebviewController::settings_backgroundPlaybackGoesToTheCoreAndTheLibrary() {
+    FakeCore core;
+    core.settings.insert("background_playback", "pause");
+    Fixture f(core.url());
+    QTRY_COMPARE(f.backgroundPlayback, QList<bool>{false});  // get_webview_cfg
+    QVERIFY(f.controller.isBackgroundPlaybackSupported());
+
+    f.controller.setProperty("backgroundPlayback", false);  // unchanged: nothing to send
+    f.controller.setProperty("backgroundPlayback", true);
+    QVERIFY(!f.controller.backgroundPlayback());
+    QTRY_VERIFY(f.controller.backgroundPlayback());
+    QCOMPARE(core.settingsUpdates, (QList<QVariantMap>{QVariantMap{{"background_playback", "continue"}}}));
+    QVERIFY(f.backgroundPlayback.last());
+
+    // changed in the web configurator
+    core.changeSettings(QVariantMap{{"background_playback", "pause"}});
+    QTRY_VERIFY(!f.controller.backgroundPlayback());
+    QVERIFY(!f.backgroundPlayback.last());
+
+    f.controller.setProperty("backgroundPlayback", true);
+    QTRY_VERIFY(f.controller.backgroundPlayback());
+    f.controller.setProperty("backgroundPlayback", false);
+    QTRY_VERIFY(!f.controller.backgroundPlayback());
+    QCOMPARE(core.settingsUpdates.last(), (QVariantMap{{"background_playback", "pause"}}));
+}
+
+void testWebviewController::settings_backgroundPlaybackNeedsACoreAndALibraryWithIt() {
+    FakeCore core;  // without the setting
+    Fixture  f(core.url());
+    QTRY_COMPARE(f.globalSettings.size(), 1);  // get_webview_cfg
+    QVERIFY(!f.controller.isBackgroundPlaybackSupported());
+    f.controller.setProperty("backgroundPlayback", true);
+    QVERIFY(core.settingsUpdates.isEmpty());
+
+    core.changeSettings(QVariantMap{{"background_playback", "continue"}});
+    QTRY_VERIFY(f.controller.backgroundPlayback());
+    QVERIFY(f.controller.isBackgroundPlaybackSupported());
+    f.pageSoundSupported = false;
+    QVERIFY(!f.controller.isBackgroundPlaybackSupported());
+    QVERIFY(core.settingsUpdates.isEmpty());
+}
+
+void testWebviewController::settings_pageVolumeGoesToTheLibraryAsAFactor() {
+    Fixture f;
+    f.controller.setPageVolume(0);
+    f.controller.setPageVolume(35);
+    f.controller.setPageVolume(100);
+    QCOMPARE(f.pageVolumes, (QList<double>{0.0, 0.35, 1.0}));
+    QVERIFY(f.controller.canSetPageVolume());
+    f.pageSoundSupported = false;
+    QVERIFY(!f.controller.canSetPageVolume());
 }
 
 void testWebviewController::buttons_areTheModelsWithTheCoresActionOrTheDefault_data() {

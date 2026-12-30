@@ -89,6 +89,9 @@ struct WebViewFunctions {
     int (*device_event)(uc_webview *, const char *, int64_t) = nullptr;
     // optional, library 0.11.0: the library's version, for the log
     const char* (*library_version)(void) = nullptr;
+    // optional, library 0.12.0: the volume of all pages, and whether hidden pages keep playing; each on its own
+    int (*global_set_volume)(double) = nullptr;
+    int (*global_set_background_playback)(int) = nullptr;
 };
 
 /**
@@ -181,6 +184,19 @@ class WebViewLibrary {
     void setGlobalSettings(const QString &colorScheme, bool allowInvalidCertificates);
 
     /**
+     * @brief The volume of the sound of all web pages, a linear factor 0.0..1.0 (uc_webview_global_set_volume()), and
+     * whether audio and video of a page keep playing while the page is not shown
+     * (uc_webview_global_set_background_playback(), for the pages loaded afterwards). Kept, applied and logged like
+     * setGlobalSettings(). A refusal is logged once: a system without a page volume refuses every volume.
+     */
+    void setPageVolume(double volume);
+    void setBackgroundPlayback(bool allowed);
+
+    // The library has the function (0.12.0). Loads the library on the first call, like isAvailable().
+    bool canSetPageVolume() { return isAvailable() && m_functions.global_set_volume; }
+    bool canSetBackgroundPlayback() { return isAvailable() && m_functions.global_set_background_playback; }
+
+    /**
      * @brief Accepts an invalid TLS certificate of host for page loads (uc_webview_global_allow_certificate()): the one
      * whose SHA-256 fingerprint is sha256 (64 hex digits), any with an empty sha256. Exceptions add up for the rest of
      * the process, the library cannot remove them; one passed before is not passed again.
@@ -223,9 +239,14 @@ class WebViewLibrary {
  private:
     WebViewLibrary() = default;
 
+    // the core's default (webview_volume 80), until the core's setting arrives
+    static constexpr double kDefaultPageVolume = 0.8;
+
     bool load();
     bool resolveAll(QString *missing);
     void applyGlobalSettings();
+    void applyPageVolume();
+    void applyBackgroundPlayback();
 
     QLibrary         m_library;
     WebViewFunctions m_functions;
@@ -240,6 +261,10 @@ class WebViewLibrary {
     // the global settings of the core (setGlobalSettings), WebKit's defaults until the core's arrive
     QString m_colorScheme = QStringLiteral("light");
     bool    m_allowInvalidCertificates = false;
+    double  m_pageVolume = kDefaultPageVolume;
+    bool    m_backgroundPlayback = false;
+    bool    m_pageVolumeRefusalLogged = false;
+    bool    m_backgroundPlaybackRefusalLogged = false;
     bool    m_clearCacheGapLogged = false;
     bool    m_clearAllGapLogged = false;
     // the certificate exceptions passed to the library, "host sha256" (allowCertificate)

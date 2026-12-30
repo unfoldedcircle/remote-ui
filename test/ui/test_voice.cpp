@@ -25,6 +25,7 @@ class testVoice : public QObject {
     void stop_endsThePlaybackWithoutReportingItsEnd();
     void playerThatCannotStart_reportsTheEnd();
     void unsupportedType_reportsTheEnd();
+    void volume_isGivenToThePlayerAtTheStartOfEachAnswer();
 
  private:
     QString writeAnswer(const QString& name, char fill, int size);
@@ -146,6 +147,36 @@ void testVoice::unsupportedType_reportsTheEnd() {
     voice.playSpeechResponse(writeAnswer(QStringLiteral("text.txt"), 'd', 10), QStringLiteral("text/plain"));
 
     QCOMPARE(ended.count(), 1);
+}
+
+/**
+ * The speech volume of the core's sound settings: ffplay gets it as -volume, 80 until the core reported one, and an
+ * answer that starts after a change plays at the new volume.
+ */
+void testVoice::volume_isGivenToThePlayerAtTheStartOfEachAnswer() {
+    uc::core::Api api(kTestUrl);
+    uc::Voice     voice(&api);
+    QCOMPARE(voice.playerArguments(), (QStringList{"-nodisp", "-autoexit", "-volume", "80", "-"}));
+    voice.setVolume(0);
+    QCOMPARE(voice.playerArguments(), (QStringList{"-nodisp", "-autoexit", "-volume", "0", "-"}));
+
+    // a player that writes the volume it got
+    const QString output = m_dir.filePath(QStringLiteral("volume.out"));
+    voice.setPlayer(QStringLiteral("/bin/sh"),
+                    {QStringLiteral("-c"), QStringLiteral("cat > /dev/null; echo \"$0\" >> '%1'").arg(output),
+                     QLatin1String(uc::Voice::VOLUME_ARGUMENT)});
+    QSignalSpy    ended(&voice, &uc::Voice::assistantAudioSpeechResponseEnd);
+    const QString answer = writeAnswer(QStringLiteral("volume.mp3"), 'f', 1000);
+    voice.setVolume(40);
+    voice.playSpeechResponse(answer, QStringLiteral("audio/mpeg"));
+    QTRY_COMPARE_WITH_TIMEOUT(ended.count(), 1, 5000);
+    voice.setVolume(25);
+    voice.playSpeechResponse(answer, QStringLiteral("audio/mpeg"));
+    QTRY_COMPARE_WITH_TIMEOUT(ended.count(), 2, 5000);
+
+    QFile volumes(output);
+    QVERIFY(volumes.open(QIODevice::ReadOnly));
+    QCOMPARE(volumes.readAll(), QByteArray("40\n25\n"));
 }
 
 QTEST_GUILESS_MAIN(testVoice)

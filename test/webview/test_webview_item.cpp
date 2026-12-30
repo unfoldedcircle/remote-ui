@@ -237,6 +237,17 @@ int deviceEvent(uc_webview *, const char *type, int64_t sleptMs) {
     return 0;
 }
 
+// the sound of the pages (library 0.12.0)
+int globalSetVolume(double volume) {
+    record(QStringLiteral("global_set_volume(%1)").arg(volume));
+    return s.siteResult;
+}
+
+int globalSetBackgroundPlayback(int allowed) {
+    record(QStringLiteral("global_set_background_playback(%1)").arg(allowed));
+    return s.siteResult;
+}
+
 // the oldest asynchronous request ends, as the library reports it from an idle of the main context
 void finishDone(int status = UC_WEBVIEW_DONE_OK) {
     QVERIFY(!s.dones.isEmpty());
@@ -433,12 +444,22 @@ WebViewFunctions functions() {
     f.set_device_api = &setDeviceApi;
     f.set_device_state = &setDeviceState;
     f.device_event = &deviceEvent;
+    f.global_set_volume = &globalSetVolume;
+    f.global_set_background_playback = &globalSetBackgroundPlayback;
+    return f;
+}
+
+// a library 0.11.x: no sound settings of the pages
+WebViewFunctions functionsWithoutPageSound() {
+    WebViewFunctions f = functions();
+    f.global_set_volume = nullptr;
+    f.global_set_background_playback = nullptr;
     return f;
 }
 
 // a library 0.8.x: no device state for web pages
 WebViewFunctions functionsWithoutDeviceApi() {
-    WebViewFunctions f = functions();
+    WebViewFunctions f = functionsWithoutPageSound();
     f.set_device_api = nullptr;
     f.set_device_state = nullptr;
     f.device_event = nullptr;
@@ -476,6 +497,11 @@ QStringList siteCalls() {
 // the calls of the device state
 QStringList deviceCalls() {
     return s.calls.filter(QRegularExpression(QStringLiteral("^(set_device_api|set_device_state|device_event)\\(")));
+}
+
+// the calls of the sound settings of the pages
+QStringList soundCalls() {
+    return s.calls.filter(QRegularExpression(QStringLiteral("^global_set_(volume|background_playback)\\(")));
 }
 
 // the loads and reloads
@@ -787,6 +813,8 @@ class testWebViewItem : public QObject {
     void deviceApiEndsWithTheItem();
     void olderLibraryIgnoresTheDeviceApi();
     void globalSettingsGoToTheLibraryOnceItIsInitialised();
+    void pageSoundGoesToTheLibraryOnceItIsInitialised();
+    void pageSoundRefusalsAreLoggedOnce();
     void clearWebsiteDataReportsThroughTheEventLoop();
     void certificateExceptionsArePassedOnce();
     void freedViewEndsRequestsWithoutSignals();
@@ -3648,6 +3676,68 @@ void testWebViewItem::globalSettingsGoToTheLibraryOnceItIsInitialised() {
         QVERIFY(WebViewLibrary::instance()->ensureInitialized());
         QVERIFY(stub::siteCalls().isEmpty());
     }
+}
+
+void testWebViewItem::pageSoundGoesToTheLibraryOnceItIsInitialised() {
+    WebViewLibrary* library = WebViewLibrary::instance();
+    // the core's defaults without a setting
+    stub::s = stub::State();
+    library->setFunctionsForTest(stub::functions());
+    QVERIFY(library->ensureInitialized());
+    QCOMPARE(stub::soundCalls(), (QStringList{QStringLiteral("global_set_volume(0.8)"),
+                                              QStringLiteral("global_set_background_playback(0)")}));
+
+    // kept until the library is initialised, never a reason to initialise it
+    stub::s = stub::State();
+    library->setFunctionsForTest(stub::functions());
+    library->setPageVolume(0.3);
+    library->setBackgroundPlayback(true);
+    QVERIFY(stub::soundCalls().isEmpty());
+    QCOMPARE(stub::s.initCalls, 0);
+    QVERIFY(library->canSetPageVolume() && library->canSetBackgroundPlayback());
+    QVERIFY(library->ensureInitialized());
+    QCOMPARE(stub::soundCalls(), (QStringList{QStringLiteral("global_set_volume(0.3)"),
+                                              QStringLiteral("global_set_background_playback(1)")}));
+    // every change from then on, alone; an unchanged one is not passed again
+    stub::s.calls.clear();
+    library->setPageVolume(0);
+    library->setPageVolume(0);
+    QCOMPARE(stub::soundCalls(), QStringList{QStringLiteral("global_set_volume(0)")});
+    library->setBackgroundPlayback(false);
+    library->setBackgroundPlayback(false);
+    QCOMPARE(stub::soundCalls().size(), 2);
+    QCOMPARE(stub::soundCalls().last(), QStringLiteral("global_set_background_playback(0)"));
+
+    // a library 0.11.x: nothing called, it works as before
+    stub::s = stub::State();
+    library->setFunctionsForTest(stub::functionsWithoutPageSound());
+    library->setPageVolume(0.3);
+    library->setBackgroundPlayback(true);
+    QVERIFY(!library->canSetPageVolume() && !library->canSetBackgroundPlayback());
+    QVERIFY(library->ensureInitialized());
+    library->setPageVolume(0.4);
+    QVERIFY(stub::soundCalls().isEmpty());
+}
+
+void testWebViewItem::pageSoundRefusalsAreLoggedOnce() {
+    // a system without a page volume refuses every call; the web view works on, and the calls go on
+    QStringList messages;
+    capturedMessages = &messages;
+    const QtMessageHandler previous = qInstallMessageHandler(captureMessage);
+    stub::s = stub::State();
+    WebViewLibrary* library = WebViewLibrary::instance();
+    library->setFunctionsForTest(stub::functions());
+    stub::s.siteResult = -1;
+    const bool initialized = library->ensureInitialized();
+    library->setPageVolume(0.2);
+    library->setPageVolume(0.4);
+    library->setBackgroundPlayback(true);
+    qInstallMessageHandler(previous);
+    capturedMessages = nullptr;
+    QVERIFY(initialized);
+    QCOMPARE(stub::soundCalls().size(), 5);
+    QCOMPARE(messages.filter(QStringLiteral("refused the volume")).size(), 1);
+    QCOMPARE(messages.filter(QStringLiteral("refused the background playback")).size(), 1);
 }
 
 void testWebViewItem::clearWebsiteDataReportsThroughTheEventLoop() {

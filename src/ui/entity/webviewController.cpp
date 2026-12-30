@@ -52,6 +52,10 @@ WebViewController::WebViewController(core::Api *core, EntityController *entityCo
         webview::WebViewLibrary::instance()->setGlobalSettings(colorScheme, allowInvalidCertificates);
     };
     m_clearSupported = [] { return webview::WebViewLibrary::instance()->canClearWebsiteData(); };
+    m_pageSound = {[] { return webview::WebViewLibrary::instance()->canSetPageVolume(); },
+                   [](double volume) { webview::WebViewLibrary::instance()->setPageVolume(volume); },
+                   [] { return webview::WebViewLibrary::instance()->canSetBackgroundPlayback(); },
+                   [](bool allowed) { webview::WebViewLibrary::instance()->setBackgroundPlayback(allowed); }};
     // a page or the Settings menu may load the library first
     webview::WebViewLibrary::instance()->setAvailabilityHandler([this](bool usable) { libraryLoaded(usable); });
 #else
@@ -61,6 +65,7 @@ WebViewController::WebViewController(core::Api *core, EntityController *entityCo
     m_clearWebsiteData = [](bool, std::function<void(bool)>) { return ClearStart::Unsupported; };
     m_globalSettings = [](const QString &, bool) {};
     m_clearSupported = [] { return false; };
+    m_pageSound = {[] { return false; }, [](double) {}, [] { return false; }, [](bool) {}};
 #endif
 
     QObject::connect(m_core, &core::Api::connected, this, &WebViewController::onCoreConnected);
@@ -259,9 +264,10 @@ void WebViewController::applyCfg(const core::cfgWebview &cfg) {
     }
     qCInfo(lcWebViewEntity()) << "Web view settings: colour scheme" << cfg.colorScheme << "website data"
                               << cfg.websiteData << "invalid certificates"
-                              << (cfg.allowInvalidCertificates ? "allowed" : "refused") << "buttons not on default"
-                              << changedButtons;
+                              << (cfg.allowInvalidCertificates ? "allowed" : "refused") << "background playback"
+                              << (cfg.backgroundPlayback ? "on" : "off") << "buttons not on default" << changedButtons;
     m_globalSettings(cfg.colorScheme, cfg.allowInvalidCertificates);
+    m_pageSound.setBackgroundPlayback(cfg.backgroundPlayback);
     emit webviewCfgChanged();
 }
 
@@ -310,6 +316,21 @@ void WebViewController::setWebsiteData(const QString &websiteData) {
     if (websiteData != m_cfg.websiteData) {
         changeCfg({{QStringLiteral("website_data"), websiteData}});
     }
+}
+
+void WebViewController::setBackgroundPlayback(bool allowed) {
+    if (m_cfg.hasBackgroundPlayback && allowed != m_cfg.backgroundPlayback) {
+        changeCfg(
+            {{QStringLiteral("background_playback"), allowed ? QStringLiteral("continue") : QStringLiteral("pause")}});
+    }
+}
+
+bool WebViewController::isBackgroundPlaybackSupported() const {
+    return m_cfg.hasBackgroundPlayback && m_pageSound.canSetBackgroundPlayback();
+}
+
+void WebViewController::setPageVolume(int percent) {
+    m_pageSound.setVolume(percent / 100.0);
 }
 
 void WebViewController::setButtonAction(const QString &button, const QVariantMap &action) {

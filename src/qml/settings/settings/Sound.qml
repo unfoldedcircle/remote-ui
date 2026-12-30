@@ -9,6 +9,7 @@ import QtQuick.Layouts 1.15
 import Haptic 1.0
 import Config 1.0
 import SoundEffects 1.0
+import WebView.Controller 1.0
 
 import "qrc:/settings" as Settings
 import "qrc:/components" as Components
@@ -17,6 +18,8 @@ Settings.Page {
     id: soundPageContent
     scrollTarget: flickable
     initialFocusItem: soundEffectsSwitch
+
+    readonly property bool pageVolumeAvailable: WebViewController.canSetPageVolume()
 
     Flickable {
         id: flickable
@@ -46,6 +49,7 @@ Settings.Page {
 
                 Components.Switch {
                     id: soundEffectsSwitch
+                    objectName: "soundEffectsSwitch"
                     icon: "uc:check"
                     checked: Config.soundEnabled
                     trigger: function() {
@@ -65,6 +69,7 @@ Settings.Page {
 
                 Components.Slider {
                     id: soundEffectsVolumeSlider
+                    objectName: "soundEffectsVolumeSlider"
                     height: 60
                     from: 0
                     to: 100
@@ -79,6 +84,60 @@ Settings.Page {
 
                     /** KEYBOARD NAVIGATION **/
                     KeyNavigation.up: soundEffectsSwitch
+                    KeyNavigation.down: speechVolumeSlider
+                    highlight: activeFocus && ui.keyNavigationActive
+                }
+            }
+
+            /** SPEECH VOLUME **/
+            Components.SettingRow {
+                // hidden with a core without the setting; the d-pad passes over it
+                visible: Config.speechVolumeSupported
+                //: Sound settings: slider of the volume of the spoken answers of a voice assistant
+                title: qsTr("Speech volume")
+                controlBelow: true
+
+                Components.Slider {
+                    id: speechVolumeSlider
+                    objectName: "speechVolumeSlider"
+                    height: 60
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    value: Config.speechVolume
+                    live: true
+
+                    onUserInteractionEnded: Config.speechVolume = value
+
+                    /** KEYBOARD NAVIGATION **/
+                    KeyNavigation.up: soundEffectsVolumeSlider
+                    KeyNavigation.down: webPageVolumeSlider
+                    highlight: activeFocus && ui.keyNavigationActive
+                }
+            }
+
+            /** WEB PAGE VOLUME **/
+            Components.SettingRow {
+                // hidden with a core without the setting or a firmware whose web view has no page volume
+                visible: Config.webviewVolumeSupported && soundPageContent.pageVolumeAvailable
+                //: Sound settings: slider of the volume of the sound that web pages play
+                title: qsTr("Web page volume")
+                controlBelow: true
+
+                Components.Slider {
+                    id: webPageVolumeSlider
+                    objectName: "webPageVolumeSlider"
+                    height: 60
+                    from: 0
+                    to: 100
+                    stepSize: 1
+                    value: Config.webviewVolume
+                    live: true
+
+                    onUserInteractionEnded: Config.webviewVolume = value
+
+                    /** KEYBOARD NAVIGATION **/
+                    KeyNavigation.up: speechVolumeSlider
                     KeyNavigation.down: buttonBacklightSwitch
                     highlight: activeFocus && ui.keyNavigationActive
                 }
@@ -91,6 +150,7 @@ Settings.Page {
 
                 Components.Switch {
                     id: buttonBacklightSwitch
+                    objectName: "buttonBacklightSwitch"
                     icon: "uc:check"
                     checked: Config.hapticEnabled
                     trigger: function() {
@@ -98,7 +158,7 @@ Settings.Page {
                     }
 
                     /** KEYBOARD NAVIGATION **/
-                    KeyNavigation.up: soundEffectsVolumeSlider
+                    KeyNavigation.up: webPageVolumeSlider
                     highlight: activeFocus && ui.keyNavigationActive
                 }
             }
