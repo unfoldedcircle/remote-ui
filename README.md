@@ -112,3 +112,6 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to contribute 
 ## License
 
 The Remote-UI is published under the [GPL v3](LICENSE) open source license.
+
+The licenses of Qt and the other third-party libraries are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The file is maintained by hand.

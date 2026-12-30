@@ -388,4 +388,4 @@ the build and qrc registration):
    before the pull requests are merged?
 4. **Licence list (ADR 0004).** ADR 0004 lists code copied from elsewhere in the licences of the About
    screen. The header copy is MIT code of Unfolded Circle; does it need an entry in
-   `licenses/remote-ui_licenses.md`?
+   `THIRD_PARTY_LICENSES.md`?
