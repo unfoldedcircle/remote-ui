@@ -50,3 +50,4 @@ what is currently in force. See [docs/workflow.md](../workflow.md) and
 | [0021](0021-the-design-system-owns-colours-type-and-selection-the-user-sets-the-fill-strength.md) | The design system owns colours, text styles and the selection look; the user sets the strength of the selection fill | Accepted |
 | [0022](0022-web-engine-from-a-firmware-library-loaded-at-runtime.md) | The web engine comes from a firmware library, loaded at runtime through a versioned C interface | Proposed |
 | [0023](0023-the-ui-executes-the-commands-the-core-routes-to-it.md) | The UI executes the commands the core routes to it | Proposed |
+| [0024](0024-ip-settings-are-saved-as-a-form-and-follow-the-outcome-the-core-reports.md) | IP settings are saved as a form and follow the outcome the core reports | Proposed |
