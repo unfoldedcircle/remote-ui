@@ -49,11 +49,11 @@ Rectangle {
 
     // the widget's media_player.show_controls: the row of shuffle, repeat, browse and sources buttons
     property bool showControls: true
-    readonly property bool hasShuffle: !!entityObj && entityObj.hasFeature(MediaPlayerFeatures.Shuffle)
-    readonly property bool hasRepeat: !!entityObj && entityObj.hasFeature(MediaPlayerFeatures.Repeat)
-    readonly property bool hasBrowse: !!entityObj && (entityObj.hasFeature(MediaPlayerFeatures.Browse_media)
-                                                      || entityObj.hasFeature(MediaPlayerFeatures.Search_media))
-    readonly property bool hasSources: !!entityObj && entityObj.hasFeature(MediaPlayerFeatures.Select_source)
+    readonly property bool hasShuffle: !!entityObj && entityObj.features.includes(MediaPlayerFeatures.Shuffle)
+    readonly property bool hasRepeat: !!entityObj && entityObj.features.includes(MediaPlayerFeatures.Repeat)
+    readonly property bool hasBrowse: !!entityObj && (entityObj.features.includes(MediaPlayerFeatures.Browse_media)
+                                                      || entityObj.features.includes(MediaPlayerFeatures.Search_media))
+    readonly property bool hasSources: !!entityObj && entityObj.features.includes(MediaPlayerFeatures.Select_source)
                                        && entityObj.sourceList.length !== 0
     // a row without a button gives its height to the artwork
     readonly property int controlsContainerHeight: mediaComponent.height >= 320 && showControls
@@ -293,7 +293,7 @@ Rectangle {
         width: mediaTitle.width
         implicitHeight: childrenRect.height
         anchors { top: mediaComponent.isComponentHorizontal ? undefined : mediaArtist.bottom; topMargin: 5; bottom: mediaComponent.isComponentHorizontal ? mediaImage.bottom : undefined; bottomMargin: 5; left: mediaTitle.left }
-        visible: entityObj.hasAllFeatures([MediaPlayerFeatures.Media_duration, MediaPlayerFeatures.Media_position]) && entityObj.mediaDuration !== 0 && mediaTitle.visible
+        visible: entityObj.features.includes(MediaPlayerFeatures.Media_duration) && entityObj.features.includes(MediaPlayerFeatures.Media_position) && entityObj.mediaDuration !== 0 && mediaTitle.visible
         enabled: visible
 
         Text {
@@ -315,7 +315,7 @@ Rectangle {
 
         Slider {
             id: progressSlider
-            enabled: entityObj.hasFeature(MediaPlayerFeatures.Seek)
+            enabled: entityObj.features.includes(MediaPlayerFeatures.Seek)
             live: false
             width: parent.width
             height: 8

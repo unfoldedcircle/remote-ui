@@ -281,7 +281,7 @@ EntityComponents.BaseDetail {
                 width: parent.width
                 implicitHeight: childrenRect.height
                 anchors { top: mediaArtist.bottom; topMargin: 20 }
-                visible: entityObj.hasAllFeatures([MediaPlayerFeatures.Media_duration, MediaPlayerFeatures.Media_position]) && entityObj.state !== MediaPlayerStates.Off;
+                visible: entityObj.features.includes(MediaPlayerFeatures.Media_duration) && entityObj.features.includes(MediaPlayerFeatures.Media_position) && entityObj.state !== MediaPlayerStates.Off;
                 enabled: visible
                 opacity: entityObj.mediaDuration === 0 ? 0.6 : 1
 
@@ -306,7 +306,7 @@ EntityComponents.BaseDetail {
 
                 Slider {
                     id: progressSlider
-                    enabled: entityObj.hasFeature(MediaPlayerFeatures.Seek)
+                    enabled: entityObj.features.includes(MediaPlayerFeatures.Seek)
                     live: false
                     width: parent.width
                     height: 8
@@ -383,7 +383,7 @@ EntityComponents.BaseDetail {
                 size: 80
                 color: entityObj.shuffleIsOn ? colors.offwhite : colors.light
                 icon: "uc:shuffle"
-                visible: entityObj.hasFeature(MediaPlayerFeatures.Shuffle)
+                visible: entityObj.features.includes(MediaPlayerFeatures.Shuffle)
 
                 Components.HapticMouseArea {
                     anchors.fill: parent
@@ -401,7 +401,7 @@ EntityComponents.BaseDetail {
                 size: 80
                 color: entityObj.repeatMode === MediaPlayerRepeatMode.OFF ? colors.light : colors.offwhite
                 icon: "uc:repeat"
-                visible: entityObj.hasFeature(MediaPlayerFeatures.Repeat)
+                visible: entityObj.features.includes(MediaPlayerFeatures.Repeat)
 
                 Rectangle {
                     width: repeatText.implicitWidth + 20
@@ -449,7 +449,7 @@ EntityComponents.BaseDetail {
                 size: 80
                 color: colors.offwhite
                 icon: "uc:album-collection"
-                visible: entityObj.hasFeature(MediaPlayerFeatures.Browse_media) || entityObj.hasFeature(MediaPlayerFeatures.Search_media)
+                visible: entityObj.features.includes(MediaPlayerFeatures.Browse_media) || entityObj.features.includes(MediaPlayerFeatures.Search_media)
 
                 Components.HapticMouseArea {
                     anchors.fill: parent
@@ -465,7 +465,7 @@ EntityComponents.BaseDetail {
                 size: 80
                 color: colors.offwhite
                 icon: "uc:grid-2"
-                visible: entityObj.hasFeature(MediaPlayerFeatures.Select_source) && entityObj.sourceList.length !== 0
+                visible: entityObj.features.includes(MediaPlayerFeatures.Select_source) && entityObj.sourceList.length !== 0
 
                 Components.HapticMouseArea {
                     anchors.fill: parent

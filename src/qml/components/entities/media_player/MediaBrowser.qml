@@ -154,6 +154,26 @@ Popup {
         selectedMediaClasses = [];
     }
 
+    function startSearch() {
+        searchMode = true;
+        inlineSearch.focusInput();
+    }
+
+    function leaveSearch() {
+        // clearSearch() before hiding the field: it puts the keyboard away, and hiding a focused input first
+        // would drop its focus while the keyboard is still up
+        clearSearch();
+
+        // a player that can only be searched has nothing to show outside the search
+        if (!entityObj.hasFeature(MediaPlayerFeatures.Browse_media)) {
+            mediaBrowser.close();
+            return;
+        }
+
+        searchMode = false;
+        loadRoot();
+    }
+
     function clearPendingPlay() {
         pendingPlayMediaId = "";
         pendingPlayIcon = "uc:play";
@@ -165,6 +185,8 @@ Popup {
 
     function doSearch(query) {
         if (!query || !query.trim()) return;
+        // the Retry of a notification can outlive the feature
+        if (!entityObj.hasFeature(MediaPlayerFeatures.Search_media)) return;
         lastSearchQuery = query.trim();
         searchLoading = true;
         searchNoResults = false;
@@ -248,18 +270,26 @@ Popup {
     }
 
     onOpened: {
+        const searchOnly = entityObj.hasFeature(MediaPlayerFeatures.Search_media)
+                         && !entityObj.hasFeature(MediaPlayerFeatures.Browse_media);
+
         coverFlowMode = Config.mediaCoverflowDefault;
         browseNav.clear();
         var rootPage = browseNav.push(levelPage, {
-            pageLoading: true,
+            pageLoading: !searchOnly,
             pagePage: 1,
             requestedPage: 1,
             pageLimit: defaultPageLimit,
             pageHasMore: false,
             pageLoadingMore: false
         }, StackView.Immediate);
-        rootPage.pendingRequestId = entityObj.browseMedia("", "", defaultPageLimit, 1);
+        if (!searchOnly) {
+            rootPage.pendingRequestId = entityObj.browseMedia("", "", defaultPageLimit, 1);
+        }
         buttonNavigation.takeControl();
+        if (searchOnly) {
+            startSearch();
+        }
     }
 
     onClosed: {
@@ -377,9 +407,7 @@ Popup {
                     if (keyboard.active) {
                         keyboard.hide();
                     } else if (searchMode) {
-                        mediaBrowser.clearSearch();
-                        mediaBrowser.searchMode = false;
-                        mediaBrowser.loadRoot();
+                        mediaBrowser.leaveSearch();
                     } else if (browseNav.depth > 1) {
                         mediaBrowser.goBack();
                     } else {
@@ -527,6 +555,13 @@ Popup {
             mediaBrowser.close();
         }
 
+        function onFeaturesChanged() {
+            // the ✕ that ends the search is gone with the feature
+            if (searchMode && !entityObj.hasFeature(MediaPlayerFeatures.Search_media)) {
+                mediaBrowser.leaveSearch();
+            }
+        }
+
         function onSearchMediaClassesChanged() {
             mediaBrowser.syncSelectedMediaClasses();
         }
@@ -646,20 +681,15 @@ Popup {
                 icon: searchMode ? "uc:xmark" : "uc:magnifying-glass"
                 size: 60
                 color: colors.offwhite
-                visible: entityObj.hasFeature(MediaPlayerFeatures.Search_media) && isAtRoot
+                visible: entityObj.features.includes(MediaPlayerFeatures.Search_media) && isAtRoot
                 anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 Components.HapticMouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        // clearSearch() before hiding the field: it puts the keyboard away, and hiding a
-                        // focused input first would drop its focus while the keyboard is still up
                         if (mediaBrowser.searchMode) {
-                            mediaBrowser.clearSearch();
-                            mediaBrowser.searchMode = false;
-                            mediaBrowser.loadRoot();
+                            mediaBrowser.leaveSearch();
                         } else {
-                            mediaBrowser.searchMode = true;
-                            inlineSearch.focusInput();
+                            mediaBrowser.startSearch();
                         }
                     }
                 }
@@ -824,7 +854,8 @@ Popup {
             // ----------- list view -----------
             ListView {
                 id: listView
-                visible: (!mediaBrowser.coverFlowMode || isContainerView) &&
+                // search results are always a list
+                visible: (!mediaBrowser.coverFlowMode || mediaBrowser.searchMode || isContainerView) &&
                          (!pageLoading || displayItems.length > 0)
                 clip: true
                 model: displayItems
@@ -1066,7 +1097,7 @@ Popup {
                             icon: "uc:play"; size: 56; color: colors.offwhite
                             visible: !itemDelegate.playPending &&
                                      isContainerView && modelData.can_play &&
-                                     !entityObj.hasFeature(MediaPlayerFeatures.Play_media_action)
+                                     !entityObj.features.includes(MediaPlayerFeatures.Play_media_action)
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
 
                             Components.HapticMouseArea {
@@ -1080,7 +1111,7 @@ Popup {
                             icon: "uc:ellipsis"; size: 56; color: colors.offwhite
                             visible: !itemDelegate.playPending &&
                                      isContainerView && modelData.can_play &&
-                                     entityObj.hasFeature(MediaPlayerFeatures.Play_media_action)
+                                     entityObj.features.includes(MediaPlayerFeatures.Play_media_action)
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
 
                             Components.HapticMouseArea {
@@ -1100,7 +1131,7 @@ Popup {
                             icon: "uc:play"; size: 56; color: colors.offwhite
                             visible: !itemDelegate.playPending &&
                                      !isContainerView && modelData.can_play &&
-                                     !entityObj.hasFeature(MediaPlayerFeatures.Play_media_action)
+                                     !entityObj.features.includes(MediaPlayerFeatures.Play_media_action)
                             anchors.centerIn: parent
 
                             Components.HapticMouseArea {
@@ -1143,7 +1174,7 @@ Popup {
                             icon: "uc:ellipsis"; size: 56; color: colors.offwhite
                             visible: !itemDelegate.playPending &&
                                      !isContainerView && modelData.can_play &&
-                                     entityObj.hasFeature(MediaPlayerFeatures.Play_media_action)
+                                     entityObj.features.includes(MediaPlayerFeatures.Play_media_action)
                             anchors.centerIn: parent
 
                             Components.HapticMouseArea {
@@ -1166,7 +1197,7 @@ Popup {
             // ----------- coverflow (root page only) -----------
             Item {
                 id: coverFlowContainer
-                visible: mediaBrowser.coverFlowMode && !isContainerView &&
+                visible: mediaBrowser.coverFlowMode && !mediaBrowser.searchMode && !isContainerView &&
                          (!pageLoading || pageItems.length > 0)
                 anchors.fill: parent
 
