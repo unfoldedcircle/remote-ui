@@ -1896,6 +1896,463 @@ Climate fan</extracomment>
     </message>
 </context>
 <context>
+    <name>IpSettingsAdvanced</name>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="148"/>
+        <source>A change of the IP settings is being applied. The settings can be changed again when it is done.</source>
+        <extracomment>IP settings: shown while another change (e.g. from the web configurator) is applied</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="164"/>
+        <source>Time servers</source>
+        <extracomment>IP settings, Advanced: heading of the time servers (NTP)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="173"/>
+        <source>Tried first, before the time servers of the DHCP server. An IPv4 address or a host name.</source>
+        <extracomment>IP settings, Advanced: help of the time servers</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="187"/>
+        <source>Time server %1</source>
+        <extracomment>IP settings, Advanced: field of a time server. %1 is its position in the list</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="202"/>
+        <source>Add time server</source>
+        <extracomment>IP settings, Advanced: adds a field for a time server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="226"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="249"/>
+        <source>Search domain</source>
+        <extracomment>IP settings, Advanced: heading of the DNS search domain
+----------
+IP settings, Advanced: field of the search domain</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="235"/>
+        <source>A name without a dot is also looked up in this domain, for example “avr” as “avr.lan”.</source>
+        <extracomment>IP settings, Advanced: help of the search domain. &quot;avr&quot; and &quot;avr.lan&quot; are examples of host names</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="264"/>
+        <source>Add search domain</source>
+        <extracomment>IP settings, Advanced: adds the field of the search domain</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="279"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="302"/>
+        <source>IPv6</source>
+        <extracomment>IP settings, Advanced: the IPv6 switch
+----------
+IP settings, Advanced: key of the IPv6 setting where it cannot be switched off</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="282"/>
+        <source>Addresses from the router. Turn it off on a network where IPv6 causes problems.</source>
+        <extracomment>IP settings, Advanced: help of the IPv6 switch</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="304"/>
+        <source>Automatic</source>
+        <extracomment>IP settings, Advanced: IPv6 cannot be switched off on this remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="317"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="360"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="342"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="362"/>
+        <source>Save</source>
+        <extracomment>IP settings: button that saves the settings</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="357"/>
+        <source>Reconnect WiFi?</source>
+        <extracomment>IP settings: question before saving the search domain or IPv6</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsAdvanced.qml" line="359"/>
+        <source>Saving briefly reconnects WiFi. With DHCP the remote asks for its address again.</source>
+        <extracomment>IP settings: text of the question &quot;Reconnect WiFi?&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IpSettingsDns</name>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="133"/>
+        <source>A change of the IP settings is being applied. The settings can be changed again when it is done.</source>
+        <extracomment>IP settings: shown while another change (e.g. from the web configurator) is applied</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="139"/>
+        <source>Automatic</source>
+        <extracomment>IP settings, DNS servers: switch, the DNS servers of the DHCP server are used</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="142"/>
+        <source>With a static IP address the DNS servers below are used.</source>
+        <extracomment>IP settings, DNS servers: help of the &quot;Automatic&quot; switch with a static IP address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="144"/>
+        <source>Uses the DNS servers the DHCP server announces. Turn it off to set up to three servers.</source>
+        <extracomment>IP settings, DNS servers: help of the &quot;Automatic&quot; switch</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="173"/>
+        <source>In order of preference.</source>
+        <extracomment>IP settings, DNS servers: above the list of manual DNS servers</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="187"/>
+        <source>DNS server %1</source>
+        <extracomment>IP settings: field of a DNS server. %1 is its position in the list, 1 to 3</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="203"/>
+        <source>Add DNS server</source>
+        <extracomment>IP settings: adds a field for one more DNS server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="229"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="272"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="254"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="274"/>
+        <source>Save</source>
+        <extracomment>IP settings: button that saves the settings</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="269"/>
+        <source>Reconnect WiFi?</source>
+        <extracomment>IP settings: question before saving DNS servers, the search domain or IPv6</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsDns.qml" line="271"/>
+        <source>Saving briefly reconnects WiFi. With DHCP the remote asks for its address again.</source>
+        <extracomment>IP settings: text of the question &quot;Reconnect WiFi?&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>IpSettingsPage</name>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="69"/>
+        <source>DHCP</source>
+        <extracomment>IP settings: the mode of the IPv4 configuration, the address comes from the DHCP server of the network</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="71"/>
+        <source>Static</source>
+        <extracomment>IP settings: the mode of the IPv4 configuration, a fixed address entered by the user</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="104"/>
+        <source>The gateway did not answer from the new address. The previous settings are active again.</source>
+        <extracomment>IP settings, &quot;Not applied&quot;: why a change of the IP address was undone</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="107"/>
+        <source>The new address could not be set up on the WiFi interface. The previous settings are active again.</source>
+        <extracomment>IP settings, &quot;Not applied&quot;: why a change of the IP address was undone</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="110"/>
+        <source>The remote could not apply the settings. The previous settings are active again. If this happens again, create a support bundle in the web configurator.</source>
+        <extracomment>IP settings, &quot;Not applied&quot;: a system error or an unknown reason; a support bundle is created in the web configurator</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="126"/>
+        <source>The remote asks the DHCP server for its address. It is shown under the current values.</source>
+        <extracomment>IP settings, applied screen with DHCP before the remote got its address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="131"/>
+        <source>Integrations, docks and other systems that used %1 need the new address. Web configurator: %2</source>
+        <extracomment>IP settings, applied screen. %1 is the previous IP address, %2 the address of the web configurator</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="133"/>
+        <source>Integrations, docks and other systems that use the remote need this address. Web configurator: %1</source>
+        <extracomment>IP settings, applied screen. %1 is the address of the web configurator</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="141"/>
+        <source>Reconnect WiFi?</source>
+        <extracomment>IP settings: question before saving DNS servers, the search domain or IPv6</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="143"/>
+        <source>Saving briefly reconnects WiFi. With DHCP the remote asks for its address again.</source>
+        <extracomment>IP settings: text of the question &quot;Reconnect WiFi?&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="145"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="172"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="488"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="147"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="514"/>
+        <source>Save</source>
+        <extracomment>IP settings: button that saves the settings</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="154"/>
+        <source>Not applied</source>
+        <extracomment>IP settings: title of the warning that a change of the IP address was undone by the remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="158"/>
+        <source>Apply anyway</source>
+        <extracomment>IP settings, &quot;Not applied&quot;: apply the settings without the check of the remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="160"/>
+        <source>Edit</source>
+        <extracomment>IP settings, &quot;Not applied&quot;: return to the form with the values that were not applied</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="168"/>
+        <source>Apply without checking?</source>
+        <extracomment>IP settings: question before the settings are applied without the check of the remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="170"/>
+        <source>The remote uses these settings without checking them and does not go back to the previous ones. If they are wrong, the remote cannot be reached over the network until you change them here on the remote.</source>
+        <extracomment>IP settings: text of the question &quot;Apply without checking?&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="174"/>
+        <source>Apply</source>
+        <extracomment>IP settings, &quot;Apply without checking?&quot;: confirms</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="181"/>
+        <source>Static IP active</source>
+        <extracomment>IP settings: title of the screen after a static IP address was applied</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="183"/>
+        <source>DHCP active</source>
+        <extracomment>IP settings: title of the screen after the remote returned to DHCP</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="204"/>
+        <source>Applying IP settings</source>
+        <extracomment>IP settings: title of the wait while the remote applies a new IP address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="207"/>
+        <source>Checking that the gateway %1 answers from %2. This takes up to 10 seconds.</source>
+        <extracomment>IP settings, wait while applying. %1 is the gateway, %2 the new IP address of the remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="209"/>
+        <source>Requesting an address from the DHCP server. This takes up to 10 seconds.</source>
+        <extracomment>IP settings, wait while the remote returns to DHCP</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="281"/>
+        <source>These settings apply to the remote on every saved WiFi network.</source>
+        <extracomment>IP settings: the settings belong to the remote, not to one WiFi network</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="292"/>
+        <source>A change of the IP settings is being applied. The settings can be changed again when it is done.</source>
+        <extracomment>IP settings: shown while another change (e.g. from the web configurator) is applied</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="299"/>
+        <source>Automatic (DHCP)</source>
+        <extracomment>IP settings: option, the remote gets its address from the DHCP server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="313"/>
+        <source>Static IPv4</source>
+        <extracomment>IP settings: option, a fixed IPv4 address entered by the user</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="318"/>
+        <source>Not available on this device</source>
+        <extracomment>IP settings: the Static IPv4 option on a remote that cannot apply a static address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="321"/>
+        <source>Saved: %1 · not active</source>
+        <extracomment>IP settings: the Static IPv4 option while DHCP is used. %1 is the stored static address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="344"/>
+        <source>Static applies to IPv4 only. Use an address outside the address range of the router&apos;s DHCP server, or reserve it there.</source>
+        <extracomment>IP settings: hint above the fields of the static form</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="358"/>
+        <source>Use current values</source>
+        <extracomment>IP settings: button that copies the address in use into the static form</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="378"/>
+        <source>Fills in %1, subnet mask %2, gateway %3 and DNS server %4.</source>
+        <extracomment>IP settings: what &quot;Use current values&quot; fills in. %1 address, %2 subnet mask, %3 gateway, %4 DNS server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="390"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="560"/>
+        <source>IP address</source>
+        <extracomment>IP settings: field of the static form
+----------
+IP settings: key of a value in use</extracomment>
+        <translation type="unfinished">IP address</translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="403"/>
+        <source>Use it anyway…</source>
+        <extracomment>IP settings: under the IP address that another device uses; leads to &quot;Apply without checking?&quot;</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="417"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="566"/>
+        <source>Subnet mask</source>
+        <extracomment>IP settings: field of the static form
+----------
+IP settings: key of a value in use</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="429"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="572"/>
+        <source>Gateway</source>
+        <extracomment>IP settings: field of the static form, the router
+----------
+IP settings: key of a value in use, the router</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="446"/>
+        <source>DNS server %1</source>
+        <extracomment>IP settings: field of a DNS server. %1 is its position in the list, 1 to 3</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="461"/>
+        <source>Add DNS server</source>
+        <extracomment>IP settings: adds a field for one more DNS server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="537"/>
+        <source>Current values · static</source>
+        <extracomment>IP settings: heading of the IPv4 values in use, entered as a static address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="539"/>
+        <source>Current values · from DHCP</source>
+        <extracomment>IP settings: heading of the IPv4 values in use, received from the DHCP server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="550"/>
+        <source>No IPv4 address. The remote is not connected to a WiFi network.</source>
+        <extracomment>IP settings: shown in place of the IPv4 values in use</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="578"/>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="589"/>
+        <source>DNS servers</source>
+        <extracomment>IP settings: key of the DNS servers in use
+----------
+IP settings: row that opens the page of the DNS servers</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="592"/>
+        <source>Automatic</source>
+        <extracomment>IP settings, DNS servers: the servers of the DHCP server are used</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="594"/>
+        <source>Manual (%1)</source>
+        <extracomment>IP settings, DNS servers: manual servers. %1 is their number</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/IpSettingsPage.qml" line="608"/>
+        <source>Advanced</source>
+        <extracomment>IP settings: row that opens the page of the time servers, the search domain and IPv6</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Language</name>
     <message>
         <location filename="../../src/qml/onboarding/Language.qml" line="67"/>
@@ -2002,7 +2459,7 @@ Climate fan</extracomment>
         <translation>Delay %1 ms</translation>
     </message>
     <message>
-        <location filename="../../src/qml/components/LoadingScreen.qml" line="363"/>
+        <location filename="../../src/qml/components/LoadingScreen.qml" line="397"/>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
@@ -5363,67 +5820,79 @@ Web view settings, Buttons: second line of the default key in the list of keys a
         <translation>Try again</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="69"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="76"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="87"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="94"/>
         <source>WiFi</source>
         <translation>WiFi</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="106"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="113"/>
         <source>Active WiFi scanning</source>
         <translation>Active WiFi scanning</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="132"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="139"/>
         <source>Actively scan for nearby WiFi networks in the configured interval: %1 seconds</source>
         <translation>Actively scan for nearby WiFi networks at the configured interval: %1 seconds</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="143"/>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="144"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="150"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="151"/>
         <source>%1 seconds</source>
         <translation>%1 seconds</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="166"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="173"/>
         <source>WiFi band</source>
         <translation>WiFi band</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="168"/>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="176"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="175"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="183"/>
         <source>Auto</source>
         <extracomment>WiFi band: the remote chooses the band itself</extracomment>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="180"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="187"/>
         <source>Select WiFi band</source>
         <translation>Select WiFi band</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="205"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="208"/>
+        <source>IP settings</source>
+        <extracomment>Row of the Wifi &amp; Bluetooth settings that opens the IP settings (DHCP or a static address)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="211"/>
+        <source>Static</source>
+        <extracomment>IP settings: the mode of the IPv4 configuration, a fixed address entered by the user</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="234"/>
         <source>Known Networks</source>
         <extracomment>known WiFi networks</extracomment>
         <translation>Known Networks</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="235"/>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="249"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="264"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="278"/>
         <source>Delete all networks</source>
         <translation>Delete all networks</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="250"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="279"/>
         <source>Are you sure you want to delete all WiFi networks?</source>
         <translation>Are you sure you want to delete all WiFi networks?</translation>
     </message>
     <message>
-        <location filename="../../src/qml/settings/settings/Wifi.qml" line="256"/>
+        <location filename="../../src/qml/settings/settings/Wifi.qml" line="285"/>
         <source>Delete all</source>
         <translation>Delete all</translation>
     </message>
@@ -5675,9 +6144,18 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>main</name>
     <message>
-        <location filename="../../src/qml/main.qml" line="973"/>
+        <location filename="../../src/qml/main.qml" line="1000"/>
         <source>Done</source>
         <translation>Done</translation>
+    </message>
+</context>
+<context>
+    <name>numbers</name>
+    <message>
+        <location filename="../../src/qml/keyboard/layouts/fallback/numbers.qml" line="96"/>
+        <source>Next</source>
+        <extracomment>Key of the numeric on-screen keypad: continue with the next field of the form</extracomment>
+        <translation type="unfinished">Next</translation>
     </message>
 </context>
 <context>
@@ -5861,6 +6339,113 @@ Web view settings, Buttons: second line of the default key in the list of keys a
     </message>
 </context>
 <context>
+    <name>uc::IpSettings</name>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="301"/>
+        <source>IP settings could not be saved. Try again.</source>
+        <extracomment>Notification: the IP settings could not be sent to the core, e.g. while it restarts</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="365"/>
+        <location filename="../../src/config/ipSettings.cpp" line="428"/>
+        <source>Error setting IP settings: %1</source>
+        <extracomment>Notification: the core refused the IP settings. %1 is the core&apos;s error message</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="753"/>
+        <source>Another device on this network already uses %1.</source>
+        <extracomment>IP settings: error under the IP address field. %1 is the address that was saved</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="801"/>
+        <source>Enter at least one DNS server.</source>
+        <extracomment>IP settings: error under the first DNS server field when no DNS server is entered</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="808"/>
+        <source>This DNS server is already in the list.</source>
+        <extracomment>IP settings: error under a DNS server field that repeats an earlier one</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="834"/>
+        <source>Required for a static IP address.</source>
+        <extracomment>IP settings: error under a required field of the static form that is empty</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="837"/>
+        <source>Enter four numbers from 0 to 255, separated by dots.</source>
+        <extracomment>IP settings: error under an address field that does not hold an IPv4 address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="840"/>
+        <source>Not a subnet mask. Use 255.0.0.0 to 255.255.255.252.</source>
+        <extracomment>IP settings: error under the subnet mask field</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="844"/>
+        <source>This address cannot be used for the remote.</source>
+        <extracomment>IP settings: error under the IP address field for an address no device can have (0.x, 127.x, 169.254.x, 224.x and above)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="848"/>
+        <source>This is the network address of the subnet. Use %1 to %2.</source>
+        <extracomment>IP settings: error under the IP address or gateway field. %1 and %2 are the first and the last usable address of the subnet</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="852"/>
+        <source>This is the broadcast address of the subnet. Use %1 to %2.</source>
+        <extracomment>IP settings: error under the IP address or gateway field. %1 and %2 are the first and the last usable address of the subnet</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="856"/>
+        <source>Must be in the subnet of the IP address: %1 to %2.</source>
+        <extracomment>IP settings: error under the gateway field. %1 and %2 are the first and the last usable address of the subnet of the IP address</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="859"/>
+        <source>Must not be the IP address of the remote.</source>
+        <extracomment>IP settings: error under the gateway field when it equals the IP address of the remote</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="863"/>
+        <source>Use letters, digits, “-” and “.” only.</source>
+        <extracomment>IP settings: error under a time server or search domain field with a character that a host name cannot have</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="866"/>
+        <source>No empty part between dots, and no “-” at the start or end of a part.</source>
+        <extracomment>IP settings: error under a time server or search domain field: &quot;a..b&quot;, &quot;.a&quot;, &quot;-a&quot; or &quot;a-&quot; are wrong</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="869"/>
+        <source>Use at most 253 characters.</source>
+        <extracomment>IP settings: error under a time server or search domain field that is too long</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/config/ipSettings.cpp" line="909"/>
+        <location filename="../../src/config/ipSettings.cpp" line="915"/>
+        <source>Use gateway</source>
+        <extracomment>IP settings, numeric keypad: quick pick that fills in the gateway as the DNS server</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>uc::SoftwareUpdate</name>
     <message>
         <location filename="../../src/softwareupdate/softwareUpdate.cpp" line="106"/>
@@ -5930,17 +6515,17 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::core::Api</name>
     <message>
-        <location filename="../../src/core/core.cpp" line="1475"/>
+        <location filename="../../src/core/core.cpp" line="1490"/>
         <source>Connection error</source>
         <translation>Connection error</translation>
     </message>
     <message>
-        <location filename="../../src/core/core.cpp" line="1476"/>
+        <location filename="../../src/core/core.cpp" line="1491"/>
         <source>There was an error connecting to the core. If the issue persists, restart the remote.</source>
         <translation>There was an error connecting to the core. If the issue persists, restart the remote.</translation>
     </message>
     <message>
-        <location filename="../../src/core/core.cpp" line="1952"/>
+        <location filename="../../src/core/core.cpp" line="1979"/>
         <source>Authentication to core failed</source>
         <translation>Authentication to core failed</translation>
     </message>
@@ -6026,24 +6611,24 @@ Web view settings, Buttons: second line of the default key in the list of keys a
 <context>
     <name>uc::hw::Wifi</name>
     <message>
-        <location filename="../../src/system/wifi.cpp" line="354"/>
+        <location filename="../../src/system/wifi.cpp" line="359"/>
         <source>Failed to delete network. Wifi network does not exist.</source>
         <translation>Failed to delete network. Wifi network does not exist.</translation>
     </message>
     <message>
-        <location filename="../../src/system/wifi.cpp" line="477"/>
+        <location filename="../../src/system/wifi.cpp" line="482"/>
         <source>Error adding network: %1</source>
         <extracomment>Notification: a WiFi network could not be added. %1 is the core&apos;s error message</extracomment>
         <translation>Error adding network: %1</translation>
     </message>
     <message>
-        <location filename="../../src/system/wifi.cpp" line="494"/>
+        <location filename="../../src/system/wifi.cpp" line="499"/>
         <source>Error executing network command: %1</source>
         <extracomment>Notification: a WiFi network could not be enabled, disabled or selected. %1 is the core&apos;s error message</extracomment>
         <translation>Error executing network command: %1</translation>
     </message>
     <message>
-        <location filename="../../src/system/wifi.cpp" line="562"/>
+        <location filename="../../src/system/wifi.cpp" line="585"/>
         <source>Wrong network key</source>
         <translation>Wrong network key</translation>
     </message>

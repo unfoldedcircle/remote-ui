@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <QTemporaryFile>
 #include <QtTest>
 
 #include "core/core.h"
 #include "system/wifi.h"
+#include "test/common/fakeCore.h"
 #include "ui/notification.h"
 
 // an unreachable address: the socket connection attempt is asynchronous and never completes during a test
@@ -26,6 +28,8 @@ class testWifi : public QObject {
 
     void clearNetworkList_announcesTheChangeBeforeTheObjectsGo();
     void emptyScanResult_updatesTheScanState();
+
+    void ipv4_followsTheStatusAndNetworkChange();
 
  private:
     static uc::core::AccessPointScan accessPoint(const QString& ssid, int signal);
@@ -111,6 +115,61 @@ void testWifi::emptyScanResult_updatesTheScanState() {
     wifi.updateNetworkList(false, {});
     QVERIFY(!wifi.getScanActive());
     QCOMPARE(wifi.getNetworkList().size(), 1);
+}
+
+/**
+ * The IPv4 configuration in effect comes from the WiFi status and from the network_change event: a status or an
+ * ONLINE event without ipv4, and every other state, clear it (openspec wifi, "IPv4 configuration in effect").
+ */
+void testWifi::ipv4_followsTheStatusAndNetworkChange() {
+    QTemporaryFile token;
+    QVERIFY(token.open());
+    token.write("test-token");
+    token.flush();
+    qputenv("UC_TOKEN_PATH", QFile::encodeName(token.fileName()));
+
+    FakeCore core;
+    // the status request at the connection gets a DHCP lease
+    core.onRequest = [&core](const QVariantMap& request) {
+        if (request.value("msg").toString() == QLatin1String("get_wifi_status")) {
+            core.answer(request.value("id").toInt(), 200, "wifi_status", R"({"wpa_state": "COMPLETED",
+                "ip_address": "192.168.2.57", "ipv4": {"source": "DHCP", "address": "192.168.2.57",
+                "netmask": "255.255.255.0", "gateway": "192.168.2.1", "dns_servers": ["192.168.2.1"]}})");
+        }
+    };
+    uc::core::Api api(core.url());
+    Wifi          wifi(&api);
+    QSignalSpy    changed(&wifi, &Wifi::ipv4Changed);
+
+    QTRY_COMPARE(wifi.getIpv4().value("address").toString(), QStringLiteral("192.168.2.57"));
+    QCOMPARE(wifi.getIpv4().value("source").toString(), QStringLiteral("DHCP"));
+    QCOMPARE(wifi.getIpv4().value("netmask").toString(), QStringLiteral("255.255.255.0"));
+    QCOMPARE(wifi.getIpv4().value("gateway").toString(), QStringLiteral("192.168.2.1"));
+    QCOMPARE(wifi.getIpv4().value("dnsServers").toStringList(), QStringList({"192.168.2.1"}));
+    QVERIFY(wifi.getIpv4Status().valid);
+    QCOMPARE(changed.count(), 1);
+
+    // a new lease after a change
+    core.send(R"({"kind": "event", "msg": "network_change", "msg_data": {"state": "ONLINE",
+        "ipv4": {"source": "STATIC", "address": "192.168.2.34", "netmask": "255.255.255.0"}}})");
+    QTRY_COMPARE(wifi.getIpv4().value("address").toString(), QStringLiteral("192.168.2.34"));
+    QCOMPARE(wifi.getIpv4().value("source").toString(), QStringLiteral("STATIC"));
+    QCOMPARE(changed.count(), 2);
+
+    // offline: no configuration in effect
+    core.send(R"({"kind": "event", "msg": "network_change", "msg_data": {"state": "OFFLINE"}})");
+    QTRY_VERIFY(wifi.getIpv4().isEmpty());
+    QVERIFY(!wifi.getIpv4Status().valid);
+
+    // a status without ipv4 clears it as well
+    core.send(R"({"kind": "event", "msg": "network_change", "msg_data": {"state": "ONLINE",
+        "ipv4": {"source": "DHCP", "address": "192.168.2.57", "netmask": "255.255.255.0"}}})");
+    QTRY_VERIFY(!wifi.getIpv4().isEmpty());
+    core.onRequest = [&core](const QVariantMap& request) {
+        core.answer(request.value("id").toInt(), 200, "wifi_status", R"({"wpa_state": "DISCONNECTED"})");
+    };
+    wifi.getWifiStatus();
+    QTRY_VERIFY(wifi.getIpv4().isEmpty());
 }
 
 QTEST_GUILESS_MAIN(testWifi)

@@ -181,3 +181,26 @@ target_link_libraries(testUiEntityCommands
     Qt5::WebSockets
     Qt5::Test
     )
+
+add_executable (testNetworkCfg
+    "test_network_cfg.cpp"
+    "../../src/core/core.cpp"
+    # header only: contains the Q_GADGET enums moc has to process
+    "../../src/core/enums.h"
+    "../../src/ui/notification.cpp"
+    "../../src/util.cpp"
+    "../../src/logging.cpp"
+    "../../3rd-party/QR-Code-generator/cpp/qrcodegen.cpp"
+    )
+
+add_test(NAME testNetworkCfg
+         COMMAND testNetworkCfg)
+
+target_link_libraries(testNetworkCfg
+    PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Qml
+    Qt5::WebSockets
+    Qt5::Test
+    )

@@ -18,7 +18,7 @@
  It provides isEmpty function to check if the input is empty or not.
  Calling this function automatically triggers the error animation.
 
- showError function display the error message
+ showError function display the error message for 2 s; persistentError keeps one until the host clears it
 **/
 
 import QtQuick 2.15
@@ -42,6 +42,39 @@ Rectangle {
 
     property string label: ""
     property bool moveInput: true
+
+    // An error that stays while it is set: red border and the message below the field, for a form that checks its
+    // values at the field (the IP settings). showError() keeps its 2 s error. The host makes room for the message,
+    // persistentErrorHeight high, below the field.
+    property string persistentError: ""
+    readonly property real persistentErrorHeight: persistentError !== "" ? errorText.height + 5 : 0
+    property bool _persistentErrorShown: false
+
+    // The next field of a form: OK or the keypad's "Next" in the on-screen keyboard overlay moves there.
+    property Item nextField: null
+
+    // the on-screen keyboard overlay wrote the edited value back to this field
+    signal edited()
+
+    onPersistentErrorChanged: {
+        if (persistentError !== "") {
+            // the haptic error when the error appears, not on every check
+            if (!_persistentErrorShown) {
+                Haptic.play(Haptic.Error);
+            }
+            _persistentErrorShown = true;
+            errorResetTimer.stop();
+            errorText.text = persistentError;
+            inputFieldContainer.border.width = 2;
+            inputFieldContainer.border.color = colors.red;
+            errorText.opacity = 1;
+        } else if (_persistentErrorShown) {
+            _persistentErrorShown = false;
+            inputFieldContainer.border.width = inputField.focus ? 1 : 0;
+            inputFieldContainer.border.color = colors.light;
+            errorText.opacity = 0;
+        }
+    }
 
     // Neighbours in a keypad focus chain. An attached property (KeyNavigation) can only be set on
     // the item that declares it, so a form sets these instead of inputField.KeyNavigation.*.
@@ -149,7 +182,7 @@ Rectangle {
         KeyNavigation.right: inputFieldContainer.navRight
 
         onFocusChanged: {
-            inputFieldContainer.border.width = focus ? 1 : 0;
+            inputFieldContainer.border.width = inputFieldContainer.persistentError !== "" ? 2 : (focus ? 1 : 0);
             if (focus && inputFieldContainer.moveInput){
                 keyboardInputField.show(inputFieldContainer, label);
             }
@@ -166,7 +199,8 @@ Rectangle {
         id: errorText
         width: inputField.width
         wrapMode: Text.WordWrap
-        maximumLineCount: 2
+        // a persistent error states what to enter instead (an address range), which takes a third line
+        maximumLineCount: inputFieldContainer.persistentError !== "" ? 3 : 2
         elide: Text.ElideRight
         color: colors.red
         opacity: 0
@@ -186,6 +220,11 @@ Rectangle {
         running: false
 
         onTriggered: {
+            // a persistent error is shown again once the transient one is over
+            if (inputFieldContainer.persistentError !== "") {
+                errorText.text = inputFieldContainer.persistentError;
+                return;
+            }
             inputFieldContainer.border.width = 0;
             inputFieldContainer.border.color = colors.light;
             errorText.opacity = 0;

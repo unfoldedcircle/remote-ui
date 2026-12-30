@@ -49,6 +49,22 @@
         <file alias="/keyboard/layouts/fallback/handwriting.qml">../../src/qml/keyboard/layouts/fallback/handwriting.qml</file>
         <file alias="/keyboard/layouts/fallback/main.qml">../../src/qml/keyboard/layouts/fallback/main.qml</file>
         <file alias="/keyboard/layouts/fallback/symbols.qml">../../src/qml/keyboard/layouts/fallback/symbols.qml</file>
+        <file alias="/keyboard/layouts/fallback/numbers.qml">../../src/qml/keyboard/layouts/fallback/numbers.qml</file>
+        <file alias="/keyboard/layouts/da_DK/numbers.fallback">../../src/qml/keyboard/layouts/da_DK/numbers.fallback</file>
+        <file alias="/keyboard/layouts/de_CH/numbers.fallback">../../src/qml/keyboard/layouts/de_CH/numbers.fallback</file>
+        <file alias="/keyboard/layouts/de_DE/numbers.fallback">../../src/qml/keyboard/layouts/de_DE/numbers.fallback</file>
+        <file alias="/keyboard/layouts/en_US/numbers.fallback">../../src/qml/keyboard/layouts/en_US/numbers.fallback</file>
+        <file alias="/keyboard/layouts/es_ES/numbers.fallback">../../src/qml/keyboard/layouts/es_ES/numbers.fallback</file>
+        <file alias="/keyboard/layouts/fi_FI/numbers.fallback">../../src/qml/keyboard/layouts/fi_FI/numbers.fallback</file>
+        <file alias="/keyboard/layouts/fr_FR/numbers.fallback">../../src/qml/keyboard/layouts/fr_FR/numbers.fallback</file>
+        <file alias="/keyboard/layouts/hu_HU/numbers.fallback">../../src/qml/keyboard/layouts/hu_HU/numbers.fallback</file>
+        <file alias="/keyboard/layouts/it_IT/numbers.fallback">../../src/qml/keyboard/layouts/it_IT/numbers.fallback</file>
+        <file alias="/keyboard/layouts/nl_NL/numbers.fallback">../../src/qml/keyboard/layouts/nl_NL/numbers.fallback</file>
+        <file alias="/keyboard/layouts/no_NO/numbers.fallback">../../src/qml/keyboard/layouts/no_NO/numbers.fallback</file>
+        <file alias="/keyboard/layouts/pl_PL/numbers.fallback">../../src/qml/keyboard/layouts/pl_PL/numbers.fallback</file>
+        <file alias="/keyboard/layouts/pt_PT/numbers.fallback">../../src/qml/keyboard/layouts/pt_PT/numbers.fallback</file>
+        <file alias="/keyboard/layouts/sk_SK/numbers.fallback">../../src/qml/keyboard/layouts/sk_SK/numbers.fallback</file>
+        <file alias="/keyboard/layouts/sv_SE/numbers.fallback">../../src/qml/keyboard/layouts/sv_SE/numbers.fallback</file>
     </qresource>
     <qresource prefix="/keyboard"/>
 </RCC>

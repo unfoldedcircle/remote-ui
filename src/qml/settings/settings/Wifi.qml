@@ -9,6 +9,7 @@ import QtQuick.Layouts 1.15
 import Haptic 1.0
 import HwInfo 1.0
 import Config 1.0
+import IpSettings 1.0
 import Wifi 1.0
 import Wifi.SignalStrength 1.0
 import Wifi.Security 1.0
@@ -21,6 +22,12 @@ Settings.Page {
     topNavigation.z: 400
     scrollTarget: flickableContent
     initialFocusItem: bluetoothSwitch
+
+    // the IP settings over this page, in the subPageLoader (design D2)
+    function openIpSettings() {
+        subPageLoader.setSource("qrc:/settings/settings/IpSettingsPage.qml",
+                                { topNavigationText: Qt.binding(function() { return ipSettingsRow.text; }) });
+    }
 
     function loadList(title, list, showSearch = true, selectedItem = 0, currentValue = undefined) {
         popupListLoader.setSource("qrc:/components/PopupList.qml", { title: title, listModel: list, showSearch: showSearch, initialSelected: selectedItem, countryList: title.includes("country"), currentValue: currentValue });
@@ -184,13 +191,35 @@ Settings.Page {
 
                 /** KEYBOARD NAVIGATION **/
                 KeyNavigation.up: wifiScanIntervalValueSlider
-                // an empty known-networks list has nothing to select: skip it
-                KeyNavigation.down: knownNetworkList.count > 0 ? knownNetworkList : otherNetworkList
+                KeyNavigation.down: ipSettingsRow
 
                 Keys.onReturnPressed: {
                     bandSelector.openList();
                     event.accepted = true;
                 }
+            }
+
+            /** IP SETTINGS **/
+            // after the band row; on the Remote Two, without the band row, after "Active WiFi scanning"
+            Components.MenuRow {
+                id: ipSettingsRow
+                visible: Config.wifiEnabled
+                //: Row of the Wifi & Bluetooth settings that opens the IP settings (DHCP or a static address)
+                text: qsTr("IP settings")
+                value: IpSettings.storedMode === "STATIC"
+                       //: IP settings: the mode of the IPv4 configuration, a fixed address entered by the user
+                       ? qsTr("Static")
+                       : IpSettings.storedMode
+                chevron: true
+                selected: activeFocus
+                keypadActivatable: true
+                onClicked: wifiPageContent.openIpSettings()
+
+                /** KEYBOARD NAVIGATION **/
+                // a hidden band row hands the key on to its own neighbour (the scan interval or the scan switch)
+                KeyNavigation.up: bandSelector
+                // an empty known-networks list has nothing to select: skip it
+                KeyNavigation.down: knownNetworkList.count > 0 ? knownNetworkList : otherNetworkList
             }
 
             Column {
@@ -206,7 +235,7 @@ Settings.Page {
                     knownNetworks: true
 
                     /** KEYBOARD NAVIGATION **/
-                    KeyNavigation.up: bandSelector
+                    KeyNavigation.up: ipSettingsRow
                     KeyNavigation.down: otherNetworkList
                 }
 
@@ -216,7 +245,7 @@ Settings.Page {
                     model: Wifi.networkList
 
                     /** KEYBOARD NAVIGATION **/
-                    KeyNavigation.up: knownNetworkList.count > 0 ? knownNetworkList : bandSelector
+                    KeyNavigation.up: knownNetworkList.count > 0 ? knownNetworkList : ipSettingsRow
                     KeyNavigation.down: deleteAllNetworksButton
                 }
             }
@@ -322,6 +351,26 @@ Settings.Page {
             function onDone() {
                 // the page takes the focus back on its own, on the row the user came from
                 popupListLoader.source = "";
+            }
+        }
+    }
+
+    // The IP settings over the whole screen: they take the input when they are loaded and give it back when they go.
+    // The IP settings row takes the focus back.
+    Loader {
+        id: subPageLoader
+        anchors.fill: parent
+        z: 500
+
+        onLoaded: subPageLoader.item.buttonNavigation.takeControl()
+
+        Connections {
+            target: subPageLoader.item
+            ignoreUnknownSignals: true
+
+            function onDone() {
+                subPageLoader.source = "";
+                ipSettingsRow.forceActiveFocus();
             }
         }
     }
