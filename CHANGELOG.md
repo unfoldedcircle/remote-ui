@@ -11,62 +11,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+---
+
+## v0.90.0 - 2026-12-30
+### Added
+- Press and hold for media players and remotes of integrations which support it (feature `press_and_hold`): a button
+  sends its command once when it is released, and a held button is sent only as a hold, without the single command
+  first. A device can then use a held key for a different function, such as a long press of OK. The hold starts after
+  about 0.6 s. It works with the buttons of an activity and its pages and on the screen of the remote or media player,
+  where POWER, HOME and BACK are not held. Requires the core of the same firmware release
+  ([#127](https://github.com/unfoldedcircle/remote-ui/issues/127),
+  [#131](https://github.com/unfoldedcircle/remote-ui/pull/131),
+  [#132](https://github.com/unfoldedcircle/remote-ui/pull/132),
+  [#133](https://github.com/unfoldedcircle/remote-ui/pull/133),
+  [#136](https://github.com/unfoldedcircle/remote-ui/pull/136)).
+
 ### Changed
-- A button of an integration's media player that supports press-and-hold (feature `press_and_hold`) sends its command
-  once when the button is released, and a held button is sent only as a hold (`press`), followed by
-  `media_player.stop_send` at the release. Devices with a different function for a held key can use it. This applies
-  to the buttons mapped in an activity, to the buttons on the media player's own screen (volume, D-pad, enter,
-  fast-forward and rewind, channel, colour keys, home and back) and to a long touch on a text or icon button of an
-  activity page. The hold starts after about 0.6 s.
-- A button mapped to a command of an integration's remote that supports press-and-hold (feature `press_and_hold`) sends the
-  command once when the button is released, and a held button is sent only as a hold, without the single command
-  first, so devices with a different function for a held key, such as a long press of OK, can use it. The hold starts
-  after the key-repeat delay of about 0.6 s. This also applies in an activity, where a held button or UI page button
-  of a remote is now sent as a hold too (`press`), and the release names the command it ends
-  ([#127](https://github.com/unfoldedcircle/remote-ui/issues/127)).
-- A held button works the same on every screen: the receiving device decides what is sent, also for the buttons of the
-  activity bar on the main screen and in the media browser. A command that repeats is sent as a hold (`press`),
-  followed by `stop_send` at the release; a short press no longer sends `remote.stop_send`. For media players this
-  requires the core of the same firmware release
-  ([#134](https://github.com/unfoldedcircle/remote-ui/issues/134)).
-- A button of a remote or media player sends its command when it is released, or repeats it from about 0.6 s on while it
-  is held. The command decides whether it repeats, not the button it is mapped to, and a button on an activity page
-  behaves like a physical button: volume, D-pad directions, channel, fast-forward and rewind repeat. Commands such as
-  mute, play, next, enter, home, back or a digit are sent once, unless the device supports press-and-hold or is an IR
-  remote. On a Bluetooth remote, page up, page down and backspace repeat as well.
-- A held button repeats the command of a media player without press-and-hold support only as fast as the device answers,
-  so that for example the volume of a slow device doesn't keep changing after the release.
-- On the other devices only the volume, D-pad direction and channel buttons repeat while they are held.
-- A power command (on, off, toggle, or a command with "power" in its name) is always sent once, on every button.
+- Held buttons of remotes and media players work the same on every screen, also on activity pages, the activity bar and
+  the media browser. A button sends its command when it is released, or repeats it from about 0.6 s on while it is held.
+  The command decides whether it repeats, not the button: volume, D-pad directions, channel, fast-forward and rewind
+  repeat, on a Bluetooth remote also page up, page down and backspace. Commands such as mute, play, next, enter, home,
+  back or a digit are sent once, unless the device supports press and hold or is an IR remote. Media players require the
+  core of the same firmware release ([#134](https://github.com/unfoldedcircle/remote-ui/issues/134),
+  [#136](https://github.com/unfoldedcircle/remote-ui/pull/136),
+  [#140](https://github.com/unfoldedcircle/remote-ui/pull/140)).
+- Update dependencies and GitHub Actions.
 
 ### Fixed
-- The "Sound effects volume" slider in Settings > Sound & Haptic goes back to the stored volume when a change could not
-  be saved, instead of showing the volume that was refused.
-- The playback position of a media player is right when the remote starts, reconnects, wakes up or loads the player
-  in the middle of a track: the position the player reported is advanced by the time since it was reported. Players
-  that report their position only at play, pause and seek, such as most Home Assistant players, are no longer behind,
-  and the position keeps up with the time during standby and when the remote is busy. The right position after a
-  start, reconnect or wakeup needs a core that reports the time of the position (`media_position_updated_at`).
-- Holding mute, play, enter, power or a colour button no longer toggles the device several times a second.
-- A held button is stopped when the screen closes or its release is lost, instead of leaving the device repeating.
-- A simple command on a page button or held button of a Bluetooth or integration remote is sent as `remote.send_cmd`,
-  which these remotes support, instead of `remote.send`
-  ([#135](https://github.com/unfoldedcircle/remote-ui/issues/135)).
+- Holding mute, play, enter, power or a colour button no longer toggles a device several times a second. A power command
+  is always sent once, and for other entities only the volume, D-pad direction and channel buttons repeat
+  ([#134](https://github.com/unfoldedcircle/remote-ui/issues/134),
+  [#136](https://github.com/unfoldedcircle/remote-ui/pull/136)).
+- A held button is stopped when the screen closes or its release is lost, instead of leaving the device repeating
+  ([#136](https://github.com/unfoldedcircle/remote-ui/pull/136)).
+- Simple commands on page buttons and held buttons of Bluetooth and integration remotes are sent as `remote.send_cmd`,
+  which these remotes support, instead of `remote.send` ([#135](https://github.com/unfoldedcircle/remote-ui/issues/135),
+  [#136](https://github.com/unfoldedcircle/remote-ui/pull/136)).
 - A configured `remote.send` command with a repeat count is no longer sent twice on a double tap, is sent again after a
-  wakeup like any other command, and shows a failure.
-- The unit an integration defines for a sensor (option `custom_unit`) is also shown on the entity tile and on the
-  sensor's screen, not only on activity pages. A unit that is reported with the value takes precedence on activity
-  pages too.
-- The shuffle, repeat, browse and sources buttons and the seek bar of a media player follow the features of the player
-  while an activity page or the media player's screen is open, for example when the content changes from an album to a
-  radio station. They were updated only when the page or screen was opened again.
-- The media browser leaves a search when the media player no longer supports searching, instead of sending further
-  searches the player can't answer.
-- The media browser of a media player that can be searched but not browsed opens with the search. It requested the
-  content to browse, which such a player doesn't support. Leaving the search closes the browser.
-- The media browser shows the search results also when the coverflow is on (setting "Coverflow in media browser").
-
----
+  wakeup like any other command, and shows a failure ([#136](https://github.com/unfoldedcircle/remote-ui/pull/136)).
+- The playback position of a media player is right after the remote starts, reconnects, wakes up or loads the player in
+  the middle of a track, and keeps up with the time during standby. After a start, reconnect or wakeup this needs a core
+  which reports the time of the position (`media_position_updated_at`)
+  ([#122](https://github.com/unfoldedcircle/remote-ui/pull/122)).
+- The unit an integration defines for a sensor (option `custom_unit`) is also shown on the entity tile and the sensor
+  screen, not only on activity pages. A unit reported with the value takes precedence
+  ([#139](https://github.com/unfoldedcircle/remote-ui/pull/139)).
+- The shuffle, repeat, browse and sources buttons and the seek bar of a media player follow its features while an
+  activity page or the media player screen is open, for example when the content changes from an album to a radio
+  station ([#142](https://github.com/unfoldedcircle/remote-ui/pull/142)).
+- The media browser of a media player which can be searched but not browsed opens with the search, and the browser
+  leaves a search when the player no longer supports searching
+  ([#142](https://github.com/unfoldedcircle/remote-ui/pull/142)).
+- The media browser shows the search results also with the setting "Coverflow in media browser" turned on
+  ([#142](https://github.com/unfoldedcircle/remote-ui/pull/142)).
+- The "Sound effects volume" slider in Settings > Sound & Haptic goes back to the stored volume when a change could not
+  be saved ([#144](https://github.com/unfoldedcircle/remote-ui/pull/144)).
 
 ## v0.89.0 - 2026-12-16
 ### Added
