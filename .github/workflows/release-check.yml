@@ -1,0 +1,40 @@
+# Tests the release script, and verifies the changelog of a release pull request (branch release/vX.Y.Z).
+# The release process is described in .claude/skills/release/SKILL.md. The build workflow doesn't run for a
+# release pull request, because it only changes the changelog.
+---
+name: "Release check"
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+    paths:
+      - "CHANGELOG.md"
+      - "scripts/release.py"
+      - "scripts/test_release.py"
+      - ".github/workflows/release-check.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    name: Check the release script and changelog
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test the release script
+        run: python3 scripts/test_release.py
+
+      - name: Verify the changelog of the release
+        if: startsWith(github.head_ref, 'release/v')
+        run: python3 scripts/release.py check "${GITHUB_HEAD_REF#release/v}"

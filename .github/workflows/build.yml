@@ -148,6 +148,17 @@ jobs:
     outputs:
       config: ${{ steps.matrix.outputs.config }}
     steps:
+      - name: Checkout ${{ env.PROJECT_NAME }}
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Stops a release before the static builds. Release pull requests are checked in release-check.yml.
+      - name: Verify the changelog of the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/release.py check "${GITHUB_REF_NAME#v}"
+
       - name: Select the static build targets
         id: matrix
         shell: bash
@@ -325,11 +336,17 @@ jobs:
         run: |
           for filename in *.tar.gz; do echo "sha256  `sha256sum $filename`" >> ${{ env.HASH_FILENAME }}; done;
 
+      # The GitHub generated list of pull requests is appended below the changelog section
+      - name: Create release notes from changelog
+        if: "contains(github.ref, 'tags/v')"
+        run: python3 main/scripts/release.py notes "${GITHUB_REF_NAME#v}" > release-notes.md
+
       - name: Create Release
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         if: "contains(github.ref, 'tags/v')"
         with:
           prerelease: false
+          body_path: release-notes.md
           generate_release_notes: true
           files: |
             *.tar.gz

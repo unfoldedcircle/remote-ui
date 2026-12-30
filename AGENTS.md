@@ -120,6 +120,8 @@ folder; the non-functional rules (resource budgets, sandbox, logging, licensing,
   ["Changelog"](docs/code_guidelines.md#changelog).
 - Branches, pull requests and the disclosure of AI assistance: `CONTRIBUTING.md`, "Pull Request
   Best Practices" and "AI-Assisted Contributions".
+- Releases: a pull request with the changelog of the version, and a tag after the merge. The steps are in
+  [.claude/skills/release/SKILL.md](.claude/skills/release/SKILL.md) (`/release` in Claude Code).
 
 ---
 
