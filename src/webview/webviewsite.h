@@ -31,7 +31,7 @@ class WebViewSite {
     Q_PROPERTY(QString origin READ origin)
 
  public:
-    enum class Auth { None, Basic, Bearer, Header };
+    enum class Auth { None, Basic, Bearer, Header, Url };
 
     struct Cookie {
         QString   name;
@@ -55,9 +55,10 @@ class WebViewSite {
     Auth    auth() const { return m_auth; }
     QString authUser() const { return m_user; }
     // Basic: the user name and password. Bearer: the token (user and headerName empty). Header: the header's name and
-    // value (user empty).
+    // value (user empty). Url: the token in the address of a video stream; a web view has no such login.
     void setAuth(Auth auth, const QString &user, const QString &secret, const QString &headerName = QString());
     bool hasAuthSecret() const { return !m_secret.isEmpty(); }
+    QString authSecret() const { return m_secret; }
 
     // The request header `bearer` and `header` add to every request to the origin: its name and value. Empty for the
     // other methods or without a secret.

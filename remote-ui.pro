@@ -255,13 +255,17 @@ SOURCES += src/webview/webviewsite.cpp
 
 # === WebView (optional, Linux) ===============================
 # The WebView QML item (UC.WebView) shows a WPE WebKit page rendered by the firmware's libucwebview.so.1, loaded at
-# runtime with QLibrary (docs/webview.md). CONFIG+=no-webview leaves the item out of the binary entirely.
+# runtime with QLibrary (docs/webview.md). CONFIG+=no-webview leaves the item out of the binary entirely, and with it the
+# VideoStream item (UC.Video), which shows the pictures of libucvideo.so.1 with the texture code of the web view.
 !no-webview {
     DEFINES += UC_WEBVIEW
     # <qpa/qplatformnativeinterface.h> for Qt's EGLDisplay
     QT += gui-private
 
     HEADERS += \
+        src/video/uc_video.h \
+        src/video/videoitem.h \
+        src/video/videosource.h \
         src/webview/uc_webview.h \
         src/webview/devicestatesource.h \
         src/webview/webviewframequeue.h \
@@ -273,6 +277,7 @@ SOURCES += src/webview/webviewsite.cpp
         src/webview/webviewtexture.h
 
     SOURCES += \
+        src/video/videoitem.cpp \
         src/webview/devicestatesource.cpp \
         src/webview/webviewframequeue.cpp \
         src/webview/webviewinput.cpp \

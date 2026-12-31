@@ -348,6 +348,12 @@ bool WebViewLibrary::resolveAll(QString *missing) {
     return ok;
 }
 
+void *WebViewLibrary::eglDisplay() {
+    // eglfs exposes it as the "egldisplay" integration resource (qeglfsintegration.cpp:300,323)
+    QPlatformNativeInterface *native = QGuiApplication::platformNativeInterface();
+    return native ? native->nativeResourceForIntegration(QByteArrayLiteral("egldisplay")) : nullptr;
+}
+
 bool WebViewLibrary::ensureInitialized() {
     Q_ASSERT(QThread::currentThread() == QCoreApplication::instance()->thread());
 
@@ -358,13 +364,8 @@ bool WebViewLibrary::ensureInitialized() {
         return true;
     }
 
-    // Qt's EGLDisplay: eglfs exposes it as the "egldisplay" integration resource (qeglfsintegration.cpp:300,323).
-    // Platforms without one (the desktop simulator on xcb, offscreen) get NULL: the library then renders into
-    // shared memory frames, which the item uploads as images.
-    void *eglDisplay = nullptr;
-    if (QPlatformNativeInterface *native = QGuiApplication::platformNativeInterface()) {
-        eglDisplay = native->nativeResourceForIntegration(QByteArrayLiteral("egldisplay"));
-    }
+    // Without an EGLDisplay the library renders into shared memory frames, which the item uploads as images.
+    void *const eglDisplay = WebViewLibrary::eglDisplay();
 
     // Website data (cookies, local storage) only when the firmware names a writable directory inside the
     // sandbox; otherwise the session is ephemeral (nothing is written to disk).

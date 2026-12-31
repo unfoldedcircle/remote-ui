@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QImage>
 #include <QSGSimpleTextureNode>
 #include <QSize>
 #include <QtGui/qopengl.h>
@@ -33,8 +34,9 @@ class WebViewNode : public QSGSimpleTextureNode {
     ~WebViewNode() override;
 
     // Show this frame; false when the GL context or the EGL image extension is missing (the node then has no
-    // texture and must not be rendered).
-    bool setFrame(QQuickWindow *window, const uc_webview_frame &frame);
+    // texture and must not be rendered). pixelFormat is the layout of a shared memory frame.
+    bool setFrame(QQuickWindow *window, const uc_webview_frame &frame,
+                  QImage::Format pixelFormat = QImage::Format_ARGB32);
 
     // UC_WEBVIEW_FLIP=1 mirrors the texture vertically (buffers with a bottom-left origin). Default off: WebKit's
     // DMA-BUF frames have their first row at the top, like a Wayland buffer without the y-invert flag
@@ -43,7 +45,7 @@ class WebViewNode : public QSGSimpleTextureNode {
 
  private:
     bool bindEglImage(QQuickWindow *window, const uc_webview_frame &frame);
-    bool uploadPixels(QQuickWindow *window, const uc_webview_frame &frame);
+    bool uploadPixels(QQuickWindow *window, const uc_webview_frame &frame, QImage::Format pixelFormat);
 
     GLuint m_glTexture = 0;
     QSize  m_textureSize;

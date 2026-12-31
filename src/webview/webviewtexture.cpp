@@ -3,7 +3,6 @@
 
 #include "webviewtexture.h"
 
-#include <QImage>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QQuickWindow>
@@ -60,8 +59,8 @@ bool WebViewNode::flipFromEnvironment() {
     return flip;
 }
 
-bool WebViewNode::setFrame(QQuickWindow *window, const uc_webview_frame &frame) {
-    const bool ok = frame.egl_image ? bindEglImage(window, frame) : uploadPixels(window, frame);
+bool WebViewNode::setFrame(QQuickWindow *window, const uc_webview_frame &frame, QImage::Format pixelFormat) {
+    const bool ok = frame.egl_image ? bindEglImage(window, frame) : uploadPixels(window, frame, pixelFormat);
     if (ok) {
         // same texture object, new content: make sure the renderer re-reads it
         markDirty(QSGNode::DirtyMaterial);
@@ -113,14 +112,14 @@ bool WebViewNode::bindEglImage(QQuickWindow *window, const uc_webview_frame &fra
     return true;
 }
 
-bool WebViewNode::uploadPixels(QQuickWindow *window, const uc_webview_frame &frame) {
+bool WebViewNode::uploadPixels(QQuickWindow *window, const uc_webview_frame &frame, QImage::Format pixelFormat) {
     if (!frame.pixels || frame.stride <= 0) {
         return false;
     }
-    // ARGB8888 little endian (B, G, R, A bytes), top row first: QImage::Format_ARGB32 on this platform. The copy
-    // frees the node from the frame's lifetime; this path exists for a web process without a GPU only.
+    // Top row first; a web view's ARGB8888 little endian (B, G, R, A bytes) is QImage::Format_ARGB32 on this platform.
+    // The copy frees the node from the frame's lifetime; this path exists for a web process without a GPU only.
     const QImage image(static_cast<const uchar *>(frame.pixels), frame.width, frame.height, frame.stride,
-                       QImage::Format_ARGB32);
+                       pixelFormat);
     QSGTexture *sgTexture = window->createTextureFromImage(image.copy(), QQuickWindow::TextureHasAlphaChannel);
     if (!sgTexture) {
         return false;

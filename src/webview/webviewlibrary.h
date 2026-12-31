@@ -131,6 +131,9 @@ class WebViewLibrary {
     // could not be used (the web view is unavailable from then on).
     bool ensureInitialized();
 
+    // Qt's EGLDisplay, nullptr on a platform without one (the desktop simulator on xcb, offscreen).
+    static void *eglDisplay();
+
     const WebViewFunctions &functions() const { return m_functions; }
 
     // WebKit's tap/drag distance in view pixels, as the library configured its display: what
