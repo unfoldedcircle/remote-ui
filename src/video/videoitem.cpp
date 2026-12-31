@@ -65,7 +65,6 @@ VideoItem::~VideoItem() {
 
 void VideoItem::registerQmlTypes() {
     qmlRegisterType<VideoItem>("UC.Video", 1, 0, "VideoStream");
-    qRegisterMetaType<VideoSource>();
 }
 
 bool VideoItem::isLibraryAvailable() {
