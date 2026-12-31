@@ -30,6 +30,7 @@
 #include <QTime>
 #include <QTimer>
 #include <QtTest>
+#include <functional>
 
 #include "commandRecorder.h"
 #include "hardware/hardwareModel.h"
@@ -449,6 +450,7 @@ class testScreenStack : public QObject {
     void mediaPlayerScreen_heldKeys();
     void remoteScreen_heldKeys();
     void activityScreen_heldKeys();
+    void activityScreen_videoStreamWidgetBelowAnEntity();
     void activityBar_mediaPlayer();
     void activityBar_activityMapping();
     void activityBar_losingTheInputEndsTheHold();
@@ -1043,6 +1045,50 @@ void testScreenStack::activityScreen_heldKeys() {
     QCOMPARE(EntityControllerStub::s_commands, QStringList{push});
     holdButton(Qt::Key_Up, 2);
     QCOMPARE(EntityControllerStub::s_commands.size(), 4);
+}
+
+// a video stream widget doesn't play below an entity that was opened from the activity's menu
+void testScreenStack::activityScreen_videoStreamWidgetBelowAnEntity() {
+    const QVariantMap item{
+        {QStringLiteral("type"), QStringLiteral("video_stream")},
+        {QStringLiteral("location"), QVariantMap{{QStringLiteral("x"), 0}, {QStringLiteral("y"), 0}}},
+        {QStringLiteral("video_stream"), QVariantMap{{QStringLiteral("entity_id"), QStringLiteral("cam.main.1")}}}};
+    const QVariantMap page{{QStringLiteral("page_id"), QStringLiteral("main")},
+                           {QStringLiteral("items"), QVariantList{item}}};
+    const QString     id = QStringLiteral("activity.cam");
+    Activity         *watchCamera = new Activity(
+        id, QVariantMap{{QStringLiteral("en"), id}}, QStringLiteral("en"), QString(), QString(), QString(),
+        QStringList(), true, QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}},
+        QVariantMap{
+            {QStringLiteral("user_interface"), QVariantMap{{QStringLiteral("pages"), QVariantList{page}}}}},
+        QStringLiteral("test"), ui);
+    QQmlEngine::setObjectOwnership(watchCamera, QQmlEngine::CppOwnership);
+    EntityControllerStub::s_entities.insert(id, watchCamera);
+    QQuickItem *screen =
+        openEntityScreen(watchCamera, QStringLiteral("qrc:/components/entities/activity/deviceclass/Activity.qml"));
+    QVERIFY(screen);
+    const auto widgetPlays = [screen]() {
+        std::function<QQuickItem *(QQuickItem *)> find = [&find](QQuickItem *parent) -> QQuickItem * {
+            if (QString::fromLatin1(parent->metaObject()->className()).startsWith("VideoStreamWidget_QMLTYPE")) {
+                return parent;
+            }
+            for (QQuickItem *child : parent->childItems()) {
+                if (QQuickItem *found = find(child)) {
+                    return found;
+                }
+            }
+            return nullptr;
+        };
+        QQuickItem *widget = find(screen);
+        return widget ? widget->property("pageShown") : QVariant();
+    };
+    QTRY_COMPARE(widgetPlays(), QVariant(true));
+
+    QQuickItem *top = openScreenOnTop();
+    QVERIFY(top);
+    QCOMPARE(widgetPlays(), QVariant(false));
+    closeScreen(top, false);
+    QTRY_COMPARE(widgetPlays(), QVariant(true));
 }
 
 // the bar sends the buttons of a media player's entry to the player, which decides what a held one sends

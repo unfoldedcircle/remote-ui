@@ -15,12 +15,12 @@ The UI SHALL name `video_stream` in `set_ui_info` only while the firmware's vide
 
 ### Requirement: Address and secrets
 The UI SHALL connect to the `url` option, or ask the core with `get_video_stream_source` at every connection when there
-is none. The login and the certificate exception SHALL be used for the still picture only on the host of `url`. Secret
-values and addresses SHALL NOT be logged and SHALL NOT be readable in QML.
+is none. The login and the certificate exception SHALL be used for the still picture only on the host of `url`, or on its
+own host when there is no `url`. Secret values and addresses SHALL NOT be logged and SHALL NOT be readable in QML.
 
 #### Scenario: Interrupted stream with an address on demand
-- **WHEN** a playing stream without a `url` option is interrupted
-- **THEN** the UI asks for the address once more and connects to a new one
+- **WHEN** a playing stream without a `url` option is interrupted, or the camera refuses its address from then on
+- **THEN** the UI ends the connection, asks for the address once more after a pause and connects to the new one
 
 #### Scenario: Integration still connecting
 - **WHEN** the core answers 503 without the reason of a device
@@ -45,8 +45,8 @@ SHALL close it, HOME also the screen below it; every other button SHALL keep the
 
 ### Requirement: Display while a video stream is shown
 The UI SHALL restart the display timeout for `keep_awake` seconds after the last touch or button press while the
-stream plays fullscreen, and while a duration runs, but only in the power mode `Normal`. It SHALL have no connection
-to the camera while the display is off, and connect again when it is on.
+stream plays or connects fullscreen, and while a duration runs, but only in the power mode `Normal`. It SHALL have no
+connection to the camera while the display is off, and connect again when it is on.
 
 #### Scenario: The user turns the display off
 - **WHEN** the display goes off while `keep_awake` runs

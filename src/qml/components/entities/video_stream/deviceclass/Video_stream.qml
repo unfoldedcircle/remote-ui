@@ -144,12 +144,14 @@ EntityComponents.BaseDetail {
     }
 
     Timer {
-        // the display is dimmed after half of its timeout, which is at least 10 s
+        // the display is dimmed after half of its timeout, which is at least 10 s, and stays so: also while the stream
+        // connects
         interval: 3000
         repeat: true
         triggeredOnStart: true
         running: videoScreen.state == "open"
-                 && (closeTimer.running || (awakeTimer.running && pageLoader.item !== null && pageLoader.item.playing))
+                 && (closeTimer.running || (awakeTimer.running && pageLoader.item !== null && pageLoader.item.active
+                                            && !videoScreen.failed))
         onTriggered: Power.keepDisplayOn()
     }
 
@@ -170,8 +172,10 @@ EntityComponents.BaseDetail {
         source: "qrc:/components/VideoStreamPage.qml"
 
         onLoaded: {
-            pageLoader.item.entityObj = Qt.binding(function() { return videoScreen.entityObj; });
+            // before entityObj, which connects
             pageLoader.item.shown = Qt.binding(function() { return videoScreen.state == "open"; });
+            pageLoader.item.entityObj = Qt.binding(function() { return videoScreen.entityObj; });
+            pageLoader.item.retried.connect(videoScreen.userInput);
         }
     }
 

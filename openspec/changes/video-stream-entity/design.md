@@ -35,8 +35,9 @@ dimmed after half of it.
 
 ### D5: An address on demand is asked for at every connection
 
-Also when a playing stream is interrupted, once: the library then goes on with the address it has. The answer 503 is
-asked for again for half a minute, since an integration may still be connecting after a wake-up.
+Also when a stream that had a picture is interrupted or its address expired: the player ends, and the new address is
+asked for after a pause of 2 seconds. An address that never had a picture is not asked for again. The answer 503 is asked
+for again for half a minute, since an integration may still be connecting after a wake-up.
 
 ## Failure Mode Analysis
 

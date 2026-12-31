@@ -167,10 +167,12 @@ class testVideoScreen : public QObject {
 
     void playsAndTriesAgain();
     void addressOnDemand();
+    void stillPictureWithAnAddressOnDemand();
     void integrationWithoutAnAddress_data();
     void integrationWithoutAnAddress();
     void displayOffEndsTheStream();
     void durationClosesUnlessThereIsInput();
+    void tryAgainIsInput();
     void keepsTheDisplayOnAfterInput();
     void buttons();
     void controlsAndLandscape();
@@ -308,19 +310,43 @@ void testVideoScreen::addressOnDemand() {
     QCOMPARE(fake::s.opened, 1);
     QCOMPARE(fake::s.source.first(), QStringLiteral("http://cam/1"));
 
-    // an interrupted stream asks once; without an answer the library goes on with the last address
-    fake::state(UC_VIDEO_STATE_PLAYING);
+    // an answer too many doesn't cut the stream
+    emit controller.videoSourceReceived(kId, address("http://cam/other"));
+    QCOMPARE(fake::s.opened, 1);
+
+    // interrupted, or the address expired: the player ends, and after a pause a new address is asked for, once
+    int requests = 1;
+    for (const auto& end : {qMakePair(UC_VIDEO_STATE_RECONNECTING, UC_VIDEO_REASON_LOST),
+                            qMakePair(UC_VIDEO_STATE_ERROR, UC_VIDEO_REASON_UNAUTHORIZED)}) {
+        fake::state(UC_VIDEO_STATE_PLAYING);
+        fake::state(end.first, end.second);
+        QTRY_COMPARE(fake::s.closed, requests);
+        QTest::qWait(500);
+        QCOMPARE(controller.requests, requests);
+        QVERIFY(message().isEmpty());
+        QVERIFY(part("loadSpinner")->isVisible());
+        ++requests;
+        QTRY_COMPARE(controller.requests, requests);
+        emit controller.videoSourceReceived(kId, address("http://cam/2"));
+        QCOMPARE(fake::s.opened, requests);
+        QCOMPARE(fake::s.source.first(), QStringLiteral("http://cam/2"));
+    }
+
+    // an address without any picture is not asked for again
     fake::state(UC_VIDEO_STATE_RECONNECTING, UC_VIDEO_REASON_LOST);
-    fake::state(UC_VIDEO_STATE_RECONNECTING, UC_VIDEO_REASON_UNREACHABLE);
-    QTRY_COMPARE(controller.requests, 2);
-    emit controller.videoSourceFailed(kId, 503, QStringLiteral("DEVICE_UNREACHABLE"));
-    QVERIFY(message().isEmpty());
-    emit controller.videoSourceReceived(kId, address("http://cam/2"));
-    QCOMPARE(fake::s.opened, 2);
-    QCOMPARE(fake::s.source.first(), QStringLiteral("http://cam/2"));
-    fake::state(UC_VIDEO_STATE_RECONNECTING, UC_VIDEO_REASON_UNREACHABLE);
-    QTest::qWait(50);
-    QCOMPARE(controller.requests, 2);
+    fake::state(UC_VIDEO_STATE_ERROR, UC_VIDEO_REASON_UNAUTHORIZED);
+    QTRY_COMPARE(message(), QStringLiteral("Wrong user name, password or token"));
+    QTest::qWait(2200);
+    QCOMPARE(controller.requests, requests);
+}
+
+void testVideoScreen::stillPictureWithAnAddressOnDemand() {
+    openScreen(R"({"snapshot_url": "http://cam/still", "auth": {"type": "bearer", "token": "tok"}})");
+    QVERIFY(m_screen);
+    QTRY_COMPARE(controller.requests, 1);
+    QCOMPARE(fake::s.opened, 1);
+    QCOMPARE(fake::s.source.first(), QStringLiteral("http://cam/still"));
+    QCOMPARE(fake::s.options.auth, static_cast<int>(UC_VIDEO_AUTH_BEARER));
 }
 
 void testVideoScreen::integrationWithoutAnAddress_data() {
@@ -395,17 +421,40 @@ void testVideoScreen::durationClosesUnlessThereIsInput() {
     QCOMPARE(m_screen->state(), QStringLiteral("open"));
 }
 
+void testVideoScreen::tryAgainIsInput() {
+    openScreen(R"({"url": "http://cam/live"})", 30);
+    QVERIFY(m_screen);
+    QTRY_COMPARE(fake::s.opened, 1);
+    QTRY_COMPARE(m_screen->y(), 0.0);
+    fake::state(UC_VIDEO_STATE_ERROR, UC_VIDEO_REASON_UNREACHABLE);
+    auto* button = part("loadFailedRetry");
+    QTRY_VERIFY(button->isVisible());
+    QTest::mouseClick(m_view.data(), Qt::LeftButton, Qt::NoModifier,
+                      button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+    QTRY_COMPARE(fake::s.opened, 2);
+    QCOMPARE(m_screen->property("duration").toInt(), 0);
+}
+
 void testVideoScreen::keepsTheDisplayOnAfterInput() {
     openScreen(R"({"url": "http://cam/live", "keep_awake": 1})");
     QVERIFY(m_screen);
     QTRY_COMPARE(fake::s.opened, 1);
-    // only while the stream plays
-    QCOMPARE(power.keptOn, 0);
-    fake::state(UC_VIDEO_STATE_PLAYING);
+    // while the stream connects, plays and connects again, but not once it failed
     QTRY_COMPARE(power.keptOn, 1);
+    fake::state(UC_VIDEO_STATE_PLAYING);
     QTest::qWait(1200);
     press(Qt::Key_Red);
     QTRY_COMPARE(power.keptOn, 2);
+    fake::state(UC_VIDEO_STATE_RECONNECTING, UC_VIDEO_REASON_LOST);
+    QTest::qWait(1200);
+    press(Qt::Key_Red);
+    QTRY_COMPARE(power.keptOn, 3);
+    fake::state(UC_VIDEO_STATE_ERROR, UC_VIDEO_REASON_LOST);
+    QTRY_VERIFY(!message().isEmpty());
+    QTest::qWait(1200);
+    press(Qt::Key_Red);
+    QTest::qWait(50);
+    QCOMPARE(power.keptOn, 3);
 }
 
 void testVideoScreen::buttons() {
@@ -455,6 +504,8 @@ void testVideoScreen::widget() {
     // the fullscreen video stream opens and closes, then another page is shown
     controller.fullscreenEntityId = kId;
     emit controller.fullscreenEntityIdChanged();
+    // at once: the camera may allow one viewer only
+    QCOMPARE(fake::s.closed, 2);
     QTRY_COMPARE(fake::s.freed, 2);
     controller.fullscreenEntityId.clear();
     emit controller.fullscreenEntityIdChanged();

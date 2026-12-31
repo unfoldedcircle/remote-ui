@@ -927,6 +927,16 @@ void testWebviewController::videoStream_options() {
     QCOMPARE(video->getStill().access.auth(), Auth::None);
     video->updateOptions(QVariantMap());
     QVERIFY(!video->hasSource());
+
+    // with an address on demand the login is for the host of the still picture
+    video->updateOptions(fromJson(R"({
+        "snapshot_url": "http://cam.example/s", "auth": {"type": "bearer", "token": "s3cret"},
+        "tls": {"allow_invalid_certificate": true}
+    })"));
+    QVERIFY(!video->hasSource());
+    QCOMPARE(video->getStill().access.auth(), Auth::Bearer);
+    QCOMPARE(video->getStill().access.authSecret(), QStringLiteral("s3cret"));
+    QVERIFY(video->getStill().access.tlsAllowInvalidCertificate());
 }
 
 void testWebviewController::videoStream_optionsEventWithoutSecrets_isNotApplied() {

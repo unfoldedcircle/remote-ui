@@ -86,8 +86,9 @@ bool VideoStream::updateOptions(QVariant data) {
     still.url = options.value("snapshot_url").toString();
     still.type = UC_VIDEO_TYPE_SNAPSHOT;
     still.stillInterval = source.stillInterval;
-    // the login and the certificate exception are for the host of the stream, on any port
-    if (QUrl(still.url).host() == QUrl(source.url).host()) {
+    // the login and the certificate exception are for the host of the stream, on any port, or without its address (on
+    // demand) for the host of the still picture
+    if (source.url.isEmpty() || QUrl(still.url).host() == QUrl(source.url).host()) {
         still.access = source.access;
     }
 

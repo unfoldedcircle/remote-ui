@@ -316,10 +316,12 @@ EntityComponents.BaseDetail {
                                                       "entityId": item.video_stream.entity_id,
                                                       "live": item.video_stream.live !== false,
                                                       "fit": item.video_stream.fit ? item.video_stream.fit : "",
-                                                      // plays while its page is the current one and the screen is open
+                                                      // plays while its page is the current one and the screen is open,
+                                                      // with nothing on top of it (an entity of the menu)
                                                       "pageShown": Qt.binding(function() {
                                                           return container.PathView.isCurrentItem === true
-                                                                  && activityBase.state === "open";
+                                                                  && activityBase.state === "open"
+                                                                  && !containerThird.loaderThird.active;
                                                       })
                                                   });
                 break;

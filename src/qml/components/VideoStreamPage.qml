@@ -43,8 +43,11 @@ Item {
     // the item has the address
     property bool connected: false
     property int sourceRequests: 0
-    // an interrupted stream needs a new address from the integration
+    // the address is the integration's, and was good for a picture: an interrupted stream needs a new one
     property bool renewSource: false
+
+    // Try again was touched
+    signal retried()
 
     // Starts or ends the stream, also for another try after a failure.
     function connectStream() {
@@ -88,14 +91,13 @@ Item {
         target: WebViewController
 
         function onVideoSourceReceived(entityId, source) {
-            if (videoPage.active && entityId === videoPage.entityObj.id) {
+            if (videoPage.active && !videoPage.connected && entityId === videoPage.entityObj.id) {
                 video.source = source;
                 videoPage.connected = true;
             }
         }
 
         function onVideoSourceFailed(entityId, code, errorCode) {
-            // connected: the item tries the last address again
             if (!videoPage.active || videoPage.connected || entityId !== videoPage.entityObj.id) {
                 return;
             }
@@ -133,11 +135,16 @@ Item {
         fillMode: videoPage.fit === "cover" ? VideoStream.Cover : VideoStream.Contain
 
         onPlaybackStateChanged: {
-            if (videoPage.playing) {
+            // not videoPage.playing: that binding may still have the value of the state before
+            if (playbackState === VideoStream.Playing) {
                 videoPage.renewSource = videoPage.live && !videoPage.entityObj.hasSource;
-            } else if (playbackState === VideoStream.Reconnecting && videoPage.renewSource) {
+                videoPage.sourceRequests = 0;
+            } else if (videoPage.renewSource && (playbackState === VideoStream.Reconnecting
+                                                 || playbackState === VideoStream.Error)) {
+                // the address may have been for one connection, or it expired
                 videoPage.renewSource = false;
-                videoPage.requestSource();
+                videoPage.connected = false;
+                sourceRetry.start();
             }
         }
     }
@@ -179,6 +186,9 @@ Item {
             }
         }
 
-        onRetry: videoPage.connectStream()
+        onRetry: {
+            videoPage.retried();
+            videoPage.connectStream();
+        }
     }
 }
