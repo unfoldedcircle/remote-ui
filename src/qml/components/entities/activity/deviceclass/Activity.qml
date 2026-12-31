@@ -302,6 +302,27 @@ EntityComponents.BaseDetail {
                                                   })
                                               });
                 break;
+            case "video_stream":
+                if (!item.video_stream || !item.video_stream.entity_id) {
+                    console.warn("Ignoring a video stream item without video_stream.entity_id");
+                    break;
+                }
+                let videoStreamComponent = Qt.createComponent("qrc:/components/VideoStreamWidget.qml");
+                videoStreamComponent.createObject(container, {
+                                                      "x": gridSizeW * item.location.x,
+                                                      "y": gridSizeH * item.location.y,
+                                                      "width": gridSizeW * (item.size ? (item.size.width ? item.size.width : 1) : 1),
+                                                      "height": gridSizeH * (item.size ? (item.size.height ? item.size.height : 1) : 1),
+                                                      "entityId": item.video_stream.entity_id,
+                                                      "live": item.video_stream.live !== false,
+                                                      "fit": item.video_stream.fit ? item.video_stream.fit : "",
+                                                      // plays while its page is the current one and the screen is open
+                                                      "pageShown": Qt.binding(function() {
+                                                          return container.PathView.isCurrentItem === true
+                                                                  && activityBase.state === "open";
+                                                      })
+                                                  });
+                break;
             default:
                 console.log("Not implemented item type: " + item.type);
                 break;

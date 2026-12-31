@@ -61,6 +61,7 @@
         <file alias="components/FormDialog.qml">../../src/qml/components/FormDialog.qml</file>
         <file alias="components/ScrollIndicator.qml">../../src/qml/components/ScrollIndicator.qml</file>
         <file alias="components/VideoStreamPage.qml">../../src/qml/components/VideoStreamPage.qml</file>
+        <file alias="components/VideoStreamWidget.qml">../../src/qml/components/VideoStreamWidget.qml</file>
         <file alias="components/WebViewDialog.qml">../../src/qml/components/WebViewDialog.qml</file>
         <file alias="components/WebViewLoadIndicator.qml">../../src/qml/components/WebViewLoadIndicator.qml</file>
         <file alias="components/WebViewPage.qml">../../src/qml/components/WebViewPage.qml</file>

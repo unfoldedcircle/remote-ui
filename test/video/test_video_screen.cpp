@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Unfolded Circle ApS and/or its affiliates. <hello@unfoldedcircle.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The fullscreen video stream (entities/video_stream/deviceclass/Video_stream.qml with VideoStreamPage.qml) of a real
-// entity::VideoStream, with the real InputController and a fake libucvideo.
+// The fullscreen video stream (entities/video_stream/deviceclass/Video_stream.qml) and the widget of an activity page
+// (VideoStreamWidget.qml), both with VideoStreamPage.qml, of a real entity::VideoStream, with the real InputController
+// and a fake libucvideo.
 
 #include <QJsonDocument>
 #include <QQmlContext>
@@ -173,8 +174,10 @@ class testVideoScreen : public QObject {
     void keepsTheDisplayOnAfterInput();
     void buttons();
     void controlsAndLandscape();
+    void widget();
 
  private:
+    void        createEntity(const char* options);
     QQuickItem* load(const char* file, const QVariantMap& properties, bool onActivity = false);
     void        openScreen(const char* options, int duration = 0, bool onActivity = false);
     void        press(Qt::Key key);
@@ -231,10 +234,14 @@ QQuickItem* testVideoScreen::load(const char* file, const QVariantMap& propertie
     return qobject_cast<QQuickItem*>(item.value<QObject*>());
 }
 
-void testVideoScreen::openScreen(const char* options, int duration, bool onActivity) {
+void testVideoScreen::createEntity(const char* options) {
     m_entity.reset(new VideoStream(kId, {{"en", "Door"}}, "en", QString(), QString(), true, {{"state", "ON"}},
                                    QJsonDocument::fromJson(options).toVariant().toMap(), "cam.main", nullptr));
     entityController.entity = m_entity.data();
+}
+
+void testVideoScreen::openScreen(const char* options, int duration, bool onActivity) {
+    createEntity(options);
     QVariantMap properties{{"entityId", kId}, {"entityObj", QVariant::fromValue<QObject*>(m_entity.data())}};
     if (duration > 0) {
         properties["duration"] = duration;
@@ -432,6 +439,39 @@ void testVideoScreen::controlsAndLandscape() {
     QVERIFY(part("controls")->isVisible());
     QTest::mouseClick(m_view.data(), Qt::LeftButton, Qt::NoModifier, QPoint(40, 40));
     QCOMPARE(video->size(), QSizeF(480, 850));
+}
+
+void testVideoScreen::widget() {
+    const QVariantMap size{{"entityId", kId}, {"width", 240}, {"height", 140}};
+    createEntity(R"({"url": "http://cam/live", "snapshot_url": "http://cam/still"})");
+    QQuickItem* widget = load("VideoStreamWidget.qml", size);
+    QVERIFY(widget);
+    // the still picture while the live one connects
+    QTRY_COMPARE(fake::s.opened, 2);
+    QCOMPARE(fake::s.closed, 0);
+
+    QTest::mouseClick(m_view.data(), Qt::LeftButton, Qt::NoModifier, QPoint(100, 100));
+    QCOMPARE(m_view->rootObject()->property("opens").toInt(), 1);
+    // the fullscreen video stream opens and closes, then another page is shown
+    controller.fullscreenEntityId = kId;
+    emit controller.fullscreenEntityIdChanged();
+    QTRY_COMPARE(fake::s.freed, 2);
+    controller.fullscreenEntityId.clear();
+    emit controller.fullscreenEntityIdChanged();
+    QTRY_COMPARE(fake::s.opened, 4);
+    widget->setProperty("pageShown", false);
+    QTRY_COMPARE(fake::s.freed, 4);
+
+    // only the still picture, and nothing without one
+    QVariantMap still = size;
+    still["live"] = false;
+    fake::s = fake::State();
+    QVERIFY(load("VideoStreamWidget.qml", still));
+    QTRY_COMPARE(fake::s.opened, 1);
+    QCOMPARE(fake::s.source.first(), QStringLiteral("http://cam/still"));
+    m_entity->updateOptions(QVariantMap{{"url", "http://cam/live"}});
+    QTRY_COMPARE(fake::s.freed, 1);
+    QCOMPARE(fake::s.opened, 1);
 }
 
 int main(int argc, char* argv[]) {

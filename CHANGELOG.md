@@ -18,6 +18,8 @@ _Changes in the next release_
   the buttons to turn the picture and to close it. The display stays on for 2 minutes after the last touch or button
   press, or as long as the video stream sets. Pictures (MJPEG and still pictures) are supported so far, without sound.
   Requires a firmware with the video library and video stream entities.
+- Video stream widget for activity pages: the live picture of a camera, or its still picture. A tap opens it on the
+  whole screen.
 
 ---
 
