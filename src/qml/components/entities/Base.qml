@@ -439,7 +439,8 @@ Rectangle {
             button.checked = false;
             break;
         case EntityTypes.Webview:
-            // the icon opens the web page like the rest of the tile
+        case EntityTypes.Video_stream:
+            // the icon opens the web page or the video stream like the rest of the tile
             entityBaseContainer.iconOn = true;
             entityBaseContainer.controlTrigger = function() {
                 entityBaseContainer.open();

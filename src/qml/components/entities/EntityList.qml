@@ -637,6 +637,16 @@ Rectangle {
                                             typeChecked: false
                                         });
                                     }
+                                    // the same for the video library
+                                    if (ui.videoAvailable) {
+                                        filterTypesListModel.append({
+                                            //: Entity type: the live picture of a camera
+                                            typeName: qsTr("Video stream"),
+                                            typeIcon: "uc:video",
+                                            typeValue: EntityTypes.Video_stream,
+                                            typeChecked: false
+                                        });
+                                    }
                                 }
                             }
 

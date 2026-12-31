@@ -142,17 +142,20 @@ ApplicationWindow {
         }
     }
 
-    // A web view the `open` command asked for while it cannot be shown yet: an activity's loading screen is up (open is
-    // a step of its sequence), or the screen it goes on top of is still loading. Opened once that is done.
+    // A web view or video stream the `open` command asked for while it cannot be shown yet: an activity's loading
+    // screen is up (open is a step of its sequence), or the screen it goes on top of is still loading. Opened once that
+    // is done.
     property string pendingWebViewId: ""
+    property int pendingDuration: 0
 
     /**
-      Shows a web view entity fullscreen on top of the current screen (core-api entity_webview.md "Open"): a tap on its
-      tile or on a web view widget that is not interactive, or the `open` command (WebViewController.openRequested).
-      Closing it returns to that screen. An open fullscreen web view stays as it is for the same web view, another
-      web view replaces its page.
+      Shows a web view or video stream entity fullscreen on top of the current screen (core-api entity_webview.md and
+      entity_video_stream.md "Open"): a tap on its tile or on its widget (not on an interactive web view), or the `open`
+      command (WebViewController.openRequested), whose duration closes a video stream after that many seconds. Closing
+      it returns to that screen. An open fullscreen web view or video stream stays as it is for the same entity,
+      another one replaces it.
       */
-    function openWebView(entityId) {
+    function openWebView(entityId, duration = 0) {
         const entityObj = EntityController.get(entityId);
 
         if (!entityObj) {
@@ -168,28 +171,41 @@ ApplicationWindow {
         if (activityLoading.visible || containerSecond.loader.status === Loader.Loading
                 || containerThird.loaderThird.status === Loader.Loading) {
             applicationWindow.pendingWebViewId = entityId;
+            applicationWindow.pendingDuration = duration;
             return;
         }
         applicationWindow.pendingWebViewId = "";
 
         for (const screen of [containerThird.loaderThird.item, containerSecond.loader.item]) {
-            if (screen && screen.isWebViewScreen === true) {
-                screen.showEntity(entityObj);
+            if (screen && typeof screen.showEntity === "function") {
+                if (screen.entityObj && screen.entityObj.type === entityObj.type) {
+                    screen.showEntity(entityObj, duration);
+                } else {
+                    // a video stream replaces a web view, or the other way round: opened when that screen is gone
+                    applicationWindow.pendingWebViewId = entityId;
+                    applicationWindow.pendingDuration = duration;
+                    screen.close();
+                }
                 return;
             }
         }
 
         const source = EntityController.screenUrl(entityObj);
+        const parameters = { "entityId": entityObj.id, "entityObj": entityObj };
+        if (duration > 0) {
+            parameters["duration"] = duration;
+        }
         if (!containerSecond.loader.active) {
-            loadSecondContainer(source, { "entityId": entityObj.id, "entityObj": entityObj });
+            loadSecondContainer(source, parameters);
         } else if (!containerThird.loaderThird.active) {
             // on top of the screen that is open, whose button mapping the other buttons keep
-            loadThirdContainer(source, { "entityId": entityObj.id, "entityObj": entityObj,
-                                         "underlyingScreen": containerSecond.loader.item });
+            parameters["underlyingScreen"] = containerSecond.loader.item;
+            loadThirdContainer(source, parameters);
         } else {
             // an entity of the activity is open on top of it (its menu): that screen closes first, the web view
             // follows once the container is free (loaderThird's onActiveChanged)
             applicationWindow.pendingWebViewId = entityId;
+            applicationWindow.pendingDuration = duration;
             if (containerThird.loaderThird.item) {
                 containerThird.loaderThird.item.close();
             }
@@ -198,7 +214,7 @@ ApplicationWindow {
 
     function openPendingWebView() {
         if (applicationWindow.pendingWebViewId !== "") {
-            openWebView(applicationWindow.pendingWebViewId);
+            openWebView(applicationWindow.pendingWebViewId, applicationWindow.pendingDuration);
         }
     }
 
@@ -230,8 +246,8 @@ ApplicationWindow {
     Connections {
         target: WebViewController
 
-        function onOpenRequested(entityId) {
-            applicationWindow.openWebView(entityId);
+        function onOpenRequested(entityId, duration) {
+            applicationWindow.openWebView(entityId, duration);
         }
     }
 
@@ -578,12 +594,12 @@ ApplicationWindow {
                 }
             }
 
-            // a web view waits for the screen it opens on top of (openWebView())
+            // a web view waits for the screen it opens on top of, or the one it replaces (openWebView())
             Connections {
                 target: loader
 
                 function onStatusChanged() {
-                    if (loader.status === Loader.Ready) {
+                    if (loader.status === Loader.Ready || loader.status === Loader.Null) {
                         Qt.callLater(applicationWindow.openPendingWebView);
                     }
                 }

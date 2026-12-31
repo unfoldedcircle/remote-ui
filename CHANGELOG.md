@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Video stream entity: the live picture of a camera on the whole screen, opened from its tile or with the commands
+  `video_stream.open`, which can close it again after a while, and `video_stream.close`. The remote connects while the
+  picture is shown, with a still picture of the camera until then, and says why it can't show a stream. A tap shows
+  the buttons to turn the picture and to close it. The display stays on for 2 minutes after the last touch or button
+  press, or as long as the video stream sets. Pictures (MJPEG and still pictures) are supported so far, without sound.
+  Requires a firmware with the video library and video stream entities.
+
 ---
 
 ## v0.90.0 - 2026-12-30

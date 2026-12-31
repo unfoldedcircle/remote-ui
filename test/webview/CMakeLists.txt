@@ -222,6 +222,7 @@ add_executable (testWebViewHome
     # the spinners of the status bar and the entity screen title (loader_small.png)
     "../../resources/qrc/images.qrc"
     "../../src/webview/webviewsite.cpp"
+    "../../src/ui/entity/videoStream.cpp"
     "../../src/ui/entity/webview.cpp"
     "../../src/ui/entity/webviewButtons.cpp"
     "../../src/ui/entity/entity.cpp"

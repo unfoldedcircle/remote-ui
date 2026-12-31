@@ -16,6 +16,9 @@
 // Only that cover and the card of the failure take touches; the spinner and the bar let every touch through to the
 // page.
 //
+// A video stream shows its spinner and its failure with it too (VideoStreamPage.qml): the message is failedText, the
+// progress is not known.
+//
 // Without the UC.WebView import, like the zoom label: WebViewPage.qml maps the WebView's values.
 
 import QtQuick 2.15
@@ -35,7 +38,7 @@ Item {
     property bool pageFailed: false
     // the page's background colour, below the cover
     property color pageColor: colors.white
-    // the load progress in percent
+    // the load progress in percent, -1: not known
     property int progress: 0
     // the remote's OK reaches the page (the fullscreen web view): the failure says to press it
     property bool okHint: true
@@ -63,7 +66,7 @@ Item {
 
     //: Web view entity, on the whole screen or as a widget of an activity page: the web page did not load (no network,
     //: a wrong address, the server does not answer)
-    readonly property string failedText: qsTr("The page could not be loaded")
+    property string failedText: qsTr("The page could not be loaded")
     //: Web view entity on the whole screen, below "The page could not be loaded": OK loads the page again
     readonly property string hintText: qsTr("Press OK to try again")
     // the line below the message that says why, "" when the web view does not know (an older library, another reason)
@@ -251,7 +254,7 @@ Item {
             Text {
                 objectName: "loadProgressText"
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: loadIndicator.progressFits
+                visible: loadIndicator.progressFits && loadIndicator.progress >= 0
                 color: colors.textPrimary
                 // a value with its unit, like the zoom level
                 font: fonts.value()

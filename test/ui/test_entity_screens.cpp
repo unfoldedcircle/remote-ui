@@ -23,6 +23,7 @@
 #include "ui/entity/select.h"
 #include "ui/entity/sensor.h"
 #include "ui/entity/switch.h"
+#include "ui/entity/videoStream.h"
 #include "ui/entity/voiceAssistant.h"
 #include "ui/entity/webview.h"
 
@@ -66,13 +67,12 @@ class testEntityScreens : public QObject {
             {Type::Select, QMetaEnum::fromType<SelectDeviceClass::Enum>()},
             {Type::Sensor, QMetaEnum::fromType<SensorDeviceClass::Enum>()},
             {Type::Switch, QMetaEnum::fromType<SwitchDeviceClass::Enum>()},
+            {Type::Video_stream, QMetaEnum::fromType<VideoStreamDeviceClass::Enum>()},
             {Type::Webview, QMetaEnum::fromType<WebviewDeviceClass::Enum>()},
         };
     }
 
-    static bool expectsScreen(Type type) {
-        return type != Type::Voice_assistant && type != Type::Unsupported && type != Type::Video_stream;
-    }
+    static bool expectsScreen(Type type) { return type != Type::Voice_assistant && type != Type::Unsupported; }
 
     // alias -> file of every entry in main.qrc, the alias is the path the app loads the file with
     static QHash<QString, QString> qrcEntries() {

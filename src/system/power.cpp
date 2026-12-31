@@ -49,6 +49,12 @@ void Power::getPowerModeFromCore() {
         });
 }
 
+void Power::keepDisplayOn() {
+    if (m_powerMode == Normal) {
+        m_core->setPowerMode(core::PowerEnums::NORMAL);
+    }
+}
+
 void Power::powerOff() {
     int id = m_core->systemCommand(core::SystemEnums::Commands::POWER_OFF);
 

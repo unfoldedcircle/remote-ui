@@ -60,6 +60,7 @@
         <file alias="components/Prose.qml">../../src/qml/components/Prose.qml</file>
         <file alias="components/FormDialog.qml">../../src/qml/components/FormDialog.qml</file>
         <file alias="components/ScrollIndicator.qml">../../src/qml/components/ScrollIndicator.qml</file>
+        <file alias="components/VideoStreamPage.qml">../../src/qml/components/VideoStreamPage.qml</file>
         <file alias="components/WebViewDialog.qml">../../src/qml/components/WebViewDialog.qml</file>
         <file alias="components/WebViewLoadIndicator.qml">../../src/qml/components/WebViewLoadIndicator.qml</file>
         <file alias="components/WebViewPage.qml">../../src/qml/components/WebViewPage.qml</file>
@@ -155,6 +156,7 @@
         <file alias="components/entities/macro/deviceclass/Macro.qml">../../src/qml/components/entities/macro/deviceclass/Macro.qml</file>
         <file alias="components/entities/select/deviceclass/Select.qml">../../src/qml/components/entities/select/deviceclass/Select.qml</file>
         <file alias="components/entities/number/deviceclass/Number.qml">../../src/qml/components/entities/number/deviceclass/Number.qml</file>
+        <file alias="components/entities/video_stream/deviceclass/Video_stream.qml">../../src/qml/components/entities/video_stream/deviceclass/Video_stream.qml</file>
         <file alias="components/entities/webview/deviceclass/Webview.qml">../../src/qml/components/entities/webview/deviceclass/Webview.qml</file>
         <file alias="components/integrations/AddEntities.qml">../../src/qml/components/integrations/AddEntities.qml</file>
         <file alias="components/integrations/Setup.qml">../../src/qml/components/integrations/Setup.qml</file>

@@ -82,7 +82,8 @@ const QHash<int, TypeScreens>& registry() {
            {"Duration", "Custom"},
            {"Timestamp", "Custom"}}}},
         {Type::Switch, {"switch", "Switch", {{"Switch", "Switch"}, {"Outlet", "Outlet"}}}},
-        // the fullscreen web view
+        // the fullscreen video stream and web view
+        {Type::Video_stream, {"video_stream", "Video_stream", {{"Video_stream", "Video_stream"}}}},
         {Type::Webview, {"webview", "Webview", {{"Webview", "Webview"}}}},
     };
     return table;

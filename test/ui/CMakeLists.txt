@@ -513,6 +513,7 @@ add_executable (testEntityScreens
     "../../src/ui/entity/valueFormat.cpp"
     "../../src/ui/entity/voiceAssistant.cpp"
     "../../src/ui/entity/voiceSession.cpp"
+    "../../src/ui/entity/videoStream.cpp"
     "../../src/ui/entity/webview.cpp"
     "../../src/ui/entity/webviewButtons.cpp"
     "../../src/webview/webviewsite.cpp"

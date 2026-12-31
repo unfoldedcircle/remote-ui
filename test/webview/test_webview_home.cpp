@@ -23,6 +23,7 @@
 #include "hardware/hardwareModel.h"
 #include "ui/colors.h"
 #include "ui/entity/entity.h"
+#include "ui/entity/videoStream.h"
 #include "ui/entity/webview.h"
 #include "ui/entity/webviewButtons.h"
 #include "ui/fonts.h"
@@ -31,6 +32,7 @@
 using uc::ui::Colors;
 using uc::ui::Fonts;
 using uc::ui::InputController;
+using uc::ui::entity::VideoStream;
 using uc::ui::entity::Webview;
 
 namespace {
@@ -87,6 +89,7 @@ class UiStub : public QObject {
     Q_PROPERTY(QObject *notification READ notification CONSTANT)
     // no web view library: the fullscreen web view shows its message instead of a page
     Q_PROPERTY(bool webViewAvailable READ no CONSTANT)
+    Q_PROPERTY(bool videoAvailable READ no CONSTANT)
 
  public:
     explicit UiStub(QObject *parent = nullptr)
@@ -287,8 +290,10 @@ class EntityControllerStub : public QObject {
     Q_INVOKABLE void     loadFeatures(const QString &) {}
     Q_INVOKABLE void     endHeldButtons() {}
     Q_INVOKABLE QObject *get(const QString &id) { return s_entities.value(id); }
-    Q_INVOKABLE QUrl     screenUrl(QObject *) {
-        return QUrl(QStringLiteral("qrc:/components/entities/webview/deviceclass/Webview.qml"));
+    Q_INVOKABLE QUrl     screenUrl(QObject *entity) {
+        return QUrl(qobject_cast<Webview *>(entity)
+                        ? QStringLiteral("qrc:/components/entities/webview/deviceclass/Webview.qml")
+                        : QStringLiteral("qrc:/components/entities/video_stream/deviceclass/Video_stream.qml"));
     }
     Q_INVOKABLE int checkSequenceReadiness(const QString &, const QString &) { return -1; }
 
@@ -354,7 +359,8 @@ class WebViewControllerStub : public QObject {
 
  signals:
     void fullscreenEntityIdChanged();
-    void openRequested(QString entityId);
+    void openRequested(QString entityId, int duration = 0);
+    void closeRequested(QString entityId);
 };
 
 WebViewControllerStub *WebViewControllerStub::s_current = nullptr;
@@ -399,6 +405,7 @@ class testWebViewHome : public QObject {
 
     void homeClosesTheWebViewAndTheScreenBelow_data();
     void homeClosesTheWebViewAndTheScreenBelow();
+    void aVideoStreamAndAWebViewReplaceEachOther();
 
  private:
     QQuickItem *mainScreen() const;
@@ -600,6 +607,44 @@ void testWebViewHome::homeClosesTheWebViewAndTheScreenBelow() {
     }
     // the closing screens showed the main screen (BaseDetail.qml), not the safety net of MainContainer.qml
     QVERIFY(!warnings.contains(QStringLiteral("Main screen hidden with nothing open on top of it: showing it")));
+}
+
+// The `open` command while the other kind of fullscreen screen is open: that one closes first, then the new one opens
+// with its duration. From the main screen (second container) and on top of another screen (third).
+void testWebViewHome::aVideoStreamAndAWebViewReplaceEachOther() {
+    VideoStream video(QStringLiteral("cam.main.1"), QVariantMap{{QStringLiteral("en"), QStringLiteral("Door")}},
+                      QStringLiteral("en"), QString(), QString(), true,
+                      QVariantMap{{QStringLiteral("state"), QStringLiteral("ON")}}, QVariantMap(),
+                      QStringLiteral("cam.main"), nullptr);
+    EntityControllerStub::s_entities.insert(video.getId(), &video);
+    const auto shows = [](QQuickItem *screen, const QString &id) {
+        return screen && screen->property("entityId").toString() == id && screen->state() == QLatin1String("open");
+    };
+    WebViewControllerStub *controller = WebViewControllerStub::s_current;
+
+    emit controller->openRequested(webview->getId());
+    QTRY_VERIFY(shows(secondScreen(), webview->getId()));
+    emit controller->openRequested(video.getId(), 30);
+    QTRY_VERIFY(shows(secondScreen(), video.getId()));
+    QCOMPARE(secondScreen()->property("duration").toInt(), 30);
+    QTRY_COMPARE(controller->fullscreenEntityId, video.getId());
+    emit controller->openRequested(webview->getId());
+    QTRY_VERIFY(shows(secondScreen(), webview->getId()));
+    pressButton(Qt::Key_Home);
+    QTRY_VERIFY(!secondActive());
+
+    QVERIFY(call(QStringLiteral("loadSecondContainer(testSource)"),
+                 {{QStringLiteral("testSource"), QUrl(QStringLiteral("qrc:/components/Profile.qml"))}}));
+    QTRY_VERIFY(secondScreen() && owner() && owner() != mainScreen());
+    emit controller->openRequested(webview->getId());
+    QTRY_VERIFY(shows(thirdScreen(), webview->getId()));
+    emit controller->openRequested(video.getId());
+    QTRY_VERIFY(shows(thirdScreen(), video.getId()));
+    QTest::qWait(600);
+    pressButton(Qt::Key_Home);
+    QTRY_VERIFY(!thirdActive());
+    QTRY_VERIFY(!secondActive());
+    QTRY_COMPARE(mainScreen()->state(), QStringLiteral("visible"));
 }
 
 int main(int argc, char *argv[]) {

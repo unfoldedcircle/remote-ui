@@ -44,8 +44,6 @@ import "qrc:/components/entities" as EntityComponents
 EntityComponents.BaseDetail {
     id: webviewScreen
 
-    // main.qml finds an open fullscreen web view by this
-    readonly property bool isWebViewScreen: true
     // the screen this one was opened on top of (an activity screen), whose button mapping the other buttons keep
     property Item underlyingScreen: null
     // HOME was pressed: main.qml closes the screen below as well

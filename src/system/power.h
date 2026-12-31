@@ -48,6 +48,12 @@ class Power : public QObject {
     // the UI window is shown while the display is on, and always when the window is not hidden for the display
     bool isWindowShown() const { return !m_hideWindowWhenDisplayOff || displayOnIn(m_powerMode); }
 
+    /**
+     * Restarts the display timeout, without waking a display that is off or dimmed: that may be the user's wish. For a
+     * screen that keeps the display on: call it every few seconds.
+     */
+    Q_INVOKABLE void keepDisplayOn();
+
     Q_INVOKABLE void powerOff();
     Q_INVOKABLE void reboot();
 

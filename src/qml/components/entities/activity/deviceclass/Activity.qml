@@ -846,9 +846,9 @@ EntityComponents.BaseDetail {
             property QtObject entity
 
             function activate() {
-                // a web view opens like its `open` command (main.qml): on top of the activity, whose button mapping it
-                // keeps for the `pass` buttons, POWER and VOICE
-                if (entity.type === EntityTypes.Webview) {
+                // a web view or video stream opens like its `open` command (main.qml): on top of the activity, whose
+                // button mapping it keeps (a web view for the `pass` buttons, POWER and VOICE)
+                if (entity.type === EntityTypes.Webview || entity.type === EntityTypes.Video_stream) {
                     openWebView(entity.id);
                     return;
                 }
