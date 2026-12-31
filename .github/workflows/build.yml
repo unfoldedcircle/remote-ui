@@ -217,10 +217,12 @@ jobs:
           echo "$APP_VERSION" > ${{ env.UC_BIN }}/version.txt
           echo "ARTIFACT_NAME=${{ env.APP_NAME }}-$APP_VERSION-${{ matrix.config.artifact }}-${{ matrix.config.build }}" >> $GITHUB_ENV
 
-      # Archive is required to preserve file permissions and re-used for release uploads
+      # Archive is required to preserve file permissions and re-used for release uploads.
+      # The firmware build installs THIRD_PARTY_LICENSES.md from the archive for the license page in the settings.
       - name: Create upload artifact
         shell: bash
         run: |
+          cp ${{ env.PROJECT_NAME }}/LICENSE ${{ env.PROJECT_NAME }}/THIRD_PARTY_LICENSES.md ${{ env.UC_BIN }}/
           tar czvf ${{ env.ARTIFACT_NAME }}.tar.gz -C ${{ env.UC_BIN }} .
           ls -lah
 
