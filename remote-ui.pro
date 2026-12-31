@@ -143,6 +143,7 @@ HEADERS += \
     src/ui/entity/valueFormat.h \
     src/ui/entity/voiceAssistant.h \
     src/ui/entity/voiceSession.h \
+    src/ui/entity/videoStream.h \
     src/ui/entity/webview.h \
     src/ui/entity/webviewButtons.h \
     src/ui/entity/webviewController.h \
@@ -223,6 +224,7 @@ SOURCES += \
         src/ui/entity/valueFormat.cpp \
         src/ui/entity/voiceAssistant.cpp \
         src/ui/entity/voiceSession.cpp \
+        src/ui/entity/videoStream.cpp \
         src/ui/entity/webview.cpp \
         src/ui/entity/webviewButtons.cpp \
         src/ui/entity/webviewController.cpp \
@@ -248,9 +250,13 @@ SOURCES += \
         src/util.cpp \
         src/voice.cpp
 
-# The site settings of a web view entity (credentials, cookies, TLS exception, user agent): a value type without the
-# library that the entity layer builds, so it is part of every build, CONFIG+=no-webview included.
-HEADERS += src/webview/webviewsite.h
+# The site settings of a web view entity (credentials, cookies, TLS exception, user agent) and the source of a video
+# stream: value types without the library that the entity layer builds, so they are part of every build,
+# CONFIG+=no-webview included.
+HEADERS += \
+    src/video/uc_video.h \
+    src/video/videosource.h \
+    src/webview/webviewsite.h
 SOURCES += src/webview/webviewsite.cpp
 
 # === WebView (optional, Linux) ===============================
@@ -263,9 +269,7 @@ SOURCES += src/webview/webviewsite.cpp
     QT += gui-private
 
     HEADERS += \
-        src/video/uc_video.h \
         src/video/videoitem.h \
-        src/video/videosource.h \
         src/webview/uc_webview.h \
         src/webview/devicestatesource.h \
         src/webview/webviewframequeue.h \

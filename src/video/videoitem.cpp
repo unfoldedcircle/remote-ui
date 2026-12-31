@@ -52,7 +52,7 @@ QRectF centred(const QSizeF& size, const QSizeF& area) {
 
 }  // namespace
 
-VideoItem::VideoItem() : m_available(lib().api_version && lib().api_version() == UC_VIDEO_API_VERSION) {
+VideoItem::VideoItem() : m_available(isLibraryAvailable()) {
     setFlag(ItemHasContents);
 }
 
@@ -66,6 +66,10 @@ VideoItem::~VideoItem() {
 void VideoItem::registerQmlTypes() {
     qmlRegisterType<VideoItem>("UC.Video", 1, 0, "VideoStream");
     qRegisterMetaType<VideoSource>();
+}
+
+bool VideoItem::isLibraryAvailable() {
+    return lib().api_version && lib().api_version() == UC_VIDEO_API_VERSION;
 }
 
 void VideoItem::setFunctionsForTest(const VideoFunctions& functions) {

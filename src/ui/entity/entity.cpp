@@ -76,6 +76,9 @@ Base::Base(const QString &id, QVariantMap nameI18n, const QString &language, con
             case Webview:
                 m_icon.append("globe");
                 break;
+            case Video_stream:
+                m_icon.append("video");
+                break;
             default:
                 m_icon.append("warning");
                 break;

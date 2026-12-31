@@ -77,6 +77,8 @@ class VideoItem : public QQuickItem {
     ~VideoItem() override;
 
     static void registerQmlTypes();
+    // whether the items can play; the first call loads the library
+    static bool isLibraryAvailable();
     // Replaces the library for the items created from now on.
     static void setFunctionsForTest(const VideoFunctions& functions);
 

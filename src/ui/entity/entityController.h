@@ -30,6 +30,7 @@
 #include "select.h"
 #include "sensor.h"
 #include "switch.h"
+#include "videoStream.h"
 #include "voiceAssistant.h"
 #include "webview.h"
 
@@ -360,7 +361,7 @@ class EntityController : public QObject {
     void retrySendAttempt(const QString& commandId);
 
     /**
-     * @brief Fetches a web view entity again for the secret values of its options.
+     * @brief Fetches a web view or video stream entity again for the secret values of its options.
      *
      * entity_change events never carry the secrets of a web view (its password, token, header value and cookie
      * values), only the core's answer to the UI session's get_entity does. An event that changed the options is

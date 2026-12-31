@@ -13,6 +13,7 @@
 
 #include "../../core/core.h"
 #include "../../hardware/hardwareModel.h"
+#include "../../video/videosource.h"
 
 namespace uc {
 namespace ui {
@@ -47,11 +48,14 @@ class EntityController;
  *   reports its end with dataCleared().
  * - The fullscreen web view: QML records which web view it shows (fullscreenEntityId); while it is open the web view
  *   widgets unload their page, the UI shows one page at a time.
+ * - Video streams (core-api doc/entities/entity_video_stream.md) work the same way: `video_stream` is declared while
+ *   the firmware's video library is installed, `open` and `close` go to QML, and fullscreenEntityId is the open web
+ *   view or video stream. requestVideoSource() gets the address of a stream that its integration delivers on demand.
  */
 class WebViewController : public QObject {
     Q_OBJECT
 
-    // the web view the fullscreen screen shows, empty when it is closed; written by that screen
+    // the web view or video stream the fullscreen screen shows, empty when it is closed; written by that screen
     Q_PROPERTY(
         QString fullscreenEntityId READ fullscreenEntityId WRITE setFullscreenEntityId NOTIFY fullscreenEntityIdChanged)
 
@@ -165,6 +169,9 @@ class WebViewController : public QObject {
     void setClearWebsiteDataForTest(ClearWebsiteData clear) { m_clearWebsiteData = std::move(clear); }
     void setGlobalSettingsForTest(GlobalSettings settings) { m_globalSettings = std::move(settings); }
     void setClearSupportedForTest(ClearSupported supported) { m_clearSupported = std::move(supported); }
+    void setVideoForTest(bool available) {
+        m_videoInstalled = m_videoAvailable = [available] { return available; };
+    }
 
     // the answer to an entity_command request: the result code and its message
     using Answer = std::function<void(int code, const QString &message)>;
@@ -172,12 +179,24 @@ class WebViewController : public QObject {
     // `clear_cache` and `clear_data` when the library is done. Public for the tests.
     void execute(const core::UiEntityCommand &command, const Answer &answer);
 
+    /**
+     * @brief Asks the integration for the address of a video stream without one, at every connection. Answered with
+     * videoSourceReceived() or videoSourceFailed(), only the latest request.
+     */
+    Q_INVOKABLE void requestVideoSource(const QString &entityId);
+
     static QObject *qmlInstance(QQmlEngine *engine, QJSEngine *scriptEngine);
 
  signals:
     void fullscreenEntityIdChanged();
-    // `open`: show the web view fullscreen, on top of the current screen (main.qml)
-    void openRequested(QString entityId);
+    // `open`: show the web view or video stream fullscreen, on top of the current screen (main.qml). duration: close
+    // the video stream after this many seconds, 0: not
+    void openRequested(QString entityId, int duration = 0);
+    // `close` of a video stream: no effect when it is not shown fullscreen
+    void closeRequested(QString entityId);
+    void videoSourceReceived(QString entityId, uc::video::VideoSource source);
+    // code: the result code of the core, 503 without a connection; errorCode: its code word, may be empty
+    void videoSourceFailed(QString entityId, int code, QString errorCode);
     // `reload`, after `clear_cache` and `clear_data`: the shown page of the web view reloads; an empty entityId means
     // every shown web view
     void reloadRequested(QString entityId);
@@ -190,6 +209,7 @@ class WebViewController : public QObject {
  private:
     void onCoreConnected();
     void onUiEntityCommand(const core::UiEntityCommand &command);
+    void executeVideoStream(const core::UiEntityCommand &command, const Answer &answer);
     void applyCfg(const core::cfgWebview &cfg);
     void changeCfg(const QVariantMap &update);
     void clearWebsiteData(bool all, const Answer &answer);
@@ -208,6 +228,9 @@ class WebViewController : public QObject {
     ClearWebsiteData m_clearWebsiteData;
     GlobalSettings   m_globalSettings;
     ClearSupported   m_clearSupported;
+    // the video library: Installed is a look for the file, Availability loads it
+    Installed    m_videoInstalled;
+    Availability m_videoAvailable;
 
     // the library's load: none yet (the installation check decides the declaration), or its outcome, which stays for
     // the process (a failed library is not loaded again)
@@ -220,6 +243,8 @@ class WebViewController : public QObject {
     // every button of the model with its action: the core's, else the default
     QVariantMap m_buttons;
     QString     m_fullscreenEntityId;
+    int         m_videoSourceRequestId = -1;
+    QString     m_videoSourceEntityId;
     bool        m_onboarding = false;
 };
 

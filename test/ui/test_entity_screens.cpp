@@ -70,7 +70,9 @@ class testEntityScreens : public QObject {
         };
     }
 
-    static bool expectsScreen(Type type) { return type != Type::Voice_assistant && type != Type::Unsupported; }
+    static bool expectsScreen(Type type) {
+        return type != Type::Voice_assistant && type != Type::Unsupported && type != Type::Video_stream;
+    }
 
     // alias -> file of every entry in main.qrc, the alias is the path the app loads the file with
     static QHash<QString, QString> qrcEntries() {

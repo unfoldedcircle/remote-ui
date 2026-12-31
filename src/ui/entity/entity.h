@@ -51,7 +51,8 @@ class Base : public QObject {
         Voice_assistant,
         Select,
         Number,
-        Webview
+        Webview,
+        Video_stream
     };
     Q_ENUM(Type)
 

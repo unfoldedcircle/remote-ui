@@ -190,17 +190,8 @@ void Webview::applyOptions(const QVariantMap &options) {
     WebViewSite site;
     site.setUrl(m_url);
 
-    const QVariantMap auth = options.value("auth").toMap();
-    const QString     authType = auth.value("type", QStringLiteral("none")).toString();
-    if (authType == QLatin1String("basic")) {
-        site.setAuth(WebViewSite::Auth::Basic, auth.value("username").toString(), auth.value("password").toString());
-    } else if (authType == QLatin1String("bearer")) {
-        site.setAuth(WebViewSite::Auth::Bearer, QString(), auth.value("token").toString());
-    } else if (authType == QLatin1String("header")) {
-        site.setAuth(WebViewSite::Auth::Header, QString(), auth.value("header_value").toString(),
-                     auth.value("header_name").toString());
-    } else if (authType != QLatin1String("none")) {
-        qCWarning(lcWebViewEntity()) << "Ignoring the unknown authentication method of" << m_id << authType;
+    if (!site.setAccess(options)) {
+        qCWarning(lcWebViewEntity()) << "Ignoring the unknown authentication method of" << m_id;
     }
 
     QList<WebViewSite::Cookie> cookies;
@@ -225,8 +216,6 @@ void Webview::applyOptions(const QVariantMap &options) {
     }
     site.setCookies(cookies);
 
-    const QVariantMap tls = options.value("tls").toMap();
-    site.setTlsException(tls.value("certificate_sha256").toString(), tls.value("allow_invalid_certificate").toBool());
     site.setUserAgent(options.value("user_agent").toString());
 
     emit optionsChanged();

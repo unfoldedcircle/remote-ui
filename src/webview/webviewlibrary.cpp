@@ -187,13 +187,13 @@ bool WebViewLibrary::isInstalled() const {
     return eventDispatcherName().contains(QLatin1String(kGlibDispatcherMarker)) && !installedPath().isEmpty();
 }
 
-QString WebViewLibrary::installedPath() {
+QString WebViewLibrary::installedPath(const QString &soname) {
     // QLibrary passes the bare file name to dlopen(), which looks in the directories of LD_LIBRARY_PATH first
     QStringList directories =
         QString::fromLocal8Bit(qgetenv("LD_LIBRARY_PATH")).split(QLatin1Char(':'), Qt::SkipEmptyParts);
     directories << QStringLiteral("/usr/lib") << QStringLiteral("/lib");
     for (const QString &directory : directories) {
-        const QFileInfo file(QDir(directory), QLatin1String(UC_WEBVIEW_SONAME));
+        const QFileInfo file(QDir(directory), soname);
         if (file.isFile() && file.isReadable()) {
             return file.absoluteFilePath();
         }

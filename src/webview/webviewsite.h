@@ -57,6 +57,8 @@ class WebViewSite {
     // Basic: the user name and password. Bearer: the token (user and headerName empty). Header: the header's name and
     // value (user empty). Url: the token in the address of a video stream; a web view has no such login.
     void setAuth(Auth auth, const QString &user, const QString &secret, const QString &headerName = QString());
+    // `auth` and `tls` of the entity options; false for an unknown authentication method, which counts as none
+    bool setAccess(const QVariantMap &options);
     bool hasAuthSecret() const { return !m_secret.isEmpty(); }
     QString authSecret() const { return m_secret; }
 

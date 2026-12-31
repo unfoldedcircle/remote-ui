@@ -206,6 +206,7 @@ EntityController::EntityController(core::Api* core, const QString& language, con
     qmlRegisterUncreatableType<entity::WebviewStates>("Entity.Webview", 1, 0, "WebviewStates", "Enum is not a type");
     // the `site` property QML hands from a web view entity to the WebView item
     qRegisterMetaType<uc::webview::WebViewSite>();
+    qRegisterMetaType<uc::video::VideoSource>();
 
     QObject::connect(m_core, &core::Api::connected, this, &EntityController::onCoreConnected);
     QObject::connect(m_core, &core::Api::disconnected, this, &EntityController::onCoreDisconnected);
@@ -291,6 +292,9 @@ entity::Base* EntityController::createEntityObject(const QString& type, const QS
         case entity::Base::Type::Webview:
             return new entity::Webview(id, name, m_language, icon, area, enabled, attributes, options, integrationId,
                                        parent);
+        case entity::Base::Type::Video_stream:
+            return new entity::VideoStream(id, name, m_language, icon, area, enabled, attributes, options,
+                                           integrationId, parent);
         default:
             return new entity::Base(id, name, m_language, icon, area, entity::Base::Type::Unsupported, true,
                                     QVariantMap(), integrationId, false, parent);
@@ -822,6 +826,7 @@ void EntityController::onEntityChanged(const QString& entityId, core::Entity ent
             case entity::Base::Type::Sensor:
             case entity::Base::Type::Select:
             case entity::Base::Type::Webview:
+            case entity::Base::Type::Video_stream:
                 // no features, the core sends an empty list
                 break;
             default:
@@ -830,8 +835,11 @@ void EntityController::onEntityChanged(const QString& entityId, core::Entity ent
         }
     }
 
-    // the options of a web view in a change event lack its secrets: fetch it instead (refreshWebviewOptions())
-    if (entity.optionsProvided && entityObj->getType() == entity::Base::Type::Webview &&
+    // the options of a web view or video stream in a change event lack its secrets: fetch it instead
+    // (refreshWebviewOptions())
+    if (entity.optionsProvided &&
+        (entityObj->getType() == entity::Base::Type::Webview ||
+         entityObj->getType() == entity::Base::Type::Video_stream) &&
         !entity::Webview::secretsInOptions(entity.options)) {
         refreshWebviewOptions(entityId);
         return;

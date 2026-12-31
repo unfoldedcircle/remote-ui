@@ -51,6 +51,8 @@ class Controller : public QObject {
     Q_PROPERTY(bool rotateScreen READ getRotateScreen CONSTANT)
     // the firmware provides libucwebview and the WebView item (UC.WebView) can show pages
     Q_PROPERTY(bool webViewAvailable READ isWebViewAvailable CONSTANT)
+    // the same for libucvideo and the VideoStream item (UC.Video)
+    Q_PROPERTY(bool videoAvailable READ isVideoAvailable CONSTANT)
     Q_PROPERTY(double globalBrightness READ getGlobalBrightness NOTIFY globalBrightnessChanged)
 
     Q_PROPERTY(double ratio READ ratio CONSTANT)
@@ -109,6 +111,7 @@ class Controller : public QObject {
     bool   getCoreConnected() { return m_coreConnected; }
     bool   getRotateScreen() { return m_rotateScreen; }
     bool   isWebViewAvailable() const;
+    bool   isVideoAvailable() const;
     double getGlobalBrightness() { return m_globalBrightness; }
 
     double ratio() { return m_ratio; }

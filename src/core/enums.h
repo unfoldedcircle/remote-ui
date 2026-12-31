@@ -212,6 +212,7 @@ class RequestTypes {
         // the UI app: the entity types it executes, and the entity commands the core routes to it
         set_ui_info,
         entity_command,
+        get_video_stream_source,
 
         // wifi handling
         get_wifi_status,
@@ -332,6 +333,9 @@ class MsgResponse {
         voice_control_cfg,
         voice_assistants,
         webview_cfg,
+
+        // the UI app
+        video_stream_source,
 
         // wifi handling
         wifi_status,

@@ -119,7 +119,7 @@ class WebViewLibrary {
     // LD_LIBRARY_PATH, then /usr/lib, where the firmware installs it, and /lib. The first readable file counts; empty
     // without one. A stat() per directory, the library is not opened. Not checked: directories that only
     // /etc/ld.so.cache names, and a RUNPATH (the device's binary has none).
-    static QString installedPath();
+    static QString installedPath(const QString &soname = QStringLiteral(UC_WEBVIEW_SONAME));
 
     // Called with the outcome of the first load (isAvailable()), and with false when uc_webview_global_init() fails
     // later: the web view controller declares web views to the core while the library is usable. Called on the GUI

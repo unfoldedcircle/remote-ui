@@ -122,7 +122,7 @@ static QVariantMap redactSensitiveFields(const QVariantMap& map) {
     return redacted;
 }
 
-int Api::sendRequest(RequestTypes::Enum type, const QVariantMap msgData) {
+int Api::sendRequest(RequestTypes::Enum type, const QVariantMap msgData, int timeout) {
     if (!m_connected && type != RequestTypes::auth) {
         return -1;
     }
@@ -146,7 +146,7 @@ int Api::sendRequest(RequestTypes::Enum type, const QVariantMap msgData) {
                                        .toJson(QJsonDocument::JsonFormat::Compact);
 
     if (sendMessage(message)) {
-        setupTimerForRequest(id);
+        setupTimerForRequest(id, timeout > 0 ? timeout : m_requestTimeout);
         return id;
     } else {
         return -1;
@@ -898,6 +898,11 @@ int Api::setUiInfo(const QString& version, const QStringList& entityTypes) {
     return sendRequest(RequestTypes::set_ui_info, uiInfoMsgData(version, entityTypes));
 }
 
+int Api::getVideoStreamSource(const QString& entityId) {
+    // the core answers 408 after the driver's 30 s
+    return sendRequest(RequestTypes::get_video_stream_source, {{"entity_id", entityId}}, 35000);
+}
+
 QVariantMap Api::resultResponse(int reqId, int code, const QString& message) {
     QVariantMap msgData;
     if (code != 200) {
@@ -1369,6 +1374,10 @@ int Api::updateSystem(const QString& updateId) {
 
 int Api::getPowerMode() {
     return sendRequest(RequestTypes::get_power_mode);
+}
+
+int Api::setPowerMode(PowerEnums::PowerMode powerMode) {
+    return sendRequest(RequestTypes::set_power_mode, {{"mode", Util::convertEnumToString(powerMode)}});
 }
 
 bool Api::sendMessage(const QString& message) {
@@ -1868,6 +1877,10 @@ void Api::processResponseMessage(QVariantMap map) {
             emit respWebviewCfg(reqId, code, parseWebviewCfg(msgData.toMap()));
             break;
         }
+        case MsgResponse::video_stream_source: {
+            emit respVideoStreamSource(reqId, code, msgData.toMap());
+            break;
+        }
         case MsgResponse::pong:
         case MsgResponse::entity_types:
         case MsgResponse::entity_features:
@@ -1906,9 +1919,9 @@ void Api::processRequestMessage(QVariantMap map)
     }
 }
 
-void Api::setupTimerForRequest(int requestId) {
+void Api::setupTimerForRequest(int requestId, int timeout) {
     QTimer* timer = new QTimer(this);
-    timer->setInterval(m_requestTimeout);
+    timer->setInterval(timeout);
     timer->setSingleShot(true);
 
     QObject::connect(timer, &QTimer::timeout, this, [=] {
@@ -1956,7 +1969,7 @@ void Api::processAuthResult(int reqId, int code, QVariant msgData) {
 void Api::processResponseResult(int reqId, int code, QVariant msgData) {
     QVariantMap result = msgData.toMap();
 
-    emit respResult(reqId, code, result.value("message").toString());
+    emit respResult(reqId, code, result.value("message").toString(), result.value("code").toString());
 }
 
 void Api::processResponseVersionInfo(int reqId, int code, QVariant msgData) {

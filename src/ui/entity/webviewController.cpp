@@ -9,10 +9,12 @@
 #include "../../util.h"
 #include "../notification.h"
 #include "entityController.h"
+#include "videoStream.h"
 #include "webview.h"
 #include "webviewButtons.h"
 
 #ifdef UC_WEBVIEW
+#include "../../video/videoitem.h"
 #include "../../webview/webviewlibrary.h"
 #endif
 
@@ -52,6 +54,8 @@ WebViewController::WebViewController(core::Api *core, EntityController *entityCo
         webview::WebViewLibrary::instance()->setGlobalSettings(colorScheme, allowInvalidCertificates);
     };
     m_clearSupported = [] { return webview::WebViewLibrary::instance()->canClearWebsiteData(); };
+    m_videoInstalled = [] { return !webview::WebViewLibrary::installedPath("libucvideo.so.1").isEmpty(); };
+    m_videoAvailable = [] { return video::VideoItem::isLibraryAvailable(); };
     // a page or the Settings menu may load the library first
     webview::WebViewLibrary::instance()->setAvailabilityHandler([this](bool usable) { libraryLoaded(usable); });
 #else
@@ -61,11 +65,27 @@ WebViewController::WebViewController(core::Api *core, EntityController *entityCo
     m_clearWebsiteData = [](bool, std::function<void(bool)>) { return ClearStart::Unsupported; };
     m_globalSettings = [](const QString &, bool) {};
     m_clearSupported = [] { return false; };
+    m_videoInstalled = m_videoAvailable = [] { return false; };
 #endif
 
     QObject::connect(m_core, &core::Api::connected, this, &WebViewController::onCoreConnected);
     QObject::connect(m_core, &core::Api::uiEntityCommand, this, &WebViewController::onUiEntityCommand);
     QObject::connect(m_core, &core::Api::cfgWebviewChanged, this, &WebViewController::applyCfg);
+
+    QObject::connect(m_core, &core::Api::respVideoStreamSource, this,
+                     [this](int reqId, int code, const QVariantMap &source) {
+                         Q_UNUSED(code)
+                         if (reqId == m_videoSourceRequestId) {
+                             emit videoSourceReceived(m_videoSourceEntityId, entity::VideoStream::sourceOf(source));
+                         }
+                     });
+    QObject::connect(m_core, &core::Api::respResult, this,
+                     [this](int reqId, int code, const QString &, const QString &errorCode) {
+                         if (reqId == m_videoSourceRequestId) {
+                             qCWarning(lcVideo()) << "No address for" << m_videoSourceEntityId << code << errorCode;
+                             emit videoSourceFailed(m_videoSourceEntityId, code, errorCode);
+                         }
+                     });
 }
 
 WebViewController::~WebViewController() {
@@ -122,6 +142,9 @@ QStringList WebViewController::entityTypesToDeclare() const {
     if (webviews) {
         types.append(QStringLiteral("webview"));
     }
+    if (m_videoInstalled()) {
+        types.append(QStringLiteral("video_stream"));
+    }
     return types;
 }
 
@@ -170,6 +193,10 @@ void WebViewController::onUiEntityCommand(const core::UiEntityCommand &command) 
 }
 
 void WebViewController::execute(const core::UiEntityCommand &command, const Answer &answer) {
+    if (command.entityType == QLatin1String("video_stream")) {
+        executeVideoStream(command, answer);
+        return;
+    }
     if (command.entityType != QLatin1String("webview")) {
         answer(
             400,
@@ -220,6 +247,38 @@ void WebViewController::execute(const core::UiEntityCommand &command, const Answ
             return;
     }
     answer(400, QStringLiteral("Unknown web view command %1").arg(command.cmdId));
+}
+
+void WebViewController::executeVideoStream(const core::UiEntityCommand &command, const Answer &answer) {
+    bool       converted = false;
+    const auto cmd =
+        Util::convertStringToEnum<entity::VideoStreamCommands::Enum>(Util::FirstToUpper(command.cmdId), &converted);
+    if (!converted) {
+        answer(400, QStringLiteral("Unknown video stream command %1").arg(command.cmdId));
+        return;
+    }
+    if (!qobject_cast<entity::VideoStream *>(m_entityController->get(command.entityId))) {
+        answer(404, QStringLiteral("Unknown video stream %1").arg(command.entityId));
+        return;
+    }
+    if (cmd == entity::VideoStreamCommands::Close) {
+        emit closeRequested(command.entityId);
+    } else if (m_onboarding || !m_videoAvailable()) {
+        answer(503, QStringLiteral("The user interface can't show a video stream"));
+        return;
+    } else {
+        // the core checked the range
+        emit openRequested(command.entityId, command.params.value("duration").toInt());
+    }
+    answer(200, QString());
+}
+
+void WebViewController::requestVideoSource(const QString &entityId) {
+    m_videoSourceEntityId = entityId;
+    m_videoSourceRequestId = m_core->getVideoStreamSource(entityId);
+    if (m_videoSourceRequestId < 0) {
+        emit videoSourceFailed(entityId, 503, QString());
+    }
 }
 
 void WebViewController::clearWebsiteData(bool all, const Answer &answer) {

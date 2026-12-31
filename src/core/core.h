@@ -216,6 +216,13 @@ class Api : public QObject {
      * message in `msg_data`.
      */
     void respondResult(int reqId, int code, const QString &message = QString());
+    /**
+     * @brief Get the address of a video stream entity that has none in its options (get_video_stream_source): the core
+     * asks the integration driver, which has 30 s to answer. Answered with respVideoStreamSource(), an error with
+     * respResult().
+     * @return request id, or -1 if the request could not be sent
+     */
+    int getVideoStreamSource(const QString &entityId);
 
     /**
      * @brief The `msg_data` of set_ui_info. Public for the unit tests.
@@ -299,6 +306,8 @@ class Api : public QObject {
 
     // power mode
     int getPowerMode();
+    // NORMAL turns the display on, and restarts the display timeout while it is on
+    int setPowerMode(PowerEnums::PowerMode powerMode);
 
  private:
     // Shared handle of a response handler connection, so the handler can disconnect itself.
@@ -459,7 +468,8 @@ class Api : public QObject {
 
     // response signals
  signals:
-    void respResult(int reqId, int code, QString message);
+    // errorCode: the code word of the error object, such as DEVICE_UNREACHABLE
+    void respResult(int reqId, int code, QString message, QString errorCode = QString());
 
     void respVersion(int reqId, int code, QString deviceName, QString api, QString core, QString ui, QString os,
                      QStringList integrations);
@@ -518,6 +528,8 @@ class Api : public QObject {
     void respSequenceReadiness(int reqId, int code, core::SequenceReadiness report);
 
     void respWebviewCfg(int reqId, int code, core::cfgWebview config);
+    // the address and its login, with their secrets: never log them
+    void respVideoStreamSource(int reqId, int code, QVariantMap source);
 
     // event signals
  signals:
@@ -640,11 +652,12 @@ class Api : public QObject {
      * @param msgData
      * @return the id of the request
      */
-    int sendRequest(RequestTypes::Enum type, const QVariantMap msgData = QVariantMap());
+    // timeout: in ms, 0: the default
+    int sendRequest(RequestTypes::Enum type, const QVariantMap msgData = QVariantMap(), int timeout = 0);
 
     void processEventMessage(QVariantMap map);
 
-    void                 setupTimerForRequest(int requestId);
+    void                 setupTimerForRequest(int requestId, int timeout);
     void                 removeRequestTimer(int requestId);
     int                  m_requestTimeout;
     QHash<int, QTimer *> m_timeoutTimers;

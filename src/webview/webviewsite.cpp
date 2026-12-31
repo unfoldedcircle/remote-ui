@@ -20,6 +20,27 @@ void WebViewSite::setAuth(Auth auth, const QString &user, const QString &secret,
     m_headerName = auth == Auth::Header ? headerName : QString();
 }
 
+bool WebViewSite::setAccess(const QVariantMap &options) {
+    const QVariantMap auth = options.value("auth").toMap();
+    const QString     type = auth.value("type", QStringLiteral("none")).toString();
+    bool              known = true;
+    if (type == QLatin1String("basic")) {
+        setAuth(Auth::Basic, auth.value("username").toString(), auth.value("password").toString());
+    } else if (type == QLatin1String("bearer")) {
+        setAuth(Auth::Bearer, QString(), auth.value("token").toString());
+    } else if (type == QLatin1String("header")) {
+        setAuth(Auth::Header, QString(), auth.value("header_value").toString(), auth.value("header_name").toString());
+    } else if (type == QLatin1String("url")) {
+        setAuth(Auth::Url, QString(), auth.value("token").toString());
+    } else {
+        known = type == QLatin1String("none");
+    }
+
+    const QVariantMap tls = options.value("tls").toMap();
+    setTlsException(tls.value("certificate_sha256").toString(), tls.value("allow_invalid_certificate").toBool());
+    return known;
+}
+
 QString WebViewSite::authHeaderName() const {
     if (m_secret.isEmpty()) {
         return QString();

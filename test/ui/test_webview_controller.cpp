@@ -15,6 +15,7 @@
 #include "core/core.h"
 #include "hardware/hardwareModel.h"
 #include "ui/entity/entityController.h"
+#include "ui/entity/videoStream.h"
 #include "ui/entity/webview.h"
 #include "ui/entity/webviewButtons.h"
 #include "ui/entity/webviewController.h"
@@ -24,12 +25,15 @@ using uc::core::UiEntityCommand;
 using uc::hw::HardwareModel;
 using uc::ui::EntityController;
 using uc::ui::WebViewController;
+using uc::ui::entity::VideoStream;
 using uc::ui::entity::Webview;
 using uc::ui::entity::WebviewButtons;
 
 // an unreachable address: the socket connection attempt is asynchronous and never completes during a test
 static const QString kTestUrl = QStringLiteral("ws://127.0.0.1:1/ws");
 static const QString kWebviewId = QStringLiteral("uc_web.main.1");
+static const QString kVideoId = QStringLiteral("uc_video.main.1");
+static const QString kVideoType = QStringLiteral("video_stream");
 
 /**
  * A core on a local WebSocket for the declaration and the global web view settings: asks the UI to authenticate,
@@ -68,6 +72,9 @@ class FakeCore {
     QVariantMap settings{{"allow_invalid_certificates", false}, {"color_scheme", "dark"}, {"website_data", "keep"}};
     // the msg_data of each set_webview_cfg, in order
     QList<QVariantMap> settingsUpdates;
+    // the answer to get_video_stream_source: its msg and msg_data
+    QString     videoAnswer;
+    QVariantMap videoAnswerData;
     // set_webview_cfg is refused with this code (403: the session lacks the admin scope), 0: accepted
     int refuseCode = 0;
 
@@ -92,6 +99,12 @@ class FakeCore {
         } else if (msg == QLatin1String("get_webview_cfg")) {
             sendJson(QVariantMap{
                 {"kind", "resp"}, {"req_id", id}, {"code", 200}, {"msg", "webview_cfg"}, {"msg_data", settings}});
+        } else if (msg == QLatin1String("get_video_stream_source")) {
+            sendJson(QVariantMap{{"kind", "resp"},
+                                 {"req_id", id},
+                                 {"code", videoAnswer == "result" ? 503 : 200},
+                                 {"msg", videoAnswer},
+                                 {"msg_data", videoAnswerData}});
         } else if (msg == QLatin1String("set_webview_cfg")) {
             settingsUpdates.append(request.value("msg_data").toMap());
             if (refuseCode != 0) {
@@ -173,6 +186,12 @@ class testWebviewController : public QObject {
     void optionsEventWithoutSecrets_isNotApplied();
     void optionsEventWithoutSecretOptions_isApplied();
 
+    void videoStream_options();
+    void videoStream_optionsEventWithoutSecrets_isNotApplied();
+    void videoStream_commands();
+    void videoStream_isDeclaredWithTheLibraryOnly();
+    void videoStream_addressOnDemand();
+
  private:
     struct Fixture {
         using ClearStart = WebViewController::ClearStart;
@@ -217,6 +236,7 @@ class testWebviewController : public QObject {
                                       (allowInvalidCertificates ? QStringLiteral(" true") : QStringLiteral(" false")));
             });
             controller.setClearSupportedForTest([this] { return clearSupported; });
+            controller.setVideoForTest(false);
         }
 
         // the global settings passed to the library: "<colour scheme> <allow invalid certificates>"
@@ -250,6 +270,16 @@ class testWebviewController : public QObject {
         }
 
         Webview *webview() { return qobject_cast<Webview *>(entities.get(kWebviewId)); }
+
+        VideoStream *addVideoStream(const QVariantMap &options) {
+            uc::core::Entity entity;
+            entity.id = kVideoId;
+            entity.type = QStringLiteral("Video_stream");
+            entity.options = options;
+            entity.attributes = QVariantMap({{QStringLiteral("state"), QStringLiteral("ON")}});
+            entities.onEntityAdded(entity);
+            return qobject_cast<VideoStream *>(entities.get(kVideoId));
+        }
     };
 
     static UiEntityCommand command(const QString &cmdId, const QString &entityId = kWebviewId,
@@ -853,6 +883,133 @@ void testWebviewController::optionsEventWithoutSecretOptions_isApplied() {
     event.optionsProvided = true;
     f.entities.onEntityChanged(kWebviewId, event);
     QCOMPARE(f.webview()->getZoom(), 60);
+}
+
+void testWebviewController::videoStream_options() {
+    using Auth = uc::webview::WebViewSite::Auth;
+    Fixture      f;
+    VideoStream *video = f.addVideoStream(fromJson(R"({"url": "rtsp://cam.example:554/sub"})"));
+    QVERIFY(video);
+    QCOMPARE(video->getIcon(), QStringLiteral("uc:video"));
+    QVERIFY(video->isEnabled());
+    QCOMPARE(video->getSource().type, static_cast<int>(UC_VIDEO_TYPE_RTSP));
+    QVERIFY(!video->hasStill());
+    QCOMPARE(video->getFit(), QStringLiteral("contain"));
+    QVERIFY(!video->getLandscape());
+    QCOMPARE(video->getKeepAwake(), 120);
+
+    // the user overrides win, null is none; the still picture of the same host has the login of the stream
+    QSignalSpy sourceChanged(video, &VideoStream::sourceChanged);
+    video->updateOptions(fromJson(R"({
+        "url": "http://cam.example/v?t={token}", "type": "mjpeg", "snapshot_url": "http://cam.example:81/s?t={token}",
+        "snapshot_interval": 9, "auth": {"type": "url", "token": "s3cret"}, "tls": {"allow_invalid_certificate": true},
+        "fit": "contain", "landscape": true, "keep_awake": 60,
+        "user": {"fit": "cover", "landscape": null, "keep_awake": 0}
+    })"));
+    QCOMPARE(sourceChanged.count(), 1);
+    QCOMPARE(video->getSource().type, static_cast<int>(UC_VIDEO_TYPE_MJPEG));
+    QCOMPARE(video->getSource().access.auth(), Auth::Url);
+    QCOMPARE(video->getSource().access.authSecret(), QStringLiteral("s3cret"));
+    QVERIFY(video->getSource().access.tlsAllowInvalidCertificate());
+    QCOMPARE(video->getStill().type, static_cast<int>(UC_VIDEO_TYPE_SNAPSHOT));
+    QCOMPARE(video->getStill().stillInterval, 9);
+    QCOMPARE(video->getStill().access.authSecret(), QStringLiteral("s3cret"));
+    QCOMPARE(video->getFit(), QStringLiteral("cover"));
+    QVERIFY(video->getLandscape());
+    QCOMPARE(video->getKeepAwake(), 0);
+
+    // another host never gets the login, and an address on demand is none of the options
+    video->updateOptions(fromJson(R"({
+        "url": "http://cam.example/v", "snapshot_url": "http://other.example/s",
+        "auth": {"type": "basic", "username": "u", "password": "s3cret"}
+    })"));
+    QCOMPARE(video->getSource().access.auth(), Auth::Basic);
+    QCOMPARE(video->getStill().access.auth(), Auth::None);
+    video->updateOptions(QVariantMap());
+    QVERIFY(!video->hasSource());
+}
+
+void testWebviewController::videoStream_optionsEventWithoutSecrets_isNotApplied() {
+    Fixture      f;
+    VideoStream *video =
+        f.addVideoStream(fromJson(R"({"url": "http://a.example/", "auth": {"type": "bearer", "token": "secret-1"}})"));
+
+    uc::core::Entity event;
+    event.id = kVideoId;
+    event.type = QStringLiteral("Video_stream");
+    event.options = fromJson(R"({"url": "http://b.example/", "auth": {"type": "bearer", "has_token": true}})");
+    event.optionsProvided = true;
+    f.entities.onEntityChanged(kVideoId, event);
+    QCOMPARE(video->getSource().url, QStringLiteral("http://a.example/"));
+    QCOMPARE(video->getSource().access.authSecret(), QStringLiteral("secret-1"));
+}
+
+void testWebviewController::videoStream_commands() {
+    Fixture f;
+    f.addWebview();
+    f.addVideoStream(fromJson(R"({"url": "http://a.example/"})"));
+    QSignalSpy      open(&f.controller, &WebViewController::openRequested);
+    QSignalSpy      close(&f.controller, &WebViewController::closeRequested);
+    UiEntityCommand command = testWebviewController::command(QStringLiteral("open"), kVideoId, kVideoType);
+
+    QCOMPARE(f.run(command), 503);
+    f.controller.setVideoForTest(true);
+    QCOMPARE(f.run(command), 200);
+    command.params = QVariantMap{{QStringLiteral("duration"), 30}};
+    QCOMPARE(f.run(command), 200);
+    QCOMPARE(open.count(), 2);
+    QCOMPARE(open.at(0), QVariantList({kVideoId, 0}));
+    QCOMPARE(open.at(1), QVariantList({kVideoId, 30}));
+
+    f.controller.setOnboarding(true);
+    QCOMPARE(f.run(command), 503);
+    command.cmdId = QStringLiteral("close");
+    QCOMPARE(f.run(command), 200);
+    QCOMPARE(close.count(), 1);
+
+    command.cmdId = QStringLiteral("reload");
+    QCOMPARE(f.run(command), 400);
+    command = testWebviewController::command(QStringLiteral("open"), kWebviewId, kVideoType);
+    QCOMPARE(f.run(command), 404);
+    QCOMPARE(open.count(), 2);
+}
+
+void testWebviewController::videoStream_isDeclaredWithTheLibraryOnly() {
+    Fixture f;
+    QCOMPARE(f.controller.entityTypesToDeclare(), QStringList{QStringLiteral("webview")});
+    f.controller.setVideoForTest(true);
+    QCOMPARE(f.controller.entityTypesToDeclare(), QStringList({QStringLiteral("webview"), kVideoType}));
+}
+
+void testWebviewController::videoStream_addressOnDemand() {
+    FakeCore   core;
+    Fixture    f(core.url());
+    QSignalSpy received(&f.controller, &WebViewController::videoSourceReceived);
+    QSignalSpy failed(&f.controller, &WebViewController::videoSourceFailed);
+
+    // not connected yet: like a core that can't answer
+    f.controller.requestVideoSource(kVideoId);
+    QCOMPARE(failed.count(), 1);
+    QCOMPARE(failed.takeFirst(), QVariantList({kVideoId, 503, QString()}));
+    QTRY_COMPARE(core.declarations.size(), 1);
+
+    core.videoAnswer = QStringLiteral("video_stream_source");
+    core.videoAnswerData = fromJson(R"({"entity_id": "uc_video.main.1", "url": "http://a.example/live", "type": "mjpeg",
+                                        "auth": {"type": "bearer", "token": "s3cret"}})");
+    f.controller.requestVideoSource(kVideoId);
+    QTRY_COMPARE(received.count(), 1);
+    QCOMPARE(received.first().at(0).toString(), kVideoId);
+    const auto source = received.first().at(1).value<uc::video::VideoSource>();
+    QCOMPARE(source.url, QStringLiteral("http://a.example/live"));
+    QCOMPARE(source.type, static_cast<int>(UC_VIDEO_TYPE_MJPEG));
+    QCOMPARE(source.access.authSecret(), QStringLiteral("s3cret"));
+
+    core.videoAnswer = QStringLiteral("result");
+    core.videoAnswerData = fromJson(R"({"code": "DEVICE_UNREACHABLE", "message": "camera.garage is offline"})");
+    f.controller.requestVideoSource(kVideoId);
+    QTRY_COMPARE(failed.count(), 1);
+    QCOMPARE(failed.first(), QVariantList({kVideoId, 503, QStringLiteral("DEVICE_UNREACHABLE")}));
+    QCOMPARE(received.count(), 1);
 }
 
 QTEST_MAIN(testWebviewController)

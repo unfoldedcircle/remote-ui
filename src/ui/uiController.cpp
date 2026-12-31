@@ -787,6 +787,14 @@ bool Controller::isWebViewAvailable() const {
 #endif
 }
 
+bool Controller::isVideoAvailable() const {
+#ifdef UC_WEBVIEW
+    return video::VideoItem::isLibraryAvailable();
+#else
+    return false;
+#endif
+}
+
 void Controller::onBrightnessChanged(int brightness) {
     if (m_model == HardwareModel::UCR2) {
         m_globalBrightness = (100 - brightness) / 100.0;
